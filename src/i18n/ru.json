@@ -111,5 +111,15 @@
   "home.offers_note": "Изредка — акции и скидки от студии. Можно отключить в любой момент.",
   "home.write_master": "Написать мастеру",
   "home.master_told": "Передала мастеру, она скоро напишет вам.",
-  "home.master_told_again": "Уже передано, мастер скоро ответит."
+  "home.master_told_again": "Уже передано, мастер скоро ответит.",
+  "home.profile": "Мой профиль",
+  "profile.from_tg": "Взято из вашего аккаунта Telegram",
+  "profile.you": "О вас",
+  "profile.phone": "Телефон",
+  "profile.phone_set": "Сохранён",
+  "profile.phone_missing": "Не указан",
+  "profile.settings": "Настройки",
+  "profile.privacy": "Конфиденциальность",
+  "profile.privacy_ok": "Принято",
+  "profile.privacy_no": "Пока нет"
 }

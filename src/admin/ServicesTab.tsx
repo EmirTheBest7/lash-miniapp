@@ -13,7 +13,7 @@ const EMPTY: Names = { cs: '', en: '', ru: '', uk: '' };
 const NEW_CAT = -1;
 
 /** Create, rename, price, time and delete services and add-ons. The buffer is reserved on the calendar but never shown to customers. */
-export function ServicesTab({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void> }) {
+export function ServicesTab({ boot, toast, reloadBoot, onVouchers }: { boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void>; onVouchers?: () => void }) {
   // edit: an existing row, or { addon } while creating
   const [edit, setEdit] = useState<SvcRow | { addon: boolean } | null>(null);
   const [f, setF] = useState({ dur: 60, buf: 15, price: 0, from: false, active: true, staffOnly: false, names: EMPTY, after: EMPTY, desc: EMPTY, pre: EMPTY, rebook: 0, cat: 0, newCat: '' });
@@ -55,6 +55,7 @@ export function ServicesTab({ boot, toast, reloadBoot }: { boot: AdminBoot; toas
   return (
     <div class="page">
       <h1 class="large">{t('adm.tab_services')}</h1>
+      {onVouchers && <Section><Cell icon="gift" title={t('adm.tab_vouchers')} chevron onClick={onVouchers} /></Section>}
       {boot.services.length === 0 && <div class="note" data-testid="svc-empty">{t('adm.svc_empty')}</div>}
       <Section footer={t('adm.svc_note')}>{group(false).map(row)}</Section>
       {group(true).length > 0 && <Section title={t('adm.addons')} footer={t('adm.addon_note')}>{group(true).map(row)}</Section>}

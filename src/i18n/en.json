@@ -111,5 +111,15 @@
   "home.offers_note": "Occasional offers and discounts from the studio. You can switch this off any time.",
   "home.write_master": "Message the master",
   "home.master_told": "Passed to the master, she will message you soon.",
-  "home.master_told_again": "Already passed on, the master will reply soon."
+  "home.master_told_again": "Already passed on, the master will reply soon.",
+  "home.profile": "My profile",
+  "profile.from_tg": "Taken from your Telegram account",
+  "profile.you": "About you",
+  "profile.phone": "Phone",
+  "profile.phone_set": "Saved",
+  "profile.phone_missing": "Not given",
+  "profile.settings": "Settings",
+  "profile.privacy": "Privacy notice",
+  "profile.privacy_ok": "Accepted",
+  "profile.privacy_no": "Not yet"
 }

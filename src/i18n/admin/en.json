@@ -531,5 +531,18 @@
   "adm.rq_r_asked": "Asked to be contacted",
   "adm.rq_r_health": "Health / reaction",
   "adm.rq_r_complaint": "Complaint",
-  "adm.rq_r_unanswered": "Unanswered question (the client agreed to forward it)"
+  "adm.rq_r_unanswered": "Unanswered question (the client agreed to forward it)",
+  "adm.s_nav_title": "Bottom tab bar",
+  "adm.s_nav_bottom": "Tab bar at the bottom of the screen",
+  "adm.s_nav_top": "Tabs at the top of the screen",
+  "adm.s_nav_note": "Applies to this device only.",
+  "adm.logo_title": "Logo",
+  "adm.logo_note": "Shown to clients on their home screen only. It is shrunk on your phone before it is sent.",
+  "adm.logo_none": "No logo",
+  "adm.logo_upload": "Upload a logo",
+  "adm.logo_change": "Change logo",
+  "adm.logo_remove": "Remove",
+  "adm.logo_bad": "That picture could not be used. Try a PNG, JPEG or WebP.",
+  "adm.logo_saved": "Logo saved",
+  "adm.logo_removed": "Logo removed"
 }

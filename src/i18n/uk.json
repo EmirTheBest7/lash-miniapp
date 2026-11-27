@@ -111,5 +111,15 @@
   "home.offers_note": "Зрідка — акції та знижки від студії. Можна вимкнути будь-коли.",
   "home.write_master": "Написати майстру",
   "home.master_told": "Передано майстру, вона скоро вам напише.",
-  "home.master_told_again": "Вже передано, майстер скоро відповість."
+  "home.master_told_again": "Вже передано, майстер скоро відповість.",
+  "home.profile": "Мій профіль",
+  "profile.from_tg": "Взято з вашого акаунта Telegram",
+  "profile.you": "Про вас",
+  "profile.phone": "Телефон",
+  "profile.phone_set": "Збережено",
+  "profile.phone_missing": "Не вказано",
+  "profile.settings": "Налаштування",
+  "profile.privacy": "Конфіденційність",
+  "profile.privacy_ok": "Прийнято",
+  "profile.privacy_no": "Поки ні"
 }

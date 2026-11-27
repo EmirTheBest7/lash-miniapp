@@ -13,7 +13,7 @@ interface Btn {
 }
 export interface WebApp {
   initData: string;
-  initDataUnsafe: { user?: { id: number; first_name?: string; last_name?: string; username?: string; language_code?: string }; start_param?: string };
+  initDataUnsafe: { user?: { id: number; first_name?: string; last_name?: string; username?: string; language_code?: string; photo_url?: string }; start_param?: string };
   version: string; platform: string; colorScheme: 'light' | 'dark'; themeParams: ThemeParams;
   isExpanded: boolean; viewportStableHeight: number;
   safeAreaInset?: { top: number; bottom: number; left: number; right: number };
@@ -38,6 +38,8 @@ declare global { interface Window { Telegram?: { WebApp?: WebApp } } }
 export const webApp = (): WebApp | undefined => window.Telegram?.WebApp;
 export const inTelegram = (): boolean => !!webApp()?.initData;
 export const initDataRaw = (): string => webApp()?.initData ?? '';
+/** The Telegram account of whoever opened the app (name, @username, photo): shown on the profile page; the server still trusts only the signed initData. */
+export const telegramUser = () => webApp()?.initDataUnsafe.user;
 export const startParam = (): string | null => webApp()?.initDataUnsafe.start_param ?? null;
 const atLeast = (v: string): boolean => { try { return !!webApp()?.isVersionAtLeast(v); } catch { return false; } };
 export const supports = (v: string): boolean => atLeast(v);

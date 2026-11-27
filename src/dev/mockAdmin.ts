@@ -136,6 +136,7 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       for (const l of d.to as string[]) drafts[l] = `[${l}] ${d.text}`;
       return ok({ drafts });
     }
+    case 'admin/logo/save': return owner ? ok({ logo_rev: (d as { remove?: boolean }).remove ? 0 : 1 }) : err(403, 'forbidden');
     case 'admin/studio/save': {
       if (!owner) return err(403, 'forbidden');
       if ('studio_name' in d && !String(d.studio_name).trim()) return err(400, 'bad_request');

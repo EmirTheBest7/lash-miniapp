@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { api } from './api';
 import { perfMark, perfReport } from './perf';
 import { Appts } from './screens/Appts';
+import { Profile } from './screens/Profile';
 import { Done } from './screens/Done';
 import { Home } from './screens/Home';
 import { Pick } from './screens/Pick';
@@ -96,6 +97,7 @@ export function App() {
       {top.k === 'summary' && <Summary key={top.slot.start + ':' + stack.length} ctx={ctx} service={top.service} addons={top.addons} slot={top.slot} quote={top.quote} move={top.move} staff={top.staff} />}
       {top.k === 'done' && <Done ctx={ctx} kind={top.kind} when={top.when} service={top.service} staff={top.staff} decideBy={top.decideBy} />}
       {top.k === 'appts' && <Appts ctx={ctx} />}
+      {top.k === 'profile' && <Profile ctx={ctx} />}
       <Toast text={toastText} />
     </>
   );

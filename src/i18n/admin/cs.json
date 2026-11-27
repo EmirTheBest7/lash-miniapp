@@ -531,5 +531,18 @@
   "adm.rq_r_asked": "Chce mluvit s vámi",
   "adm.rq_r_health": "Zdraví / reakce",
   "adm.rq_r_complaint": "Stížnost",
-  "adm.rq_r_unanswered": "Otázka bez odpovědi (klient souhlasil s předáním)"
+  "adm.rq_r_unanswered": "Otázka bez odpovědi (klient souhlasil s předáním)",
+  "adm.s_nav_title": "Spodní lišta",
+  "adm.s_nav_bottom": "Lišta záložek dole na obrazovce",
+  "adm.s_nav_top": "Záložky nahoře na obrazovce",
+  "adm.s_nav_note": "Platí jen pro toto zařízení.",
+  "adm.logo_title": "Logo",
+  "adm.logo_note": "Zobrazí se klientům jen na úvodní obrazovce. Před odesláním se v telefonu zmenší.",
+  "adm.logo_none": "Bez loga",
+  "adm.logo_upload": "Nahrát logo",
+  "adm.logo_change": "Změnit logo",
+  "adm.logo_remove": "Odebrat",
+  "adm.logo_bad": "Tento obrázek nelze použít. Zkuste PNG, JPEG nebo WebP.",
+  "adm.logo_saved": "Logo uloženo",
+  "adm.logo_removed": "Logo odebráno"
 }

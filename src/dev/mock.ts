@@ -63,6 +63,7 @@ export function installMockApi(): void {
     }
     return out;
   };
+  const LOGO = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="20" fill="#d4547a"/><text x="48" y="62" font-size="44" text-anchor="middle" fill="#fff">L</text></svg>');   // synthetic, mock only
   const SERVICES = [
     { id: 1, name: 'Lash extensions – full set', description: '', duration_min: 150, price: 1800, price_from: false },
     { id: 2, name: 'Lash fill', description: '', duration_min: 75, price: 1000, price_from: false },
@@ -89,13 +90,14 @@ export function installMockApi(): void {
         }
         return ok({
           me: { id: 1, name: 'Anna Nováková', username: 'anna_n', role: q.get('role') ?? 'client', lang: st.lang, phone_set: st.phone, privacy_accepted: st.privacy },
-          config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
+          config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', logo_rev: q.has('logo') ? 1 : 0, currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
           start_param: null, categories: [{ id: 1, name: 'Lashes', services: SERVICES }], addons: ADDONS, my: st.my,
           again: q.has('again') ? { service_id: 2, suggest: iso(dayN(2)) } : null,
           policy: { cancel_cutoff_h: 24, horizon_days: 60 },
           marketing: st.marketing, loyalty: q.get('loyalty') === 'ready' ? { visits: 7, percent: 10, progress: 0, ready: 10, pending: false } : q.get('loyalty') === 'card' ? { visits: 7, percent: 10, progress: 3, ready: null, pending: false } : null,
           privacy: { title: 'Privacy notice (draft – needs review)', text: 'We keep only what is necessary: your Telegram ID, name, phone, language and booking history.\nThe master is the data controller.' },
         });
+      case 'logo': return q.has('logo') ? ok({ logo_rev: 1, src: LOGO }) : ok({ logo_rev: 0, src: null });
       case 'contact': return ok({ sent: true });
       case 'marketing': st.marketing = d.on === true; return ok({ marketing: st.marketing });
       case 'language': st.lang = d.lang; return ok({ lang: d.lang });

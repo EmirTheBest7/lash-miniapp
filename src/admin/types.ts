@@ -3,7 +3,7 @@ export interface SvcRow { descriptions?: Record<'cs' | 'en' | 'ru' | 'uk', strin
 export interface AdminSettings extends SchedSettings { slot_step_min: number; min_notice_h: number; horizon_days: number; cancel_cutoff_h: number; buffer_may_exceed_close: boolean; loyalty_enabled: boolean; loyalty_visits: number; loyalty_percent: number }
 export interface AdminBoot {
   me: { id: number; name: string; role: 'master' | 'admin' | 'owner'; lang: string };
-  config: { tz: string; studio_name: string; server_time: number; today: string };
+  config: { tz: string; studio_name: string; logo_rev?: number; server_time: number; today: string };
   staff: StaffRow[]; services: SvcRow[]; vouchers_on?: boolean; requests_open?: number; categories: { id: number; name: string }[]; loyalty_pending: { id: number; client: string; percent: number }[]; settings: AdminSettings; can_manage: boolean; is_owner?: boolean; can_translate?: boolean;
 }
 export interface LaunchItem { id: string; ok: boolean; required: boolean; where: string }

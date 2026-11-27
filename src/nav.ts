@@ -5,7 +5,8 @@ export type Screen =
   | { k: 'pick'; service: number; addons: number[]; move?: Appt; prefer?: string }
   | { k: 'summary'; service: number; addons: number[]; slot: Slot; quote: Quote | null; move?: Appt; staff?: Staff }
   | { k: 'done'; kind: 'confirmed' | 'pending' | 'moved'; when: { date: string; time: string }; service: string; staff: string | null; decideBy: string | null }
-  | { k: 'appts' };
+  | { k: 'appts' }
+  | { k: 'profile' };
 
 export interface Ctx {
   boot: Bootstrap;

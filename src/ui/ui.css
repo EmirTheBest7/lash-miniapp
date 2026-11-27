@@ -96,3 +96,11 @@ button.cell:active { background: color-mix(in srgb, var(--tg-hint) 14%, transpar
 
 /* fullscreen: scrolled content must not show through Telegram's own controls above the safe top */
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top, 0px); background: var(--tg-secondary-bg); z-index: 30; pointer-events: none; }
+
+/* Client home: the studio logo, and the profile page header */
+.home-logo { margin: 12px 16px 0; }
+.home-logo img { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: 18px; background: var(--tg-section-bg); padding: 6px; box-sizing: border-box; }
+.prof-head { padding: 16px 16px 4px; }
+.prof-ava { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.prof-ini { display: grid; place-items: center; background: color-mix(in srgb, var(--tg-accent) 18%, var(--tg-section-bg)); color: var(--tg-accent); font-size: 30px; font-weight: 600; }
+.prof-user { color: var(--tg-hint); font-size: 15px; margin-top: 2px; }

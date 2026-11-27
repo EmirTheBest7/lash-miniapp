@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { haptic } from '../tg';
 import { Button, Cell, Section, Segmented, Switch } from '../ui/components';
 import { LangTabs } from './LangTabs';
+import { LogoBox } from './LogoBox';
 import { FieldErr, Shell } from './Shell';
 import type { LaunchData, Lang4, StudioInfo } from './types';
 import type { Ctx } from './useSettings';
@@ -52,6 +53,7 @@ export function StudioScreen({ c, part = 'all', onDone }: { c: Ctx; part?: 'all'
           {showContacts && text('portfolio_url', t('ln.f_portfolio'), 300, { type: 'url', placeholder: 'https://…' })}
         </Section>
       )}
+      {part === 'all' && c.boot.can_manage && <LogoBox c={c} />}
       {showContacts && (
         <Section title={t('adm.contact_mode')} footer={t('adm.contact_note')}>
           <Segmented value={f.contact_mode} onChange={(v) => set({ contact_mode: v })} options={[{ value: 'bot', label: t('adm.contact_bot') }, { value: 'direct', label: t('adm.contact_direct') }]} />

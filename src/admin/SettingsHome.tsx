@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { Button, Cell, Section, Sheet } from '../ui/components';
+import { Button, Cell, Section, Sheet, Switch } from '../ui/components';
 import type { IconName } from '../ui/Icon';
 import { itemLabel, LaunchList, TECHNICAL } from './LaunchBox';
+import { setNavStyle, useNavStyle } from './navStyle';
 import type { Ctx } from './useSettings';
 
 const czk = (n: number): string => `${n.toLocaleString('cs-CZ')} Kč`;
@@ -13,6 +14,7 @@ interface Row { id: string; icon: IconName; title: string; summary: string; atte
 export function SettingsHome({ c }: { c: Ctx }) {
   const { boot, home } = c;
   const [list, setList] = useState(false);
+  const nav = useNavStyle();
   useEffect(() => { if (boot.can_manage) void c.reloadHome(); }, [boot.can_manage]);
   const s = c.s;
   const att = home?.attention ?? {};
@@ -80,6 +82,9 @@ export function SettingsHome({ c }: { c: Ctx }) {
         {rows.map((r) => (
           <Cell key={r.id} icon={r.icon} title={r.title} subtitle={r.summary} chevron after={r.attention ? <span class="attn" role="img" aria-label={t('adm.s_attention')} /> : undefined} onClick={r.go} />
         ))}
+      </Section>
+      <Section footer={t('adm.s_nav_note')}>
+        <Cell title={t('adm.s_nav_title')} subtitle={t(nav === 'bottom' ? 'adm.s_nav_bottom' : 'adm.s_nav_top')} after={<Switch label={t('adm.s_nav_title')} checked={nav === 'bottom'} onChange={(on) => setNavStyle(on ? 'bottom' : 'top')} />} />
       </Section>
       <Sheet open={list} onClose={() => setList(false)} title={t('adm.s_full_list')}>
         {list && <LaunchList boot={boot} toast={c.toast} goTab={(x) => { setList(false); c.goTab(x); }} open={(x) => { setList(false); c.open(x); }} reloadBoot={c.reloadBoot} onChange={() => void c.reloadHome()} />}

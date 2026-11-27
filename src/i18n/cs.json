@@ -111,5 +111,15 @@
   "home.offers_note": "Občasné nabídky a slevy od studia. Kdykoli lze vypnout.",
   "home.write_master": "Napsat mistrové",
   "home.master_told": "Předáno mistrové, brzy se vám ozve.",
-  "home.master_told_again": "Už předáno, mistrová brzy odpoví."
+  "home.master_told_again": "Už předáno, mistrová brzy odpoví.",
+  "home.profile": "Můj profil",
+  "profile.from_tg": "Převzato z vašeho účtu Telegram",
+  "profile.you": "O vás",
+  "profile.phone": "Telefon",
+  "profile.phone_set": "Uložen",
+  "profile.phone_missing": "Nezadán",
+  "profile.settings": "Nastavení",
+  "profile.privacy": "Ochrana osobních údajů",
+  "profile.privacy_ok": "Přijato",
+  "profile.privacy_no": "Zatím ne"
 }
