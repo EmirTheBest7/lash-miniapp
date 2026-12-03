@@ -544,5 +544,9 @@
   "adm.logo_remove": "Удалить",
   "adm.logo_bad": "Эту картинку нельзя использовать. Попробуйте PNG, JPEG или WebP.",
   "adm.logo_saved": "Логотип сохранён",
-  "adm.logo_removed": "Логотип удалён"
+  "adm.logo_removed": "Логотип удалён",
+  "adm.client_mode": "Режим клиента",
+  "adm.pf_label": "Ссылка на портфолио",
+  "adm.pf_lang": "Другая ссылка для языка (необязательно)",
+  "adm.pf_lang_one": "Ссылка на портфолио ({l})"
 }

@@ -1,0 +1,182 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { blockTelegramScript } from './helpers';
+
+const BASE = '/lash-miniapp/';
+const open = async (page: Page, q = '') => { await blockTelegramScript(page); await page.goto(`${BASE}?mock=1${q}`); };
+const shot = async (page: Page, name: string) => { mkdirSync('e2e-artifacts', { recursive: true }); await page.screenshot({ path: `e2e-artifacts/${name}.png`, fullPage: false }); };
+const opened = (page: Page) => page.evaluate(() => (window as unknown as { __opened?: string[] }).__opened ?? []);
+const calls = (page: Page) => page.evaluate(() => (window as unknown as { __mockCalls: { route: string; asClient: boolean }[] }).__mockCalls);
+const main = (page: Page) => page.evaluate(() => (window as unknown as { __main: { isVisible: boolean } }).__main.isVisible);
+const primaries = (page: Page) => page.locator('#app .page .btn:not(.secondary):visible').count();
+
+test('new client home: studio, chips, ONE primary "Book", three popular services, voucher row; no loyalty card', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('heading', { name: 'Lash Studio' })).toBeVisible();
+  await expect(page.getByText('Praha 4, Nusle')).toBeVisible();
+  await expect(page.getByTestId('hours')).toHaveText(/Today 10:00–18:00/);
+  await expect(page.getByRole('button', { name: 'Book', exact: true })).toBeVisible();
+  expect(await primaries(page)).toBe(1);
+  await expect(page.getByText('Popular services')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Gift voucher/ })).toBeVisible();
+  await expect(page.getByTestId('loyalty')).toHaveCount(0);
+  await expect(page.getByTestId('next-card')).toHaveCount(0);
+});
+
+test('portfolio, reviews and instagram chips open with openLink; unset ones (and a placeholder name) are not shown', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Portfolio' }).click();
+  await page.getByRole('button', { name: 'Reviews' }).click();
+  expect(await opened(page)).toEqual(['https://portfolio.example.test/work', 'https://reviews.example.test/studio']);
+  await open(page, '&bare=1');
+  await expect(page.getByRole('heading', { name: 'Book an appointment' })).toBeVisible();
+  await expect(page.locator('.studio-chips')).toHaveCount(0);
+});
+
+test('no public services: one friendly line and "Ask the master", never a blank page', async ({ page }) => {
+  await open(page, '&nosvc=1');
+  await expect(page.getByTestId('no-services')).toContainText('Ask the master');
+  expect(await primaries(page)).toBe(1);
+});
+
+test('voucher: using one opens the bot chat; buying one sends a request to the master', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: /Gift voucher/ }).click();
+  await page.getByRole('button', { name: 'I have a voucher' }).click();
+  expect(await opened(page)).toEqual(['https://t.me/example_studio_bot']);
+  await page.getByRole('button', { name: 'I want to buy one' }).click();
+  await expect(page.getByText('Passed to the master')).toBeVisible();
+  expect((await calls(page)).map((c) => c.route)).toContain('vouchers/interest');
+});
+
+test('returning client: greeting, next visit with actions, repeat, loyalty bar, primary "Book again"', async ({ page }) => {
+  await open(page, '&returning=1&next=1&loyalty=card');
+  await expect(page.getByRole('heading', { name: 'Hello, Anna' })).toBeVisible();
+  const card = page.getByTestId('next-card');
+  await expect(card).toContainText('Lash fill');
+  await expect(card).toContainText('The address arrives before your visit');
+  await expect(card.getByRole('button', { name: 'Directions' })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Reschedule' })).toBeVisible();
+  await expect(page.getByTestId('loyalty')).toContainText('Visits left until −10%: 4');
+  await expect(page.getByRole('button', { name: /Repeat: Lash fill/ })).toBeVisible();
+  expect(await primaries(page)).toBe(1);
+  await card.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByTestId('next-card')).toHaveCount(0);
+});
+
+test('"Directions" appears only once the address is released, and sends it to the chat', async ({ page }) => {
+  await open(page, '&next=1&adr=1');
+  await page.getByRole('button', { name: 'Directions' }).click();
+  await expect(page.getByText('The address is in your chat with the bot')).toBeVisible();
+});
+
+test('loyalty is shown only after a completed visit', async ({ page }) => {
+  await open(page, '&next=1');
+  await expect(page.getByTestId('next-card')).toBeVisible();
+  await expect(page.getByTestId('loyalty')).toHaveCount(0);
+});
+
+test('tab bar: three tabs switch; hidden through the booking flow where Telegram\'s button is used; never both', async ({ page }) => {
+  await open(page, '&nativeMain=1');
+  const bar = page.getByTestId('cbar');
+  await expect(bar.getByRole('tab')).toHaveCount(3);
+  expect(await main(page)).toBe(false);
+  await bar.getByRole('tab', { name: 'Bookings' }).click();
+  await expect(page.getByTestId('no-upcoming')).toBeVisible();
+  await expect(page.getByTestId('no-past')).toBeVisible();
+  await bar.getByRole('tab', { name: 'Profile' }).click();
+  await expect(page.getByRole('heading', { name: 'Anna Nováková' })).toBeVisible();
+  expect(await main(page)).toBe(false);
+  await bar.getByRole('tab', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Book', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Services and prices' })).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  await page.getByRole('button', { name: /Lash fill/ }).click();
+  await page.getByRole('button', { name: '10:30', exact: true }).click();
+  await expect(bar).toHaveCount(0);
+  await expect.poll(() => main(page)).toBe(true);
+});
+
+test('tab bar: floating above the safe area, compacts on scroll down and returns on the way up', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await open(page, '&safe=0,34&returning=1&next=1');
+  const bar = page.getByTestId('cbar');
+  const box = (await bar.boundingBox())!;
+  expect(Math.round(480 - (box.y + box.height))).toBeGreaterThanOrEqual(34 + 8);
+  expect(Math.round(box.x)).toBe(12);
+  await page.mouse.wheel(0, 400);
+  await expect(bar).toHaveClass(/compact/);
+  for (const t of await bar.getByRole('tab').all()) expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.mouse.wheel(0, -400);
+  await expect(bar).not.toHaveClass(/compact/);
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+  const last = (await page.locator('#app .page > .section').last().boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual((await bar.boundingBox())!.y + 1);             // nothing hides under the floating bar
+});
+
+test('tab bar: reduced transparency or reduced motion gives a solid, still bar', async ({ page }) => {
+  const style = () => page.getByTestId('cbar').evaluate((e) => ({ blur: getComputedStyle(e).backdropFilter, move: getComputedStyle(e.querySelector('.cbar-lens')!).transitionDuration }));
+  await open(page);
+  expect((await style()).blur).toContain('blur');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
+  expect(await style()).toEqual({ blur: 'none', move: '0s' });
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  expect(await style()).toEqual({ blur: 'none', move: '0s' });
+});
+
+for (const [lang, theme] of [['cs', 'light'], ['ru', 'dark'], ['uk', 'light'], ['en', 'dark']] as const) {
+  test(`320 px, ${lang} / ${theme}: the three tabs and both homes fit; tab labels are not cut`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const [name, q] of [['new', ''], ['returning', '&returning=1&next=1&adr=1&loyalty=card']] as const) {
+      await open(page, `&lang=${lang}&theme=${theme}${q}`);
+      for (let i = 0; i < 3; i++) {
+        await page.getByTestId('cbar').getByRole('tab').nth(i).click();
+        await page.waitForTimeout(400);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+        expect(await page.evaluate(() => [...document.querySelectorAll('.cbar-lb, .act span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+        for (const s of await page.locator('.cbar-lb').allTextContents()) expect([...s].length).toBeLessThanOrEqual(11);
+        await shot(page, `client-${name}-${i}-${lang}-${theme}`);
+      }
+    }
+  });
+}
+
+test('profile: phone, language, offers switch, notifications, privacy, my data, delete chat; every row has its own icon', async ({ page }) => {
+  await open(page);
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  await expect(page.getByText('+420 000 000 000').first()).toBeVisible();
+  const icons = await page.locator('#app .page > .section .cell .c-icon path').evaluateAll((p) => p.map((x) => x.getAttribute('d')));
+  expect(new Set(icons).size).toBe(icons.length);
+  await page.getByRole('switch', { name: 'Offers and news' }).click();
+  await page.getByRole('button', { name: 'My data' }).click();
+  await expect(page.getByText('Messages with V')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Delete my chat with V' }).click();
+  await expect(page.getByText('Chat history deleted')).toBeVisible();
+  const routes = (await calls(page)).map((c) => c.route);
+  expect(routes).toEqual(expect.arrayContaining(['marketing', 'mydata', 'chat/forget']));
+});
+
+test('client mode (owner): header switch, banner, every call is flagged, remembered after reload, exit returns to the staff app', async ({ page }) => {
+  await open(page, '&role=owner');
+  await page.getByRole('switch', { name: 'Client mode' }).click();
+  await expect(page.getByTestId('cm-banner')).toContainText('You are viewing as a client');
+  await expect(page.getByTestId('cbar')).toBeVisible();
+  await expect(page.getByTestId('adm-bar')).toHaveCount(0);
+  const flagged = (await calls(page)).filter((c) => c.route === 'bootstrap').at(-1)!;
+  expect(flagged.asClient).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId('cm-banner')).toBeVisible();
+  expect((await calls(page)).every((c) => c.asClient && !c.route.startsWith('admin/'))).toBe(true);
+  await page.getByRole('button', { name: 'Exit' }).click();
+  await expect(page.getByRole('switch', { name: 'Client mode' })).toBeVisible();
+  await expect(page.getByTestId('cm-banner')).toHaveCount(0);
+});
+
+test('a real client never sees the banner or a way into the staff app', async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId('cm-banner')).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Client mode' })).toHaveCount(0);
+});

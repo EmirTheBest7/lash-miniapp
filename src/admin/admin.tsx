@@ -5,7 +5,7 @@ import { perfReport } from '../perf';
 import { useToast } from '../hooks';
 import { t } from '../i18n';
 import { haptic } from '../tg';
-import { Button, Empty, Segmented, Skeleton, Toast } from '../ui/components';
+import { Button, Empty, Segmented, Skeleton, Switch, Toast } from '../ui/components';
 import { Icon, type IconName } from '../ui/Icon';
 import { useNavStyle } from './navStyle';
 import { Calendar } from './Calendar';
@@ -67,6 +67,7 @@ export function AdminApp({ onClientView, initial }: { onClientView: () => void; 
   const lit = tab === 'vch' ? vchBack : tab;                       // Vouchers has no tab of its own in the bottom bar: it opens from Services, which stays lit
   return (
     <>
+      <div class="mode-row"><span>{t('adm.client_mode')}</span><Switch label={t('adm.client_mode')} checked={false} onChange={() => onClientView()} /></div>
       {!bottom && <div class="adm-tabs"><Segmented options={tabs} value={tab} onChange={setTab} /></div>}
       {viewAs !== 'real' && <div class="viewas" data-testid="viewas"><span>{t(viewAs === 'admin' ? 'adm.s_viewing_admin' : 'adm.s_viewing_master')}</span><button class="link" style={{ padding: 0 }} onClick={() => { setViewAs('real'); setTab('set'); }}>{t('adm.s_viewas_exit')}</button></div>}
       {tab === 'cal' && <Calendar boot={eff} toast={toast} reloadBoot={load} />}

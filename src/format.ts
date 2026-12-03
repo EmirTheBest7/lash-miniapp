@@ -24,6 +24,8 @@ export function dayShort(iso: string): string {
 }
 
 export const dayLong = (iso: string): string => cap(new Intl.DateTimeFormat(LOCALE[getLang()], { weekday: 'long', day: 'numeric', month: 'long' }).format(d(iso)));
+/** "Thu 19 Nov": a date that fits one list row at 320 px. */
+export const dayMonth = (iso: string): string => cap(new Intl.DateTimeFormat(LOCALE[getLang()], { weekday: 'short', day: 'numeric', month: 'short' }).format(d(iso)));
 export const monthShort = (iso: string): string => new Intl.DateTimeFormat(LOCALE[getLang()], { month: 'short' }).format(d(iso)).replace(/\.$/, '');
 
 /** Label for a strip day: today/tomorrow are named, the rest is the short form. */

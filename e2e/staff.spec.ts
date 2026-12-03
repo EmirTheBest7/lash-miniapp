@@ -32,7 +32,7 @@ test('two people: choose a specialist (or Any), it is sent to the API, shown in 
   expect(seen.some((c) => c.route === 'appointments/create' && c.staff === 2)).toBe(true);
   // My appointments names the person
   await page.getByRole('button', { name: /My appointments/ }).click();
-  await expect(page.getByText(/Lash fill · 1 h 15 min · Eva/)).toBeVisible();
+  await expect(page.getByText(/Lash fill · Eva/)).toBeVisible();
 });
 
 test('"Any" sends no staff id (the server picks inside the booking transaction)', async ({ page }) => {

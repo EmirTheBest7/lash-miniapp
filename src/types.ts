@@ -1,13 +1,16 @@
 export type Role = 'client' | 'master' | 'owner';
 export type LangCode = 'cs' | 'en' | 'ru' | 'uk';
-export interface Me { id: number; name: string; username: string | null; role: Role; lang: LangCode; phone_set: boolean; privacy_accepted: boolean }
+export interface Me { id: number; name: string; username: string | null; role: Role; lang: LangCode; phone_set: boolean; privacy_accepted: boolean; staff?: boolean }
 export interface Config { tz: string; studio_name: string; logo_rev?: number; currency: string; min_client_version: number; contact_username: string | null; contact_mode: 'bot' | 'direct'; server_time: number }
 export interface Service { id: number; name: string; description: string; duration_min: number; price: number; price_from: boolean }
 export interface Category { id: number; name: string; services: Service[] }
 export interface Addon { id: number; name: string; duration_min: number; price: number }
 export type ApptStatus = 'pending' | 'pending_deposit' | 'confirmed';
 export interface Staff { id: number; name: string; bio: string; color: string }
-export interface Appt { id: number; rev: number; service_id: number; service: string; staff_id: number; staff: string | null; start: number; date: string; time: string; duration_min: number; status: ApptStatus; decide_by: string | null; can_change: boolean }
+export interface Appt { id: number; rev: number; service_id: number; service: string; staff_id: number; staff: string | null; start: number; date: string; time: string; duration_min: number; status: ApptStatus; decide_by: string | null; can_change: boolean; price?: number; address_visible?: boolean }
+export interface Studio { name: string; description: string; area: string; hours: { date: string; today: boolean; from: string; to: string } | null; links: { reviews: string | null; portfolio: string | null; instagram: string | null } }
+export interface PastVisit { id: number; service_id: number; service: string; date: string; time: string; price: number }
+export interface MyData { name: string; username: string | null; phone: string | null; since: string; appointments: number; chat_messages: number }
 export interface StripDay { date: string; status: 'free' | 'full' | 'closed'; free: number }
 export interface Slot { start: number; date: string; time: string; adjacent?: boolean }
 export interface Quote { duration_min: number; price: number; price_from: boolean; warnings: string[]; will_wait: boolean; cancel_cutoff_h: number }
@@ -19,6 +22,7 @@ export interface Bootstrap {
   policy: { cancel_cutoff_h: number; horizon_days: number };
   privacy: { title: string; text: string };
   marketing: boolean;
+  past?: PastVisit[]; visits?: number; popular?: number[]; studio?: Studio; vouchers?: { chat: string | null } | null;     // optional: an older server does not send them
   loyalty: { visits: number; percent: number; progress: number; ready: number | null; pending: boolean } | null;
 }
 export type Outcome = 'ok' | 'idempotent' | 'slot_taken' | 'needs_gate' | 'too_late' | 'not_active' | 'illegal_state';

@@ -6,6 +6,9 @@ import { Appts } from './screens/Appts';
 import { Profile } from './screens/Profile';
 import { Done } from './screens/Done';
 import { Home } from './screens/Home';
+import { Services } from './screens/Services';
+import { clientMode, setClientMode } from './clientMode';
+import { ClientBar, type Tab } from './ui/ClientBar';
 import { Pick } from './screens/Pick';
 import { Summary } from './screens/Summary';
 import { useToast } from './hooks';
@@ -26,9 +29,8 @@ export function App() {
   const [stack, setStack] = useState<Screen[]>([{ k: 'home' }]);
   const [toastText, toast] = useToast();
   const started = useRef(false);
-  // Staff (owner/master) open the admin app; "Client view" shows the client app for testing. The admin code is a lazy chunk.
-  const [clientView, setClientView] = useState(() => new URLSearchParams(location.search).get('view') === 'client');
-  const cvRef = useRef(clientView);
+  // Staff (owner/master) open the admin app; "client mode" shows them exactly the client app. The admin code is a lazy chunk.
+  const [clientView, setClientView] = useState(clientMode);
   const [Admin, setAdmin] = useState<ComponentType<{ onClientView: () => void; initial?: AdminBoot }> | null>(null);
   const staffRole = state.k === 'ready' && state.boot.me.role !== 'client';
   const staffNow = staffRole || state.k === 'staff';
@@ -37,7 +39,7 @@ export function App() {
   const load = useCallback(async (initial = false) => {
     if (initial) setState({ k: 'loading' });
     // ONE call: a staff member gets the admin data back (role included); everybody else, and staff in client view, the client data
-    const r = await api<Bootstrap | { me: { role: string; lang: string }; admin: AdminBoot }>('bootstrap', cvRef.current ? undefined : { auto: true });
+    const r = await api<Bootstrap | { me: { role: string; lang: string }; admin: AdminBoot }>('bootstrap', clientMode() ? undefined : { auto: true });
     if (!r.ok) {
       if (r.error.code === 'client_outdated') { location.reload(); return; }
       setState({ k: 'error', code: r.error.code });
@@ -50,7 +52,7 @@ export function App() {
       perfMark('staff-bootstrap-rendered');
       return;
     }
-    if (r.data.me.role === 'client') staffHint(false);
+    if (r.data.me.role === 'client' && !r.data.me.staff) staffHint(false);
     setLang(r.data.me.lang as Parameters<typeof setLang>[0]);
     setState({ k: 'ready', boot: r.data });
     perfMark('client-bootstrap-rendered');
@@ -65,7 +67,7 @@ export function App() {
   }, []);
   useEffect(() => {
     setLang(langFromTelegram(webApp()?.initDataUnsafe.user?.language_code));
-    if (staffHint() && !clientView) void import('./admin/admin').then((m) => setAdmin(() => m.AdminApp));      // in parallel with the bootstrap call
+    if (staffHint() && !clientMode()) void import('./admin/admin').then((m) => setAdmin(() => m.AdminApp));      // in parallel with the bootstrap call
     void load(true);
   }, [load]);
 
@@ -74,30 +76,35 @@ export function App() {
     const key = state.code === 'network' ? 'err.network' : state.code.startsWith('auth_') ? 'err.auth' : state.code === 'forbidden' ? 'err.forbidden' : state.code === 'rate_limited' ? 'err.rate' : 'err.generic';
     return <Empty title={t(key)} icon="info" action={state.code.startsWith('auth_') ? undefined : <Button onClick={() => void load(true)}>{t('btn.retry')}</Button>} />;
   }
-  const toClientView = () => { cvRef.current = true; setClientView(true); void load(); };
+  const switchMode = (on: boolean) => { setClientMode(on); setClientView(on); setStack([{ k: 'home' }]); window.scrollTo(0, 0); void load(true); };
+  const toClientView = () => switchMode(true);
   if (state.k === 'staff') return clientView || !Admin ? <div class="page"><Skeleton lines={6} /></div> : <Admin initial={state.admin} onClientView={toClientView} />;
   const boot = state.boot;
   if (boot.me.role !== 'client' && !clientView) return Admin ? <Admin onClientView={toClientView} /> : <div class="page"><Skeleton lines={6} /></div>;
+  const isTab = (s: Screen): boolean => s.k === 'home' || s.k === 'appts' || s.k === 'profile';           // a tab is a root: it replaces the stack
   const ctx: Ctx = {
     boot,
-    push: (s) => setStack((st) => [...st, s]),
+    push: (s) => setStack((st) => (isTab(s) ? [s] : [...st, s])),
     pop: () => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st)),
-    replace: (s) => setStack((st) => [...st.slice(0, -1), s]),
+    replace: (s) => setStack((st) => (isTab(s) ? [s] : [...st.slice(0, -1), s])),
     home: () => setStack([{ k: 'home' }]),
     toast,
     setMy: (my: Appt[]) => setState({ k: 'ready', boot: { ...boot, my } }),
     reload: () => load(false),
-    exitClientView: boot.me.role !== 'client' ? () => { cvRef.current = false; setClientView(false); void load(true); } : undefined,
   };
+  const staffClient = clientView && (boot.me.staff === true || boot.me.role !== 'client');
   const top = stack[stack.length - 1]!;
   return (
     <>
+      {staffClient && <div class="cm-banner" data-testid="cm-banner"><span>{t('mode.banner')}</span><button onClick={() => switchMode(false)}>{t('mode.exit')}</button></div>}
       {top.k === 'home' && <Home ctx={ctx} />}
+      {top.k === 'services' && <Services ctx={ctx} />}
       {top.k === 'pick' && <Pick key={stack.length + ':' + top.service + (top.move?.id ?? '')} ctx={ctx} service={top.service} addons={top.addons} move={top.move} prefer={top.prefer} />}
       {top.k === 'summary' && <Summary key={top.slot.start + ':' + stack.length} ctx={ctx} service={top.service} addons={top.addons} slot={top.slot} quote={top.quote} move={top.move} staff={top.staff} />}
       {top.k === 'done' && <Done ctx={ctx} kind={top.kind} when={top.when} service={top.service} staff={top.staff} decideBy={top.decideBy} />}
       {top.k === 'appts' && <Appts ctx={ctx} />}
       {top.k === 'profile' && <Profile ctx={ctx} />}
+      {isTab(top) && <ClientBar tab={top.k as Tab} onTab={(k) => { window.scrollTo(0, 0); setStack([{ k }]); }} />}
       <Toast text={toastText} />
     </>
   );

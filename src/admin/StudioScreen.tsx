@@ -21,7 +21,7 @@ export function StudioScreen({ c, part = 'all', onDone }: { c: Ctx; part?: 'all'
   const wrap = (kids: ComponentChildren) => (onDone ? <>{kids}</> : <Shell title={t('adm.s_studio')} onBack={() => c.open(null)}>{kids}</Shell>);
   if (!f) return wrap(null);
   const set = (patch: Partial<StudioInfo>) => { setF((prev) => (prev ? { ...prev, ...patch } : prev)); setErr(null); };
-  const text = (k: 'studio_name' | 'contact_name' | 'contact_username' | 'instagram' | 'portfolio_url' | 'address', label: string, max: number, extra: Record<string, string> = {}) => (
+  const text = (k: 'studio_name' | 'contact_name' | 'contact_username' | 'instagram' | 'portfolio_url' | `portfolio_url_${'cs' | 'ru' | 'uk' | 'en'}` | 'address', label: string, max: number, extra: Record<string, string> = {}) => (
     <>
       <label class="field"><span>{label}</span><input maxLength={max} value={f[k]} onInput={(e) => set({ [k]: (e.target as HTMLInputElement).value } as Partial<StudioInfo>)} {...extra} /></label>
       <FieldErr show={err?.field === k} text={t(err?.code === 'address_in_text' ? 'adm.s_addr_in_text' : 'adm.s_err_field')} />
@@ -50,7 +50,13 @@ export function StudioScreen({ c, part = 'all', onDone }: { c: Ctx; part?: 'all'
           {showContacts && text('contact_name', t('ln.f_contact_name'), 60)}
           {showContacts && text('contact_username', t('ln.f_username'), 33, { placeholder: 'username' })}
           {showContacts && text('instagram', t('ln.f_instagram'), 200)}
-          {showContacts && text('portfolio_url', t('ln.f_portfolio'), 300, { type: 'url', placeholder: 'https://…' })}
+          {showContacts && text('portfolio_url', t('adm.pf_label'), 300, { type: 'url', placeholder: 'https://…' })}
+          {showContacts && part === 'all' && (
+            <details class="pf-lang">
+              <summary>{t('adm.pf_lang')}</summary>
+              {(['cs', 'ru', 'uk', 'en'] as const).map((l) => text(`portfolio_url_${l}`, t('adm.pf_lang_one', { l: l.toUpperCase() }), 300, { type: 'url', placeholder: 'https://…' }))}
+            </details>
+          )}
         </Section>
       )}
       {part === 'all' && c.boot.can_manage && <LogoBox c={c} />}

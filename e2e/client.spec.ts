@@ -21,20 +21,20 @@ test('home lists services with duration and price (details in the cell, not on a
   await expect(page.getByRole('heading', { name: 'Lash Studio' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Lash fill.*1 h 15 min.*1\s000\sKč/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Lash lift.*price on request/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /My appointments/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Bookings' })).toBeVisible();
   await noSidewaysScroll(page);
 });
 
 test('"Message the master": default = a note through the bot (toast, no username anywhere); direct mode = the t.me link', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Message the master' }).click();
+  await page.getByRole('button', { name: 'Ask the master' }).click();
   await expect(page.getByText('Passed to the master')).toBeVisible();
   expect(await page.content()).not.toContain('lash_master');
 });
 
 test('"Message the master" in direct mode opens the t.me link', async ({ page }) => {
   await open(page, '&direct=1');
-  await page.getByRole('button', { name: 'Message the master' }).click();
+  await page.getByRole('button', { name: 'Ask the master' }).click();
   expect(await page.evaluate(() => (window as unknown as { __opened?: string[] }).__opened)).toEqual(['https://t.me/lash_master']);
 });
 
@@ -49,7 +49,7 @@ test('book in 4 taps after the service: service -> time -> Continue -> Confirm, 
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByTestId('done-title')).toHaveText('Waiting for confirmation');
   await shot(page, 'client-done');
-  await page.getByRole('button', { name: /My appointments/ }).click();
+  await page.getByRole('button', { name: /My appointments/ }).or(page.getByRole('tab', { name: 'Bookings' })).first().click();
   await expect(page.getByRole('button', { name: /Lash fill/ })).toBeVisible();
 });
 
@@ -106,7 +106,7 @@ test('cancel (native confirm) and reschedule (same picker, one atomic move)', as
   await open(page);
   await toSummary(page);
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
-  await page.getByRole('button', { name: /My appointments/ }).click();
+  await page.getByRole('button', { name: /My appointments/ }).or(page.getByRole('tab', { name: 'Bookings' })).first().click();
   await page.getByRole('button', { name: /Lash fill/ }).click();
   await page.getByRole('button', { name: 'Reschedule' }).click();
   await page.getByRole('button', { name: '12:00', exact: true }).click();
@@ -115,25 +115,26 @@ test('cancel (native confirm) and reschedule (same picker, one atomic move)', as
   await expect(page.getByText('New time')).toBeVisible();
   await page.getByRole('button', { name: 'Confirm the change' }).click();
   await expect(page.getByTestId('done-title')).toHaveText('Appointment moved');
-  await page.getByRole('button', { name: /My appointments/ }).click();
+  await page.getByRole('button', { name: /My appointments/ }).or(page.getByRole('tab', { name: 'Bookings' })).first().click();
   await page.getByRole('button', { name: /Lash fill/ }).click();
   await page.getByRole('button', { name: 'Cancel appointment' }).click();
   await expect(page.getByRole('status')).toContainText('Appointment cancelled');
-  await expect(page.getByText('No upcoming appointments')).toBeVisible();
+  await expect(page.getByTestId('no-upcoming')).toBeVisible();
 });
 
 test('"Book again" appears for returning clients and starts on the suggested day', async ({ page }) => {
   await open(page, '&again=1');
-  await expect(page.getByRole('button', { name: /Book again: Lash fill/ })).toBeVisible();
-  await page.getByRole('button', { name: /Book again: Lash fill/ }).click();
+  await expect(page.getByRole('button', { name: /Repeat: Lash fill/ })).toBeVisible();
+  await page.getByRole('button', { name: /Repeat: Lash fill/ }).click();
   await expect(page.getByTestId('strip').locator('.chip[aria-pressed="true"]')).toContainText('Wed 18');
 });
 
 test('language switch re-renders the whole app', async ({ page }) => {
   await open(page);
+  await page.getByRole('tab', { name: 'Profile' }).click();
   await page.getByRole('button', { name: /Language/ }).click();
   await page.getByRole('tab', { name: 'CS' }).click();
-  await expect(page.getByRole('button', { name: /Moje rezervace/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Termíny' })).toBeVisible();
 });
 
 for (const lang of ['cs', 'en', 'ru', 'uk'] as const) {
@@ -142,7 +143,7 @@ for (const lang of ['cs', 'en', 'ru', 'uk'] as const) {
       await open(page, `&lang=${lang}&theme=${theme}&platform=${platform}&again=1&full=1`);
       await noSidewaysScroll(page);
       await shot(page, `client-home-${lang}-${theme}-${platform}`);
-      await page.locator('button.cell').nth(1).click();
+      await page.getByRole('button', { name: /Lash fill/ }).first().click();
       await expect(page.getByTestId('strip')).toBeVisible();
       for (const chip of await page.getByTestId('strip').locator('.chip').all()) {
         const label = (await chip.evaluate((e) => (e.firstChild as Text).textContent ?? '')).trim();
@@ -219,8 +220,7 @@ test('opening the app takes ONE API call; choosing a service takes ONE more', as
 
 test('loyalty: the card shows progress; an approved discount is applied and shown on the summary', async ({ page }) => {
   await open(page, '&loyalty=card');
-  await expect(page.getByText('3 of 7 visits')).toBeVisible();
-  await expect(page.getByText('3/7')).toBeVisible();
+  await expect(page.getByTestId('loyalty')).toContainText('Visits left until −10%: 4');
   await page.goto(`${BASE}?mock=1&loyalty=ready`);
   await expect(page.getByText('You have 10% off your next booking.')).toBeVisible();
   await toSummary(page, 'Lash fill');
@@ -229,8 +229,9 @@ test('loyalty: the card shows progress; an approved discount is applied and show
   await expect(page.getByText('900 Kč')).toBeVisible();                    // 1000 - 10%
 });
 
-test('offers and news: the client switches it on from the home screen', async ({ page }) => {
+test('offers and news: the client switches it on in the profile', async ({ page }) => {
   await open(page);
+  await page.getByRole('tab', { name: 'Profile' }).click();
   const sw = page.getByRole('switch', { name: 'Offers and news' });
   await expect(sw).not.toBeChecked();
   await sw.click();

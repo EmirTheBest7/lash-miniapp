@@ -544,5 +544,9 @@
   "adm.logo_remove": "Odebrat",
   "adm.logo_bad": "Tento obrázek nelze použít. Zkuste PNG, JPEG nebo WebP.",
   "adm.logo_saved": "Logo uloženo",
-  "adm.logo_removed": "Logo odebráno"
+  "adm.logo_removed": "Logo odebráno",
+  "adm.client_mode": "Režim klienta",
+  "adm.pf_label": "Odkaz na portfolio",
+  "adm.pf_lang": "Jiný odkaz pro jazyk (nepovinné)",
+  "adm.pf_lang_one": "Odkaz na portfolio ({l})"
 }

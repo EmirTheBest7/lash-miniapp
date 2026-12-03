@@ -544,5 +544,9 @@
   "adm.logo_remove": "Remove",
   "adm.logo_bad": "That picture could not be used. Try a PNG, JPEG or WebP.",
   "adm.logo_saved": "Logo saved",
-  "adm.logo_removed": "Logo removed"
+  "adm.logo_removed": "Logo removed",
+  "adm.client_mode": "Client mode",
+  "adm.pf_label": "Portfolio link",
+  "adm.pf_lang": "Another link for a language (optional)",
+  "adm.pf_lang_one": "Portfolio link ({l})"
 }

@@ -181,7 +181,7 @@ test('staff can open the client view and come back', async ({ page }) => {
   await cat(page, /^Help/);
   await page.getByRole('button', { name: 'Open the client view' }).click();
   await expect(page.getByRole('heading', { name: 'Lash Studio' })).toBeVisible();
-  await page.getByRole('button', { name: 'Staff app' }).click();
+  await page.getByTestId('cm-banner').getByRole('button', { name: 'Exit' }).click();
   await expect(page.getByTestId('head-1')).toBeVisible();
 });
 

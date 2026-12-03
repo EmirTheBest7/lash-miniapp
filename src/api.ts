@@ -1,3 +1,4 @@
+import { clientMode } from './clientMode';
 import { initDataRaw } from './tg';
 import { perfMark } from './perf';
 
@@ -13,20 +14,20 @@ export const API_BASE: string = (import.meta.env.VITE_API_BASE_URL ?? '/api').re
 export interface ApiErrorBody { code: string; message?: string; cid?: string }
 export type ApiResult<T> = { ok: true; data: T; cid?: string; replayed?: boolean } | { ok: false; status: number; error: ApiErrorBody };
 
-type MockHandler = (route: string, data: unknown) => Promise<ApiResult<unknown>> | ApiResult<unknown>;
+type MockHandler = (route: string, data: unknown, asClient: boolean) => Promise<ApiResult<unknown>> | ApiResult<unknown>;
 declare global { interface Window { __MOCK_API__?: MockHandler } }
 
 export const newOpId = (): string => (crypto.randomUUID?.() ?? `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`).replaceAll('-', '').slice(0, 32).padEnd(16, '0');
 
 export async function api<T>(route: string, data?: Record<string, unknown>, opId?: string): Promise<ApiResult<T>> {
   perfMark(`api:${route}:start`);
-  if (window.__MOCK_API__) { const out = (await window.__MOCK_API__(route, data ?? {})) as ApiResult<T>; perfMark(`api:${route}:end`); return out; }
+  if (window.__MOCK_API__) { const out = (await window.__MOCK_API__(route, data ?? {}, clientMode())) as ApiResult<T>; perfMark(`api:${route}:end`); return out; }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 15000);
   try {
     const res = await fetch(`${API_BASE}/${route}`, {
       method: 'POST',
-      body: JSON.stringify({ init_data: initDataRaw(), client_version: CLIENT_VERSION, ...(opId ? { op_id: opId } : {}), ...(data ? { data } : {}) }),
+      body: JSON.stringify({ init_data: initDataRaw(), client_version: CLIENT_VERSION, ...(clientMode() ? { as_client: true } : {}), ...(opId ? { op_id: opId } : {}), ...(data ? { data } : {}) }),
       credentials: 'omit',
       signal: ctl.signal,
     });
