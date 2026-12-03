@@ -18,7 +18,7 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, goTab, view
   const [screen, setScreen] = useState<Screen | null>(null);
   const [wizStart, setWizStart] = useState<number | undefined>(undefined);       // undefined = the first step that is neither done nor skipped; 0 = re-run from the start
   const st = useSettingsState(boot, toast, reloadBoot);
-  useBack(screen ? () => setScreen(null) : null);
+  useBack(screen && screen !== 'wizard' ? () => setScreen(null) : null);       // the wizard binds the arrow itself (one step back); Telegram would call BOTH handlers
   useEffect(() => {                                                              // a deep link (#go=...) from /navod opens exactly that screen once
     if (!initialGo) return;
     if (initialGo === 'wizard' && boot.can_manage) { setWizStart(0); setScreen('wizard'); }

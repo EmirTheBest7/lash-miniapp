@@ -550,5 +550,6 @@
   "adm.pf_lang": "Jiný odkaz pro jazyk (nepovinné)",
   "adm.pf_lang_one": "Odkaz na portfolio ({l})",
   "adm.s_viewas_client": "Klient",
-  "adm.s_viewas_client_sub": "Klientská aplikace s vaším záznamem"
+  "adm.s_viewas_client_sub": "Klientská aplikace s vaším záznamem",
+  "adm.logo_preview": "Takto to uvidí klienti"
 }

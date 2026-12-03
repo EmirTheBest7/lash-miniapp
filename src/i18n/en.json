@@ -164,11 +164,16 @@
   "profile.notif_text": "The bot messages you about your booking: confirmation, changes and reminders before the visit. Reminders are not sent at night.\n\nOffers and news come only while the switch above is on.",
   "profile.data_title": "Privacy and data",
   "profile.mydata": "My data",
-  "profile.data_note": "To have your data erased, ask the master.",
   "profile.since": "With us since",
   "profile.n_appts": "Bookings",
   "profile.n_chat": "Messages with V",
   "profile.forget": "Delete my chat with V",
   "profile.forget_confirm": "Delete your whole chat history with V? This cannot be undone.",
-  "profile.forgotten": "Chat history deleted"
+  "profile.forgotten": "Chat history deleted",
+  "profile.erase": "Delete my data",
+  "profile.erase_confirm": "Delete all your data? Your upcoming bookings will be cancelled and your name, phone, history and chat removed. This cannot be undone.",
+  "profile.erase_late": "You have a booking that can no longer be cancelled here. Please write to the master first.",
+  "profile.erased": "Your data is deleted",
+  "profile.erased_text": "If you open the app again, you start as a new client.",
+  "btn.close": "Close"
 }

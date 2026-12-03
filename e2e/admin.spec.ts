@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { blockTelegramScript } from './helpers';
+import { blockTelegramScript, nativeBack } from './helpers';
 
 const BASE = '/lash-miniapp/';
 const open = async (page: Page, q = '') => { await blockTelegramScript(page); await page.goto(`${BASE}?mock=1&role=owner&staff=2${q}`); };
@@ -8,7 +8,7 @@ const shot = async (page: Page, name: string) => { mkdirSync('e2e-artifacts', { 
 const toast = (page: Page, text: string | RegExp) => expect(page.getByRole('status').filter({ hasText: text })).toBeVisible();
 /** Settings home -> a category row (the rows are buttons named by title + summary). */
 const cat = async (page: Page, re: RegExp) => { await page.getByRole('tab', { name: 'Settings' }).click(); await page.getByRole('button', { name: re }).click(); };
-const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true }).click();
+const back = (page: Page) => nativeBack(page);
 const col = (page: Page, id: number) => page.getByTestId(`col-${id}`);
 
 test('owner sees every staff calendar side by side with who is booked where; non-working time is shaded', async ({ page }) => {

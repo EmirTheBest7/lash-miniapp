@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { blockTelegramScript } from './helpers';
+import { blockTelegramScript, nativeBack } from './helpers';
 
 const BASE = '/lash-miniapp/';
 const open = async (page: Page, q = '', role = 'owner') => { await blockTelegramScript(page); await page.goto(`${BASE}?mock=1&role=${role}&staff=2${q}`); await page.getByRole('tab').last().click(); };
@@ -86,7 +86,7 @@ test('language tabs: an empty language is marked, Translate drafts only the empt
 test('V screen: an instruction with unfilled [placeholders] shows a warning', async ({ page }) => {
   await open(page, '&aiph=1');
   await row(page, /^System/).click();
-  await page.getByRole('button', { name: /^Assistant V/ }).click();
+  await page.getByRole('button', { name: /^Assistant V Mode/ }).click();
   await expect(page.getByTestId('ai-placeholders')).toBeVisible();
 });
 
@@ -113,7 +113,8 @@ for (const [lang, theme] of [['cs', 'light'], ['ru', 'dark'], ['uk', 'light'], [
     for (let i = 0; i < rows; i++) {
       await page.locator('.section .cell.has-icon').nth(i).click();
       await page.waitForTimeout(150);
-      if (await page.locator('.back-row').count()) { await check(`row ${i}`); await page.locator('.back-row button').click(); }
+      await expect(page.locator('.back-row')).toHaveCount(0);
+      if (await page.evaluate(() => (window as unknown as { __tgBackVisible?: () => boolean }).__tgBackVisible?.() ?? false)) { await check(`row ${i}`); await nativeBack(page); }
       else await page.getByRole('tab').last().click();                       // a row that jumped to a tab: come back to Settings
     }
   });
@@ -136,7 +137,7 @@ test('service editor: name, description, aftercare and pre-care all have languag
 test('V screen (owner): mode off / staff / everyone (everyone needs a confirmation), server gates and 24 h health, instruction save and restore; administrator and master never see it', async ({ page }) => {
   await open(page);
   await row(page, /^System/).click();
-  await page.getByRole('button', { name: /^Assistant V/ }).click();
+  await page.getByRole('button', { name: /^Assistant V Mode/ }).click();
   await expect(page.getByRole('heading', { name: 'Assistant V' })).toBeVisible();
   await expect(page.getByText('AI_ENABLED')).toBeVisible();
   await expect(page.getByText('timeout: 4')).toBeVisible();

@@ -3,9 +3,9 @@ import { api, newOpId } from '../api';
 import { dayLong } from '../format';
 import { LANGS, setLang, t } from '../i18n';
 import type { Ctx } from '../nav';
-import { confirmNative, haptic, requestPhone, telegramUser } from '../tg';
+import { confirmNative, haptic, requestPhone, telegramUser, webApp } from '../tg';
 import type { LangCode, MyData } from '../types';
-import { Cell, Section, Segmented, Sheet, Switch } from '../ui/components';
+import { Button, Cell, Empty, Section, Segmented, Sheet, Switch } from '../ui/components';
 
 const LANG_NAME: Record<LangCode, string> = { cs: 'Čeština', en: 'English', ru: 'Русский', uk: 'Українська' };
 
@@ -15,6 +15,7 @@ export function Profile({ ctx }: { ctx: Ctx }) {
   const [mk, setMk] = useState(boot.marketing);
   const [sheet, setSheet] = useState<'lang' | 'notif' | 'privacy' | 'data' | null>(null);
   const [data, setData] = useState<MyData | null>(null);
+  const [erased, setErased] = useState(false);
   const tg = telegramUser();
   const name = boot.me.name || tg?.first_name || '';
   const loadData = async () => { const r = await api<MyData>('mydata', {}); if (r.ok) setData(r.data); };
@@ -48,6 +49,18 @@ export function Profile({ ctx }: { ctx: Ctx }) {
     if (r.ok) await loadData();
   }
 
+  /** The client's own "delete my data": one button, one native confirmation. Afterwards the app makes NO further call (any call would start a new record). */
+  async function erase() {
+    if (!(await confirmNative(t('profile.erase_confirm')))) return;
+    const r = await api<{ outcome: 'ok' | 'too_late' }>('mydata/erase', { confirm: true }, newOpId());
+    if (!r.ok) { ctx.toast(t('err.generic')); return; }
+    if (r.data.outcome === 'too_late') { haptic.error(); ctx.toast(t('profile.erase_late')); return; }
+    haptic.success(); setErased(true);
+  }
+
+  if (erased) {
+    return <div class="page erased"><Empty title={t('profile.erased')} text={t('profile.erased_text')} icon="check" action={<Button onClick={() => webApp()?.close()}>{t('btn.close')}</Button>} /></div>;
+  }
   return (
     <div class="page">
       <div class="prof-head">
@@ -67,7 +80,8 @@ export function Profile({ ctx }: { ctx: Ctx }) {
       <Section title={t('profile.data_title')}>
         <Cell icon="shield" title={t('profile.privacy')} chevron onClick={() => setSheet('privacy')} />
         <Cell icon="database" title={t('profile.mydata')} chevron onClick={() => { void loadData(); setSheet('data'); }} />
-        <Cell icon="trash" title={t('profile.forget')} destructive onClick={() => void forgetChat()} />
+        <Cell icon="chat" title={t('profile.forget')} destructive onClick={() => void forgetChat()} />
+        <Cell icon="trash" title={t('profile.erase')} destructive onClick={() => void erase()} />
       </Section>
       <Sheet open={sheet === 'lang'} onClose={close} title={t('home.language')}>
         <Segmented options={LANGS.map((l) => ({ value: l, label: l.toUpperCase() }))} value={boot.me.lang} onChange={(l) => void changeLang(l)} />
@@ -80,7 +94,7 @@ export function Profile({ ctx }: { ctx: Ctx }) {
       </Sheet>
       <Sheet open={sheet === 'data'} onClose={close} title={t('profile.mydata')}>
         {data && (
-          <Section footer={t('profile.data_note')}>
+          <Section>
             <Cell icon="user" title={data.name} subtitle={data.username ? `@${data.username}` : undefined} />
             <Cell icon="phone" title={t('profile.phone')} after={data.phone ?? '–'} />
             <Cell icon="clock" title={t('profile.since')} after={dayLong(data.since)} />

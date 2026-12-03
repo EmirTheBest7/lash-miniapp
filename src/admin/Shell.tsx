@@ -1,12 +1,13 @@
 import type { ComponentChildren } from 'preact';
 import { t } from '../i18n';
+import { hasNativeBack } from '../tg';
 import { Icon } from '../ui/Icon';
 
 /** A Settings category screen: "‹ Settings", a title, and the content. */
 export function Shell({ title, onBack, children }: { title: string; onBack: () => void; children: ComponentChildren }) {
   return (
     <div class="page">
-      <div class="back-row"><button onClick={onBack} aria-label={t('adm.s_back')}><Icon name="back" />{t('adm.tab_settings')}</button></div>
+      {!hasNativeBack() && <div class="back-row"><button onClick={onBack} aria-label={t('adm.s_back')}><Icon name="back" />{t('adm.tab_settings')}</button></div>}
       <h1 class="large">{title}</h1>
       {children}
     </div>

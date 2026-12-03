@@ -29,8 +29,10 @@ function StudioHead({ ctx }: { ctx: Ctx }) {
   const links: [string | null, IconName, string][] = [[s.links.reviews, 'star', 'chip.reviews'], [s.links.portfolio, 'image', 'chip.portfolio'], [s.links.instagram, 'camera', 'chip.instagram']];
   return (
     <header class="studio">
-      {logo && <div class="home-logo"><img src={logo} alt="" /></div>}
-      <h1 class="large">{s.name || t('home.title')}</h1>
+      <div class="studio-top">
+        {logo && <div class="home-logo"><img src={logo} alt="" /></div>}
+        <h1 class="large">{s.name || t('home.title')}</h1>
+      </div>
       {s.description && <p class="studio-desc">{s.description}</p>}
       {s.area && <div class="studio-area"><Icon name="pin" />{s.area}</div>}
       {(h || links.some(([u]) => u)) && (

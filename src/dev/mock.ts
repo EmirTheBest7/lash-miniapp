@@ -4,7 +4,7 @@
 import { DARK, LIGHT } from '../theme';
 import type { WebApp } from '../tg';
 import type { Appt, BookData, Slot } from '../types';
-import { adminMock } from './mockAdmin';
+import { adminMock, logoMock } from './mockAdmin';
 
 export function installMockTelegram(): void {
   const q = new URLSearchParams(location.search);
@@ -18,6 +18,10 @@ export function installMockTelegram(): void {
   const w = window as unknown as { __tg?: typeof calls; __tgFire?: (e: string, patch?: Record<string, unknown>) => void };
   w.__tg = calls;
   const btn = { text: '', isVisible: false, isActive: true, isProgressVisible: false, setText(v: string) { btn.text = v; return btn; }, onClick() { return btn; }, offClick() { return btn; }, show() { btn.isVisible = true; return btn; }, hide() { btn.isVisible = false; return btn; }, enable() { return btn; }, disable() { return btn; }, showProgress() { return btn; }, hideProgress() { return btn; } };
+  const backs: (() => void)[] = [];
+  const back = { isVisible: false, show: () => { back.isVisible = true; }, hide: () => { back.isVisible = false; }, onClick: (h: () => void) => { backs.push(h); }, offClick: (h: () => void) => { const i = backs.indexOf(h); if (i >= 0) backs.splice(i, 1); } };
+  (window as unknown as { __back: () => boolean }).__back = () => { const all = [...backs]; all.forEach((h) => h()); return all.length > 0; };      // like Telegram: EVERY bound handler fires       // e2e: Telegram's header arrow
+  (window as unknown as { __tgBackVisible: () => boolean }).__tgBackVisible = () => back.isVisible;
   const app = {
     initData: 'mock', initDataUnsafe: { user: { id: 1, first_name: 'Anna', language_code: q.get('lang') ?? 'en' } }, version: '8.0', platform, colorScheme: dark ? 'dark' : 'light',
     themeParams: dark ? DARK : LIGHT, isExpanded: true, viewportStableHeight: 800, ready: noop, expand: () => { calls.expand++; }, close: noop, isVersionAtLeast: (v: string) => parseFloat(q.get('v') ?? '8.0') >= parseFloat(v),
@@ -26,7 +30,7 @@ export function installMockTelegram(): void {
     disableVerticalSwipes: () => { calls.disableVerticalSwipes++; },
     setHeaderColor: noop, setBackgroundColor: noop,
     onEvent: (e: string, cb: () => void) => { (handlers[e] ??= []).push(cb); }, offEvent: (e: string, cb: () => void) => { handlers[e] = (handlers[e] ?? []).filter((h) => h !== cb); },
-    BackButton: { isVisible: false, show: noop, hide: noop, onClick: noop, offClick: noop }, MainButton: q.has('nativeMain') ? btn : undefined,
+    BackButton: back, MainButton: q.has('nativeMain') ? btn : undefined,
     HapticFeedback: { impactOccurred: noop, notificationOccurred: noop, selectionChanged: noop },
     showConfirm: (_m: string, cb: (ok: boolean) => void) => cb(true),
     requestContact: (cb?: (s: boolean) => void) => { st.phone = true; cb?.(true); },
@@ -100,7 +104,7 @@ export function installMockApi(): void {
         }
         return ok({
           me: { id: 1, name: 'Anna Nováková', username: 'anna_n', role: asClient ? 'client' : q.get('role') ?? 'client', staff: (q.get('role') ?? 'client') !== 'client', lang: st.lang, phone_set: st.phone, privacy_accepted: st.privacy },
-          config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', logo_rev: q.has('logo') ? 1 : 0, currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
+          config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', logo_rev: logoMock.rev || (q.has('logo') ? 1 : 0), currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
           start_param: null, categories: q.has('nosvc') ? [] : [{ id: 1, name: 'Lashes', services: SERVICES }], addons: ADDONS, my: st.my,
           visits, popular: q.has('nosvc') ? [] : [2, 1, 3], studio, vouchers: q.has('nogift') ? null : { chat: 'https://t.me/example_studio_bot' },
           past: visits ? [{ id: 3, service_id: 2, service: 'Lash fill', date: iso(dayN(-14)), time: '10:00', price: 1000 }] : [],
@@ -109,12 +113,13 @@ export function installMockApi(): void {
           marketing: st.marketing, loyalty: q.get('loyalty') === 'ready' ? { visits: 7, percent: 10, progress: 0, ready: 10, pending: false } : q.get('loyalty') === 'card' ? { visits: 7, percent: 10, progress: 3, ready: null, pending: false } : null,
           privacy: { title: 'Privacy notice (draft – needs review)', text: 'We keep only what is necessary: your Telegram ID, name, phone, language and booking history.\nThe master is the data controller.' },
         });
-      case 'logo': return q.has('logo') ? ok({ logo_rev: 1, src: LOGO }) : ok({ logo_rev: 0, src: null });
+      case 'logo': return logoMock.src ? ok({ logo_rev: logoMock.rev, src: logoMock.src }) : q.has('logo') ? ok({ logo_rev: 1, src: LOGO }) : ok({ logo_rev: 0, src: null });
       case 'contact': return ok({ sent: true });
       case 'appointments/address': return ok({ sent: st.my.some((x) => x.id === d.id && x.address_visible) });
       case 'vouchers/interest': return ok({ sent: true, when: 'today' });
       case 'mydata': return ok({ name: 'Anna Nováková', username: 'anna_n', phone: st.phone ? '+420 000 000 000' : null, since: '2026-10-01', appointments: visits + st.my.length, chat_messages: chat });
       case 'chat/forget': chat = 0; return ok({ ok: true });
+      case 'mydata/erase': return ok({ outcome: q.has('late') ? 'too_late' : 'ok' });
       case 'marketing': st.marketing = d.on === true; return ok({ marketing: st.marketing });
       case 'language': st.lang = d.lang; return ok({ lang: d.lang });
       case 'me': return ok({ phone_set: st.phone, privacy_accepted: st.privacy });

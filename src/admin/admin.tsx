@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import '../i18n/adminTexts';
 import { api } from '../api';
 import { perfReport } from '../perf';
-import { useToast } from '../hooks';
+import { useBack, useToast } from '../hooks';
 import { t } from '../i18n';
-import { haptic } from '../tg';
+import { hasNativeBack, haptic } from '../tg';
 import { Button, Empty, Segmented, Skeleton, Switch, Toast } from '../ui/components';
 import { Icon, type IconName } from '../ui/Icon';
 import { useNavStyle } from './navStyle';
@@ -37,6 +37,7 @@ export function AdminApp({ onClientView, initial }: { onClientView: () => void; 
     document.addEventListener('focusin', on); document.addEventListener('focusout', off);
     return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); };
   }, []);
+  useBack(tab === 'vch' && navStyle === 'bottom' ? () => setTab(vchBack) : null);          // Vouchers has no tab in the bottom layout: Telegram's back arrow leaves it
   const [viewAs, setViewAs] = useState<ViewAs>('real');            // owner-only front-end simulation of the administrator / master screens (the server still enforces the real role)
 
   const load = useCallback(async () => {
@@ -73,11 +74,12 @@ export function AdminApp({ onClientView, initial }: { onClientView: () => void; 
       {tab === 'cal' && <Calendar boot={eff} toast={toast} reloadBoot={load} />}
       {tab === 'staff' && <StaffTab boot={eff} toast={toast} reloadBoot={load} />}
       {tab === 'svc' && <ServicesTab boot={eff} toast={toast} reloadBoot={load} onVouchers={bottom && eff.vouchers_on ? () => { setVchBack('svc'); setTab('vch'); } : undefined} />}
-      {tab === 'vch' && <>{bottom && <div class="back-row"><button onClick={() => setTab(vchBack)} aria-label={t('adm.s_back')}><Icon name="back" />{t(vchBack === 'svc' ? 'adm.tab_services' : 'adm.tab_settings')}</button></div>}<VouchersTab boot={eff} toast={toast} /></>}
+      {tab === 'vch' && <>{bottom && !hasNativeBack() && <div class="back-row"><button onClick={() => setTab(vchBack)} aria-label={t('adm.s_back')}><Icon name="back" />{t(vchBack === 'svc' ? 'adm.tab_services' : 'adm.tab_settings')}</button></div>}<VouchersTab boot={eff} toast={toast} /></>}
       {tab === 'rq' && <RequestsTab toast={toast} onCount={setRqCount} />}
       {(tab === 'set') && <SettingsTab key={viewAs}  boot={eff} toast={toast} reloadBoot={load} onClientView={onClientView} goTab={(x) => { if (x === 'vch') setVchBack('set'); setTab(x); }} viewAs={viewAs} setViewAs={setViewAs} realOwner={realOwner} initialGo={go} />}
       {bottom && !typing && (
-        <nav class="adm-bar" role="tablist" data-testid="adm-bar">
+        <nav class="adm-bar" role="tablist" data-testid="adm-bar" style={{ gridTemplateColumns: `repeat(${bar.length}, 1fr)` }}>
+          <span class="adm-lens" aria-hidden="true" style={{ width: `calc((100% - 8px) / ${bar.length})`, transform: `translateX(${Math.max(0, bar.findIndex((o) => o.value === lit)) * 100}%)` }} />
           {bar.map((o) => (
             <button role="tab" aria-selected={o.value === lit} aria-label={o.badge ? `${o.label} (${o.badge})` : o.label} onClick={() => { haptic.select(); setTab(o.value); }}>
               <span class="ab-ic"><Icon name={o.icon} />{!!o.badge && <b class="ab-badge">{o.badge > 9 ? '9+' : o.badge}</b>}</span>

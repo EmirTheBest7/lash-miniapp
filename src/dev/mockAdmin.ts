@@ -49,6 +49,7 @@ const busy = (staff: number, a: number, b: number, skip = 0) => state.appts.some
 const MOCK_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 let vsettings: VoucherSettings = { months: 12, partial: true, min: 100, terms: { cs: '', en: '', ru: '', uk: '' } };
 const privacyMock = { on: false };
+export const logoMock: { rev: number; src: string | null } = { rev: 0, src: null };      // an uploaded logo, shared with the client mock
 const studioMock: StudioInfo = { portfolio_url_cs: '', portfolio_url_ru: '', portfolio_url_uk: '', portfolio_url_en: '', studio_name: 'Lash Studio', address: '', studio_description_cs: '', studio_description_ru: '', studio_description_uk: '', studio_description_en: '', area_text_cs: '', area_text_ru: '', area_text_uk: '', area_text_en: '', address_mode: 'after_approval', address_new_clients_manual: true, address_release_timing: 'day_before', lat: 50.0755, lon: 14.4378, contact_name: 'Lash Master', contact_username: '', contact_mode: 'bot', instagram: '', portfolio_url: '', cancel_policy_cs: '', cancel_policy_en: '', cancel_policy_ru: '', cancel_policy_uk: '' };
 const aiMock: AiState & { texts: Record<number, string> } = { mode: 'staff', setting: 'staff', env: { enabled: true, key: true, model: 'gemini-3.5-flash-lite', timeout_s: null, daily_limit: 200 }, stats: { calls: 4, ok: 0, codes: { timeout: 4 }, p50: 0, p95: 0, replies: { busy: { n: 2, p50: 6000, p95: 6000 }, sent: { n: 3, p50: 6000, p95: 6000 } }, today: 0, last_error: 'timeout' }, template: { cs: 'Jsi V, přátelská asistentka studia řas [název studia]…', ru: 'Ты V, дружелюбная ассистентка студии ресниц [название студии]…' }, placeholders: false, prompt: { id: null, text: '', versions: [] }, texts: {} };
 let wizardMock: { step: number; skipped: string[] } = { step: 0, skipped: [] };
@@ -68,7 +69,7 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
   const scope = owner ? state.staff : state.staff.filter((s) => s.mine);
   const can = (id: number) => scope.some((s) => s.id === id);
   const boot = (): AdminBoot => ({
-    me: { id: 1, name: 'Anna Nováková', role: realOwner ? 'owner' : owner ? 'admin' : 'master', lang: env.lang ?? 'en' }, config: { tz: TZ, studio_name: 'Lash Studio', server_time: NOW, today: '2026-11-16' },
+    me: { id: 1, name: 'Anna Nováková', role: realOwner ? 'owner' : owner ? 'admin' : 'master', lang: env.lang ?? 'en' }, config: { tz: TZ, studio_name: 'Lash Studio', logo_rev: logoMock.rev, server_time: NOW, today: '2026-11-16' },
     staff: scope.map((s) => ({ ...s, future: state.appts.filter((a) => a.staff_id === s.id && ['pending', 'confirmed'].includes(a.status)).length })),
     services: state.services, categories: state.categories, loyalty_pending: state.loyaltyPending, settings: state.settings, can_manage: owner, is_owner: realOwner, vouchers_on: owner,
   });
@@ -136,7 +137,12 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       for (const l of d.to as string[]) drafts[l] = `[${l}] ${d.text}`;
       return ok({ drafts });
     }
-    case 'admin/logo/save': return owner ? ok({ logo_rev: (d as { remove?: boolean }).remove ? 0 : 1 }) : err(403, 'forbidden');
+    case 'admin/logo/save': {
+      if (!owner) return err(403, 'forbidden');
+      const x = d as { remove?: boolean; image_b64?: string };
+      logoMock.rev = x.remove ? 0 : logoMock.rev + 2; logoMock.src = x.remove ? null : `data:image/webp;base64,${x.image_b64}`;
+      return ok({ logo_rev: logoMock.rev });
+    }
     case 'admin/studio/save': {
       if (!owner) return err(403, 'forbidden');
       if ('studio_name' in d && !String(d.studio_name).trim()) return err(400, 'bad_request');

@@ -550,5 +550,6 @@
   "adm.pf_lang": "Другая ссылка для языка (необязательно)",
   "adm.pf_lang_one": "Ссылка на портфолио ({l})",
   "adm.s_viewas_client": "Клиент",
-  "adm.s_viewas_client_sub": "Приложение клиента, ваши записи"
+  "adm.s_viewas_client_sub": "Приложение клиента, ваши записи",
+  "adm.logo_preview": "Так увидят клиенты"
 }

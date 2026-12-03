@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, newOpId } from '../api';
 import { t } from '../i18n';
 import { useBack } from '../hooks';
+import { hasNativeBack } from '../tg';
 import { haptic } from '../tg';
 import { Button, Cell, Section, Switch } from '../ui/components';
 import { LangTabs } from './LangTabs';
@@ -41,7 +42,7 @@ export function Wizard({ c, startAt }: { c: Ctx; startAt?: number }) {
 
   return (
     <div class="page wizard" ref={topRef}>
-      <div class="back-row"><button onClick={back}>{t('adm.w_back')}</button></div>
+      {!hasNativeBack() && <div class="back-row"><button onClick={back}>{t('adm.w_back')}</button></div>}
       <div class="p-top" style={{ padding: '0 16px' }}><span class="p-count">{t('adm.w_step', { n: i + 1, total: STEPS.length })}</span></div>
       <div class="pbar" style={{ margin: '8px 16px' }} role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={i + 1}><i style={{ width: `${Math.round(((i + 1) / STEPS.length) * 100)}%` }} /></div>
       <h1 class="large">{t('adm.w_t_' + step)}</h1>

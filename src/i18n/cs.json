@@ -164,11 +164,16 @@
   "profile.notif_text": "Bot vám píše o rezervaci: potvrzení, změny a připomínky před návštěvou. V noci připomínky nechodí.\n\nNabídky a novinky chodí jen se zapnutým přepínačem výše.",
   "profile.data_title": "Soukromí a údaje",
   "profile.mydata": "Moje údaje",
-  "profile.data_note": "O smazání údajů požádejte mistrovou.",
   "profile.since": "S námi od",
   "profile.n_appts": "Rezervace",
   "profile.n_chat": "Zprávy s V",
   "profile.forget": "Smazat můj chat s V",
   "profile.forget_confirm": "Smazat celou historii chatu s V? Nelze vrátit zpět.",
-  "profile.forgotten": "Historie chatu smazána"
+  "profile.forgotten": "Historie chatu smazána",
+  "profile.erase": "Smazat moje údaje",
+  "profile.erase_confirm": "Smazat všechny vaše údaje? Nadcházející termíny se zruší a jméno, telefon, historie i chat se odstraní. Nelze vrátit zpět.",
+  "profile.erase_late": "Máte termín, který už tady nelze zrušit. Nejdřív prosím napište mistrové.",
+  "profile.erased": "Vaše údaje jsou smazány",
+  "profile.erased_text": "Když aplikaci otevřete znovu, začnete jako nový klient.",
+  "btn.close": "Zavřít"
 }

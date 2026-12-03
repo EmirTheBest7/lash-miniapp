@@ -152,8 +152,9 @@ test('profile: phone, language, offers switch, notifications, privacy, my data, 
   const icons = await page.locator('#app .page > .section .cell .c-icon path').evaluateAll((p) => p.map((x) => x.getAttribute('d')));
   expect(new Set(icons).size).toBe(icons.length);
   await page.getByRole('switch', { name: 'Offers and news' }).click();
-  await page.getByRole('button', { name: 'My data' }).click();
+  await page.getByRole('button', { name: 'My data', exact: true }).click();
   await expect(page.getByText('Messages with V')).toBeVisible();
+  await expect(page.getByText(/ask the master/i)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Delete my chat with V' }).click();
   await expect(page.getByText('Chat history deleted')).toBeVisible();
@@ -219,3 +220,95 @@ test('an administrator can set the Instagram and portfolio links in Settings, St
   await expect(page.getByLabel('Instagram')).toBeVisible();
   await expect(page.getByLabel('Portfolio link', { exact: true })).toBeVisible();
 });
+
+test('delete my data: one button and a confirmation; afterwards a final screen and no further call', async ({ page }) => {
+  await open(page);
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  await page.getByRole('button', { name: 'Delete my data' }).click();
+  await expect(page.getByRole('heading', { name: 'Your data is deleted' })).toBeVisible();
+  await expect(page.getByTestId('cbar')).toBeHidden();
+  const routes = (await calls(page)).map((c) => c.route);
+  expect(routes.at(-1)).toBe('mydata/erase');
+});
+
+test('delete my data: refused with an explanation while a booking can no longer be cancelled', async ({ page }) => {
+  await open(page, '&late=1');
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  await page.getByRole('button', { name: 'Delete my data' }).click();
+  await expect(page.getByRole('status')).toContainText('write to the master first');
+});
+
+test('staff bar: a rounded capsule with a lens, a real gear icon, five labels fit at 320 px in Russian; a sheet opens at its top every time', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.addInitScript(() => localStorage.setItem('adm.nav', 'bottom'));
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.goto(`${BASE}?mock=1&role=owner&staff=2&lang=ru`);
+  const bar = page.getByTestId('adm-bar');
+  expect(await bar.evaluate((e) => parseFloat(getComputedStyle(e).borderRadius))).toBeGreaterThan(30);
+  expect((await bar.getByRole('tab').last().locator('path').getAttribute('d'))!.length).toBeGreaterThan(100);
+  await bar.getByRole('tab').nth(3).click();
+  expect(await page.evaluate(() => [...document.querySelectorAll('.ab-lb')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+  await shot(page, 'staff-bar-ru');
+  const add = page.getByRole('button', { name: 'Новая услуга' });
+  await add.click();
+  await page.locator('.sheet.open').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  await page.keyboard.press('Escape');
+  await page.locator('.sheet-back').first().evaluate((e) => (e as HTMLElement).click());
+  await add.click();
+  await expect.poll(() => page.locator('.sheet.open').evaluate((e) => e.scrollTop)).toBe(0);
+});
+
+test('logo: the owner uploads a wide picture, sees it as clients will, and the client home shows it beside the name', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.addInitScript(() => localStorage.setItem('adm.nav', 'bottom'));
+  await page.goto(`${BASE}?mock=1&role=owner&staff=2`);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: /^Studio/ }).first().click();
+  await expect(page.getByTestId('logo-preview')).toContainText('This is how clients see it');
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 300; const g = c.getContext('2d')!; g.fillStyle = '#d4547a'; g.fillRect(0, 0, 900, 300); g.fillStyle = '#fff'; g.font = 'bold 150px sans-serif'; g.fillText('DEMO', 200, 205); return c.toDataURL('image/png').split(',')[1]!; });
+  await page.locator('input[type=file]').setInputFiles({ name: 'demo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  const pre = page.getByTestId('logo-preview').locator('img');
+  await expect(pre).toBeVisible();
+  const sent = await page.evaluate(() => ((window as unknown as { __mockCalls: { route: string; data: { image_b64?: string } }[] }).__mockCalls.find((c) => c.route === 'admin/logo/save')!.data.image_b64!.length * 3) / 4);
+  expect(sent).toBeLessThanOrEqual(36100);
+  await shot(page, 'logo-studio');
+  await page.locator('.mode-row [role="switch"]').click();
+  const img = page.locator('.home-logo img');
+  await expect(img).toBeVisible();
+  const b = (await img.boundingBox())!, h = (await page.locator('.studio-top h1').boundingBox())!;
+  expect(b.width).toBeGreaterThan(b.height * 1.6);                      // a wordmark keeps its shape instead of shrinking into a square
+  expect(h.x).toBeGreaterThan(b.x + b.width);                           // beside the name
+  await shot(page, 'logo-client');
+});
+
+for (const [device, w, h] of [['tablet', 820, 1180], ['computer', 1440, 900]] as const) {
+  test(`${device}: the client app is a centred column with its bar and sheets; no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await open(page, '&returning=1&next=1&adr=1&loyalty=card&logo=1');
+    const centred = async (sel: string, max: number) => { const b = (await page.locator(sel).first().boundingBox())!; expect(b.width, sel).toBeLessThanOrEqual(max); expect(Math.abs(b.x - (w - b.x - b.width)), `${sel} centred`).toBeLessThanOrEqual(16); };
+    await expect(page.getByTestId('next-card')).toBeVisible();
+    await centred('#app .page', 620); await centred('.cbar', 462);
+    await shot(page, `${device}-client-home`);
+    await page.getByRole('tab', { name: 'Profile' }).click();
+    await page.getByRole('button', { name: /Language/ }).click();
+    await page.waitForTimeout(400);
+    await centred('.sheet.open', 602);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+  test(`${device}: the staff calendar uses the width, forms stay readable, the bar is centred`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await blockTelegramScript(page);
+    await page.addInitScript(() => localStorage.setItem('adm.nav', 'bottom'));
+    await page.goto(`${BASE}?mock=1&role=owner&staff=2`);
+    await expect(page.getByTestId('cal')).toBeVisible();
+    expect((await page.getByTestId('cal').boundingBox())!.width).toBeGreaterThan(Math.min(w - 40, 700));
+    const bar = (await page.getByTestId('adm-bar').boundingBox())!;
+    expect(bar.width).toBeLessThanOrEqual(522);
+    expect(Math.abs(bar.x - (w - bar.x - bar.width))).toBeLessThanOrEqual(16);
+    await shot(page, `${device}-staff-calendar`);
+    await page.getByRole('tab', { name: 'Settings' }).click();
+    expect((await page.locator('#app .page').boundingBox())!.width).toBeLessThanOrEqual(620);
+    await shot(page, `${device}-staff-settings`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+}

@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { bindMain, haptic, webApp } from '../tg';
 import { Icon, type IconName } from './Icon';
 
@@ -49,6 +49,8 @@ export function Chip(p: { label: string; sub?: string; selected?: boolean; disab
 }
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ComponentChildren }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (open && box.current) box.current.scrollTop = 0; }, [open]);       // a form must never open half-way down from the last time
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -58,7 +60,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <>
       <div class={`sheet-back${open ? ' open' : ''}`} onClick={onClose} />
-      <div class={`sheet${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-hidden={!open}>
+      <div ref={box} class={`sheet${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-hidden={!open}>
         <div class="grab" />
         {title && <h2>{title}</h2>}
         {children}

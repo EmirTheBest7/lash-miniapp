@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { blockTelegramScript } from './helpers';
+import { blockTelegramScript, nativeBack } from './helpers';
 
 const BASE = '/lash-miniapp/';
 const open = async (page: Page, q = '', role = 'owner') => { await blockTelegramScript(page); await page.goto(`${BASE}?mock=1&role=${role}&staff=2${q}`); await page.getByRole('tab', { name: 'Settings' }).click(); };
@@ -23,7 +23,7 @@ test('wizard: opens at the first step that is not done, one primary button per s
   await expect(page.getByText('Step 3 of 9')).toBeVisible();
   await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByText('Step 4 of 9')).toBeVisible();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await nativeBack(page);
   await expect(page.getByText('Step 3 of 9')).toBeVisible();
   // leave and come back: it resumes at the first step that is neither done nor skipped (services, schedule are green in the mock: the cancellation rules)
   await page.getByRole('button', { name: /^Leave setup/ }).click();

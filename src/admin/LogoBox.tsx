@@ -35,8 +35,14 @@ export function LogoBox({ c }: { c: Ctx }) {
   }
   return (
     <Section title={t('adm.logo_title')} footer={t('adm.logo_note')}>
+      <div class="logo-preview" data-testid="logo-preview">
+        <div class="studio-top">
+          {src ? <div class="home-logo"><img src={src} alt="" /></div> : <div class="home-empty">{t('adm.logo_none')}</div>}
+          <h1 class="large">{c.boot.config.studio_name}</h1>
+        </div>
+        <div class="cap">{t('adm.logo_preview')}</div>
+      </div>
       <div class="logo-box">
-        <div class="logo-tile">{src ? <img src={src} alt="" /> : <span>{t('adm.logo_none')}</span>}</div>
         <div class="logo-actions">
           <Button secondary onClick={() => pick.current?.click()} disabled={busy}>{t(rev ? 'adm.logo_change' : 'adm.logo_upload')}</Button>
           {rev > 0 && <button class="link" onClick={() => void remove()} disabled={busy}>{t('adm.logo_remove')}</button>}

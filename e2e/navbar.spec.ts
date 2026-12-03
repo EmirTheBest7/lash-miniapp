@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { blockTelegramScript } from './helpers';
+import { blockTelegramScript, nativeBack } from './helpers';
 
 const BASE = '/lash-miniapp/';
 const open = async (page: Page, nav: 'bottom' | 'top', role = 'owner', q = '') => {
@@ -18,7 +18,8 @@ test('bottom bar: five tabs with labels, Vouchers sits under Services and Back r
   await page.getByRole('button', { name: 'Vouchers' }).click();
   await expect(page.getByTestId('vch-empty')).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Services' })).toHaveAttribute('aria-selected', 'true');
-  await page.locator('.back-row button').click();
+  await expect(page.locator('.back-row')).toHaveCount(0);                 // Telegram's arrow is the only way back
+  expect(await nativeBack(page)).toBe(true);
   await expect(page.getByRole('heading', { name: 'Services' })).toBeVisible();
 });
 

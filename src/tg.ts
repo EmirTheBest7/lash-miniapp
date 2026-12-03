@@ -60,6 +60,9 @@ export const haptic = {
   tap: () => webApp()?.HapticFeedback?.impactOccurred('light'),
 };
 
+/** Inside Telegram the header has its own back arrow: screens then draw no back link of their own (a plain browser still needs one). */
+export const hasNativeBack = (): boolean => inTelegram() && !!webApp()?.BackButton;
+
 /** Native BackButton bound to a handler. Returns an unbind function. */
 export function bindBack(handler: (() => void) | null): () => void {
   const b = webApp()?.BackButton;
