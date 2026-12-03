@@ -460,3 +460,51 @@ test('buying a present: recipient, wishes and delivery are required to be sensib
   expect(sent.find((c) => c.route === 'vouchers/pay-send')!.data.amount).toBe(1000);
   expect(sent.find((c) => c.route === 'vouchers/interest')!.data.gift).toEqual({ to: '@friend_one', wishes: 'Happy birthday!', delivery: 'electronic' });
 });
+
+test('checkout: cash is the default; a bank deposit shows its amount, books, then the QR and "sent"', async ({ page }) => {
+  await open(page, '&pay=optional');
+  await toSummary(page);
+  await expect(page.getByRole('button', { name: /Cash at the visit/ })).toContainText('✓');
+  await expect(page.getByTestId('pay-now')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bank transfer (QR)' }).click();
+  await expect(page.getByTestId('pay-now')).toHaveText(/300\sKč/);
+  await page.getByRole('tab', { name: 'Full price' }).click();
+  await expect(page.getByTestId('pay-now')).toHaveText(/1\s000\sKč/);
+  await page.getByRole('tab', { name: 'Deposit 30%' }).click();
+  await shot(page, 'pay-choice');
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByTestId('pay-line')).toContainText('Not paid yet');
+  await page.getByRole('button', { name: 'Pay', exact: true }).click();
+  await expect(page.getByTestId('vs')).toHaveText('1000000001');
+  await page.waitForTimeout(400);
+  await shot(page, 'pay-bank');
+  await page.getByRole('button', { name: 'I have sent the payment' }).click();
+  await expect(page.getByTestId('pay-line')).toContainText('waiting for the studio');
+  const made = (await calls(page)) as unknown as { route: string; data: { pay?: unknown } }[];
+  expect(made.find((c) => c.route === 'appointments/create')!.data.pay).toEqual({ method: 'bank', kind: 'deposit' });
+});
+
+test('checkout: required prepayment offers no cash; without a bank account, buying a voucher is a plain request', async ({ page }) => {
+  await open(page, '&pay=required');
+  await toSummary(page);
+  await expect(page.getByRole('button', { name: /Cash at the visit/ })).toHaveCount(0);
+  await expect(page.getByText('This booking needs a prepayment.')).toBeVisible();
+  await open(page, '&nobank=1');
+  await page.getByRole('button', { name: /Gift voucher/ }).click();
+  await page.getByRole('button', { name: 'I want to buy one' }).click();
+  await expect(page.getByText('Passed to the master')).toBeVisible();
+});
+
+test('payments for admins: money to return is listed first and marked after a confirmation; the mode is a switch', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto(`${BASE}?mock=1&role=owner&staff=2`);
+  await page.getByRole('tab').last().click();
+  await page.getByRole('button', { name: /^Payments/ }).click();
+  await expect(page.getByText('Money to return')).toBeVisible();
+  await shot(page, 'pay-admin');
+  await page.getByTestId('payment-1').getByRole('button', { name: 'Returned' }).click();
+  await expect(page.getByText('Money to return')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Required' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

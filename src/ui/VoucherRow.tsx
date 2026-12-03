@@ -30,6 +30,12 @@ export function VoucherRow({ ctx }: { ctx: Ctx }) {
     ctx.toast(t(!r.ok ? 'err.generic' : r.data.already ? 'gift.kept_already' : 'gift.kept'));
   }
 
+  /** No bank account yet: buying is a plain request to the master. */
+  async function ask() {
+    close();
+    const r = await api<{ sent: boolean }>('vouchers/interest', {}, newOpId());
+    ctx.toast(t(!r.ok ? 'err.generic' : r.data.sent ? 'home.master_told' : 'home.master_told_again'));
+  }
   async function show() {
     setBusy(true);
     const r = await api<PayInfo>('vouchers/pay', { amount: value });
@@ -49,7 +55,7 @@ export function VoucherRow({ ctx }: { ctx: Ctx }) {
       <Section><Cell icon="gift" title={t('gift.title')} subtitle={t('gift.sub')} chevron onClick={() => setOpen('menu')} /></Section>
       <Sheet open={open === 'menu'} onClose={close} title={t('gift.title')}>
         <Section footer={t('gift.use_note')}><Cell icon="calendar" title={t('gift.use')} chevron onClick={() => { close(); ctx.push({ k: 'services' }); }} /></Section>
-        <Section><Cell icon="gift" title={t('gift.buy')} chevron onClick={() => setOpen('buy')} /></Section>
+        <Section footer={v.bank ? undefined : t('gift.ask_note')}><Cell icon="gift" title={t('gift.buy')} chevron onClick={() => (v.bank ? setOpen('buy') : void ask())} /></Section>
       </Sheet>
       <Sheet open={open === 'buy'} onClose={close} title={t('gift.buy')}>
         {!pay ? (

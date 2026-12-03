@@ -7,7 +7,9 @@ export interface Category { id: number; name: string; services: Service[] }
 export interface Addon { id: number; name: string; duration_min: number; price: number }
 export type ApptStatus = 'pending' | 'pending_deposit' | 'confirmed';
 export interface Staff { id: number; name: string; bio: string; color: string }
-export interface Appt { id: number; rev: number; service_id: number; service: string; staff_id: number; staff: string | null; start: number; date: string; time: string; duration_min: number; status: ApptStatus; decide_by: string | null; can_change: boolean; price?: number; address_visible?: boolean }
+export interface PayOffer { mode: 'optional' | 'required'; bank: boolean; card: boolean; full: boolean; deposit: boolean; percent: number; test: boolean }
+export interface PayRow { status: 'awaiting' | 'reported' | 'received' | 'refund_due' | 'refunded' | 'cancelled'; method: 'bank' | 'card'; kind: 'deposit' | 'full'; amount: number }
+export interface Appt { id: number; rev: number; service_id: number; service: string; staff_id: number; staff: string | null; start: number; date: string; time: string; duration_min: number; status: ApptStatus; decide_by: string | null; can_change: boolean; price?: number; address_visible?: boolean; payment?: PayRow | null }
 export interface Studio { name: string; description: string; area: string; hours: { date: string; today: boolean; from: string; to: string } | null; links: { reviews: string | null; portfolio: string | null; instagram: string | null } }
 export interface PastVisit { id: number; service_id: number; service: string; date: string; time: string; price: number }
 export interface MyData { name: string; username: string | null; phone: string | null; since: string; appointments: number; chat_messages: number }
@@ -22,9 +24,10 @@ export interface Bootstrap {
   policy: { cancel_cutoff_h: number; horizon_days: number };
   privacy: { title: string; text: string };
   marketing: boolean;
-  past?: PastVisit[]; visits?: number; popular?: number[]; studio?: Studio; vouchers?: { chat: string | null; min?: number; pending?: string | null } | null;     // optional: an older server does not send them
+  past?: PastVisit[]; visits?: number; popular?: number[]; studio?: Studio; vouchers?: { chat: string | null; bank?: boolean; min?: number; pending?: string | null } | null;
+  payments?: PayOffer | null;     // optional: an older server does not send them
   loyalty: { visits: number; percent: number; progress: number; ready: number | null; pending: boolean } | null;
 }
-export type Outcome = 'voucher_rejected' | 'ok' | 'idempotent' | 'slot_taken' | 'needs_gate' | 'too_late' | 'not_active' | 'illegal_state';
+export type Outcome = 'payment_required' | 'voucher_rejected' | 'ok' | 'idempotent' | 'slot_taken' | 'needs_gate' | 'too_late' | 'not_active' | 'illegal_state';
 export interface AptRow { id: number; rev: number; start: number; date: string; time: string; status: string; service: string; staff_id: number; staff: string | null; decide_by: string | null }
-export interface BookData { outcome: Outcome; appointment?: AptRow; alternatives?: Slot[]; needs?: { privacy: boolean; phone: boolean }; warnings?: string[]; reason?: string; until?: string | null; my?: Appt[] }
+export interface BookData { outcome: Outcome; appointment?: AptRow; alternatives?: Slot[]; needs?: { privacy: boolean; phone: boolean }; warnings?: string[]; reason?: string; until?: string | null; my?: Appt[]; payment?: PayRow | null }

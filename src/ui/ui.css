@@ -181,3 +181,10 @@ body:has(.erased) .cbar, body:has(.sheet.open) .cbar, body:has(input:focus) .cba
 .pay-qr { display: block; width: 200px; max-width: 70%; margin: 0 auto 8px; border-radius: 12px; background: #fff; image-rendering: pixelated; }
 .field-err { padding: 0 16px 8px; color: var(--tg-destructive); font-size: 13px; }
 .vch-row textarea { padding: 10px 12px; resize: vertical; }
+.pay-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: var(--tg-section-bg); font-size: 14px; font-weight: 500; text-align: left; }
+.pay-item .c-sub { white-space: normal; }
+.pay-vs { padding: 0 16px 6px; margin: 0; }
+.pay-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 16px 10px; }
+.pay-btns .note { flex: 1 1 100%; margin: 0; padding: 0; }
+.cell.selected .c-after { color: var(--tg-accent); font-weight: 700; }
+body:has(.fallback-bar) .sheet { padding-bottom: calc(var(--safe-bottom, 0px) + 76px); }     /* the last button of a sheet stays clear of that bar */

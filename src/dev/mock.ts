@@ -108,7 +108,8 @@ export function installMockApi(): void {
           me: { id: 1, name: 'Anna Nováková', username: 'anna_n', role: asClient ? 'client' : q.get('role') ?? 'client', staff: (q.get('role') ?? 'client') !== 'client', lang: st.lang, phone_set: st.phone, privacy_accepted: st.privacy },
           config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', logo_rev: logoMock.rev || (q.has('logo') ? 1 : 0), currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
           start_param: null, categories: q.has('nosvc') ? [] : [{ id: 1, name: 'Lashes', services: SERVICES }], addons: ADDONS, my: st.my,
-          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], studio, vouchers: q.has('nogift') ? null : { chat: 'https://t.me/example_studio_bot', min: 100, pending: q.has('gift') ? 'WXYZ' : null },
+          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], studio, payments: q.get('pay') ? { mode: q.get('pay'), bank: true, card: true, full: true, deposit: true, percent: 30, test: false } : null,
+          vouchers: q.has('nogift') ? null : { chat: 'https://t.me/example_studio_bot', bank: !q.has('nobank'), min: 100, pending: q.has('gift') ? 'WXYZ' : null },
           past: visits ? [{ id: 3, service_id: 2, service: 'Lash fill', date: iso(dayN(-14)), time: '10:00', price: 1000 }] : [],
           again: q.has('again') || visits ? { service_id: 2, suggest: iso(dayN(2)) } : null,
           policy: { cancel_cutoff_h: 24, horizon_days: 60 },
@@ -128,6 +129,9 @@ export function installMockApi(): void {
         return ok({ outcome: 'ok', price: total, loyalty_percent: pct, total: after, voucher: paid, to_pay: after - paid, hint: 'WXYZ', until: iso(dayN(200)) });
       }
       case 'vouchers/pay': return ok({ test: true, bank: 'TEST BANKA', account: '000000-0000000000/0000', iban: 'CZ0000000000000000000000', vs: '1000000001', amount: (d as unknown as { amount: number }).amount, qr: QR });
+      case 'payments/details': return ok({ test: false, bank: 'Demo Bank', account: '1/0000', iban: 'CZ6508000000192000145399', vs: '1000000001', amount: 300, qr: QR, status: 'awaiting', method: 'bank', kind: 'deposit' });
+      case 'payments/reported': st.my = st.my.map((x) => (x.payment ? { ...x, payment: { ...x.payment, status: 'reported' as const } } : x)); return ok({ ok: true, my: st.my });
+      case 'payments/invoice': return ok({ queued: true });
       case 'vouchers/pay-send': return ok({ sent: true, already: false });
       case 'vouchers/interest': return ok({ sent: true, when: 'today' });
       case 'mydata': return ok({ name: 'Anna Nováková', username: 'anna_n', phone: st.phone ? '+420 000 000 000' : null, since: '2026-10-01', appointments: visits + st.my.length, chat_messages: chat });
@@ -150,8 +154,10 @@ export function installMockApi(): void {
         if (st.takenOnce) { st.takenOnce = false; const a = slotsFor(iso(dayN(2)), dur(d)).slice(2, 5); return ok({ outcome: 'slot_taken', alternatives: a, my: st.my } satisfies BookData); }
         const date = new Date(d.start * 1000).toISOString().slice(0, 10), time = new Date(d.start * 1000).toISOString().slice(11, 16);
         const a: Appt = { id: st.nextId++, rev: 1, service_id: d.service, service: SERVICES.find((s) => s.id === d.service)!.name, start: d.start, date, time, duration_min: dur(d), status: st.my.length ? 'confirmed' : 'pending', decide_by: '2026-11-17 09:00', can_change: true, staff_id: (d as { staff?: number }).staff ?? 1, staff: two ? PEOPLE.find((p) => p.id === ((d as { staff?: number }).staff ?? 1))!.name : null };
+        const p = (d as unknown as { pay?: { method: 'bank' | 'card'; kind: 'deposit' | 'full' } }).pay;
+        if (p) a.payment = { status: 'awaiting', method: p.method, kind: p.kind, amount: 300 };
         st.my = [...st.my, a];
-        return ok({ outcome: 'ok', appointment: apptFrom(a), my: st.my, warnings: [] } satisfies BookData);
+        return ok({ outcome: 'ok', appointment: apptFrom(a), my: st.my, warnings: [], payment: a.payment ?? null } satisfies BookData);
       }
       case 'appointments/cancel': {
         const a = st.my.find((x) => x.id === d.id);

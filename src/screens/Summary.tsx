@@ -7,6 +7,7 @@ import type { Ctx } from '../nav';
 import { haptic, requestPhone } from '../tg';
 import type { Appt, BookData, Quote, Slot, Staff } from '../types';
 import { Cell, MainAction, Section, Sheet } from '../ui/components';
+import { PayChoice, defaultPick, type PayPick } from '../ui/Pay';
 import { VoucherField, voucherError, type Applied } from '../ui/VoucherField';
 
 type Gate = null | 'privacy' | 'phone';
@@ -24,12 +25,15 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
   const op = useRef(newOpId());
   const [vch, setVch] = useState<Applied | null>(null);
   const [vchErr, setVchErr] = useState<string | null>(null);
+  const [pick, setPick] = useState<PayPick | null>(boot.payments ? defaultPick(boot.payments) : null);
   useBack(() => ctx.pop());
 
   const dur = svc.duration_min + addonRows.reduce((s, a) => s + a.duration_min, 0);
   const price = svc.price + addonRows.reduce((s, a) => s + a.price, 0);
   const off = !move && boot.loyalty?.ready != null && price > 0 ? boot.loyalty.ready : null;             // the approved loyalty discount: the server applies it by itself
   const after = off != null ? applyDiscount(price, off) : price;
+  const due = vch ? vch.res.to_pay : after;
+  const offer = !move && boot.payments && due > 0 && !svc.price_from ? boot.payments : null;           // a price "from" is not a sum anybody can prepay
   const notes = (): string[] => [
     ...(off != null ? [t('sum.loyalty_applied', { p: off, n: boot.loyalty!.visits })] : []),
     ...(vch ? [t('gv.done', { paid: czk(vch.res.voucher), left: czk(vch.res.to_pay) })] : []),
@@ -39,7 +43,7 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
     haptic.success();
     if (d.my) ctx.setMy(d.my);
     const a = d.appointment!;
-    ctx.replace({ k: 'done', kind, when: { date: a.date, time: a.time }, service: a.service, staff: a.staff, decideBy: a.decide_by, notes: kind === 'moved' ? [] : notes() });
+    ctx.replace({ k: 'done', kind, when: { date: a.date, time: a.time }, service: a.service, staff: a.staff, decideBy: a.decide_by, notes: kind === 'moved' ? [] : notes(), appt: a.id, payment: d.payment ?? null });
   }
 
   async function submit() {
@@ -47,7 +51,7 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
     setBusy(true);
     const r = move
       ? await api<BookData>('appointments/move', { id: move.id, start: slot.start, revision: move.rev }, op.current)
-      : await api<BookData>('appointments/create', { service, addons, start: slot.start, ...(staff ? { staff: staff.id } : {}), ...(vch ? vch.use : {}) }, op.current);
+      : await api<BookData>('appointments/create', { service, addons, start: slot.start, ...(staff ? { staff: staff.id } : {}), ...(vch ? vch.use : {}), ...(offer && pick && pick.method !== 'cash' ? { pay: { method: pick.method, kind: pick.kind } } : {}) }, op.current);
     setBusy(false);
     if (!r.ok) {
       haptic.error();
@@ -64,6 +68,8 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
       case 'needs_gate':
         setGate(d.needs?.privacy ? 'privacy' : 'phone');
         return;
+      case 'payment_required':
+        haptic.warn(); ctx.toast(t('pay.required')); return;
       case 'voucher_rejected':                                          // nothing was booked
         haptic.error(); setVch(null); setVchErr(voucherError(d.reason ?? '', d.until)); ctx.toast(t('gv.not_booked')); return;
       case 'slot_taken':
@@ -115,6 +121,7 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
       </Section>
       {off != null && <div class="applied-note" role="status">🎁 {t('sum.loyalty_applied', { p: off, n: boot.loyalty!.visits })}</div>}
       {!move && boot.vouchers && price > 0 && <VoucherField service={service} addons={addons} start={slot.start} pending={boot.vouchers.pending ?? null} applied={vch} onChange={setVch} error={vchErr} setError={setVchErr} />}
+      {offer && pick && <PayChoice offer={offer} due={due} value={pick} onChange={setPick} />}
       {!move && quote && (quote.warnings.length > 0 || quote.will_wait) && (
         <Section>
           {quote.warnings.map((w) => <div class="note">{t('sum.warn_' + w)}</div>)}

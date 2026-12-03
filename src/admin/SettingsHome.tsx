@@ -39,6 +39,7 @@ export function SettingsHome({ c }: { c: Ctx }) {
         summary: s.loyalty_enabled ? t('adm.s_sum_loyalty', { n: s.loyalty_visits, p: s.loyalty_percent }) : t('adm.s_sum_no_loyalty') },
     );
     if (boot.vouchers_on) rows.push({ id: 'vch', icon: 'gift', title: t('adm.tab_vouchers'), go: () => c.goTab('vch'), summary: home && home.vouchers.n > 0 ? t('adm.s_sum_vouchers', { n: home.vouchers.n, sum: czk(home.vouchers.sum) }) : t('adm.s_none_vouchers') });
+    rows.push({ id: 'pay', icon: 'database', title: t('adm.pay_title'), attention: (boot.payments_open ?? 0) > 0, go: () => c.open('payments'), summary: (boot.payments_open ?? 0) > 0 ? t('adm.pay_sum_on', { n: boot.payments_open! }) : t('adm.pay_refunds') });
     rows.push({ id: 'team', icon: 'team', title: t('adm.tab_staff'), attention: att.team, go: () => c.goTab('staff'), summary: t('adm.s_sum_team', { n: boot.staff.filter((x) => x.active).length }) });
   } else {
     rows.push(

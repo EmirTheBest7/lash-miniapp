@@ -1,3 +1,4 @@
+import { PaymentsScreen } from './PaymentsScreen';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { useBack } from '../hooks';
@@ -41,6 +42,7 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, goTab, view
         {screen === 'after' && <AfterScreen c={c} />}
         {screen === 'marketing' && <MarketingScreen c={c} />}
         {screen === 'system' && <SystemScreen c={c} />}
+        {screen === 'payments' && <PaymentsScreen c={c} />}
         {screen === 'ai' && <AiScreen c={c} />}
         {screen === 'help' && <HelpScreen c={c} />}
       </>

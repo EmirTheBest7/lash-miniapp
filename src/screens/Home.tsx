@@ -5,6 +5,7 @@ import type { Ctx } from '../nav';
 import { openLink } from '../tg';
 import type { Appt, Service, Studio } from '../types';
 import { apptActions } from '../ui/appt';
+import { PayAction } from '../ui/Pay';
 import { writeMaster } from '../ui/contact';
 import { Button, Cell, Section } from '../ui/components';
 import { Icon, type IconName } from '../ui/Icon';
@@ -82,6 +83,7 @@ function NextCard({ ctx, a }: { ctx: Ctx; a: Appt }) {
       <div class="next-what">{a.service} · {duration(a.duration_min)}{a.price ? ` · ${money(a.price)}` : ''}{a.staff ? ` · ${a.staff}` : ''}</div>
       {a.status === 'confirmed' && !a.address_visible && <div class="next-note"><Icon name="pin" />{t('adr.later')}</div>}
       {!a.can_change && <div class="next-note"><Icon name="info" />{t('appts.too_late')}</div>}
+      {a.payment && a.payment.status !== 'cancelled' && <PayAction ctx={ctx} appt={a} payment={a.payment} />}
       <div class="next-acts">
         {a.can_change && <button class="act" onClick={() => act.move(a)}><Icon name="calendar" /><span>{t('act.move')}</span></button>}
         {a.address_visible && <button class="act" onClick={() => void act.directions(a)}><Icon name="pin" /><span>{t('act.directions')}</span></button>}

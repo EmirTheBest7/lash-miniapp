@@ -1,6 +1,6 @@
 // DEV / E2E ONLY: a stateful mock of the admin API (synthetic people, never real data). Follows TG-PHPBot docs/miniapp.md.
 import { addDays, isoWeekday, minutesOf, parseHm, toUtc } from '../admin/time';
-import type { AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
+import type { PaymentsData, AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
 
 const TZ = 'Europe/Prague';
 const NOW = toUtc('2026-11-16', 12 * 60, TZ);
@@ -50,6 +50,8 @@ const MOCK_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfF
 let vsettings: VoucherSettings = { months: 12, partial: true, min: 100, terms: { cs: '', en: '', ru: '', uk: '' } };
 const privacyMock = { on: false };
 export const logoMock: { rev: number; src: string | null; dark: string | null } = { rev: 0, src: null, dark: null };      // an uploaded logo, shared with the client mock
+const payRow = (id: number, status: string, amount: number, confirmed: boolean) => ({ id, status, method: 'bank' as const, kind: 'deposit', amount, vs: '1000000001', name: 'Eva Kovářová', service: 'Lash fill', date: '2026-11-19', time: '10:30', confirmed_money: confirmed });
+const payMock: PaymentsData = { settings: { mode: 'optional', full: true, deposit: true, percent: 30, bank: false, card: false, bank_name: '', bank_account: '', bank_iban: '' }, card_provider: 'none', bank_test: true, list: [payRow(1, 'refund_due', 300, true), payRow(2, 'reported', 450, false)] };
 const studioMock: StudioInfo = { portfolio_url_cs: '', portfolio_url_ru: '', portfolio_url_uk: '', portfolio_url_en: '', studio_name: 'Lash Studio', address: '', studio_description_cs: '', studio_description_ru: '', studio_description_uk: '', studio_description_en: '', area_text_cs: '', area_text_ru: '', area_text_uk: '', area_text_en: '', address_mode: 'after_approval', address_new_clients_manual: true, address_release_timing: 'day_before', lat: 50.0755, lon: 14.4378, contact_name: 'Lash Master', contact_username: '', contact_mode: 'bot', instagram: '', portfolio_url: '', cancel_policy_cs: '', cancel_policy_en: '', cancel_policy_ru: '', cancel_policy_uk: '' };
 const aiMock: AiState & { texts: Record<number, string> } = { mode: 'staff', setting: 'staff', env: { enabled: true, key: true, model: 'gemini-3.5-flash-lite', timeout_s: null, daily_limit: 200 }, stats: { calls: 4, ok: 0, codes: { timeout: 4 }, p50: 0, p95: 0, replies: { busy: { n: 2, p50: 6000, p95: 6000 }, sent: { n: 3, p50: 6000, p95: 6000 } }, today: 0, last_error: 'timeout' }, template: { cs: 'Jsi V, přátelská asistentka studia řas [název studia]…', ru: 'Ты V, дружелюбная ассистентка студии ресниц [название студии]…' }, placeholders: false, prompt: { id: null, text: '', versions: [] }, texts: {} };
 let wizardMock: { step: number; skipped: string[] } = { step: 0, skipped: [] };
@@ -136,6 +138,13 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       const drafts: Record<string, string> = {};
       for (const l of d.to as string[]) drafts[l] = `[${l}] ${d.text}`;
       return ok({ drafts });
+    }
+    case 'admin/payments': case 'admin/payments/save': case 'admin/payments/mark': {
+      if (!owner) return err(403, 'forbidden');
+      const x = d as { mode?: 'off' | 'optional' | 'required'; id?: number; action?: string };
+      if (x.mode) payMock.settings.mode = x.mode;
+      if (x.id) payMock.list = payMock.list.map((p) => (p.id === x.id ? { ...p, status: x.action === 'refunded' ? 'refunded' : x.action === 'received' ? 'received' : 'awaiting' } : p));
+      return ok(structuredClone(payMock));
     }
     case 'admin/logo/save': {
       if (!owner) return err(403, 'forbidden');
