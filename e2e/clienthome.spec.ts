@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { blockTelegramScript } from './helpers';
 
 const BASE = '/lash-miniapp/';
@@ -264,10 +264,10 @@ test('logo: the owner uploads a wide picture, sees it as clients will, and the c
   await page.goto(`${BASE}?mock=1&role=owner&staff=2`);
   await page.getByRole('tab', { name: 'Settings' }).click();
   await page.getByRole('button', { name: /^Studio/ }).first().click();
-  await expect(page.getByTestId('logo-preview')).toContainText('This is how clients see it');
+  await expect(page.getByTestId('logo-preview')).toContainText('Dark mode');
   const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 300; const g = c.getContext('2d')!; g.fillStyle = '#d4547a'; g.fillRect(0, 0, 900, 300); g.fillStyle = '#fff'; g.font = 'bold 150px sans-serif'; g.fillText('DEMO', 200, 205); return c.toDataURL('image/png').split(',')[1]!; });
   await page.locator('input[type=file]').setInputFiles({ name: 'demo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-  const pre = page.getByTestId('logo-preview').locator('img');
+  const pre = page.getByTestId('logo-light').locator('img');
   await expect(pre).toBeVisible();
   const sent = await page.evaluate(() => ((window as unknown as { __mockCalls: { route: string; data: { image_b64?: string } }[] }).__mockCalls.find((c) => c.route === 'admin/logo/save')!.data.image_b64!.length * 3) / 4);
   expect(sent).toBeLessThanOrEqual(36100);
@@ -276,7 +276,7 @@ test('logo: the owner uploads a wide picture, sees it as clients will, and the c
   const img = page.locator('.home-logo img');
   await expect(img).toBeVisible();
   const b = (await img.boundingBox())!, h = (await page.locator('.studio-top h1').boundingBox())!;
-  expect(b.width).toBeGreaterThan(b.height * 1.6);                      // a wordmark keeps its shape instead of shrinking into a square
+  expect(b.width).toBeGreaterThan(b.height * 1.6);                                            // a wordmark keeps its shape instead of shrinking into a square
   expect(h.x).toBeGreaterThan(b.x + b.width);                           // beside the name
   await shot(page, 'logo-client');
 });
@@ -312,3 +312,39 @@ for (const [device, w, h] of [['tablet', 820, 1180], ['computer', 1440, 900]] as
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`logo as SVG text (${theme}): pasted for both themes, previewed, and the client sees the matching drawing`, async ({ page }) => {
+    await blockTelegramScript(page);
+    await page.addInitScript(() => localStorage.setItem('adm.nav', 'bottom'));
+    await page.goto(`${BASE}?mock=1&role=owner&staff=2&theme=${theme}`);
+    await page.getByRole('tab', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: /^Studio/ }).first().click();
+    const va = (mode: string) => readFileSync(`e2e/fixtures/va-logo-${mode}.svg`, 'utf8').trim().replace('><path', `><title>for-${mode}</title><path`);
+    await page.getByLabel('Logo as SVG text (light mode)').fill(va('light'));
+    await page.getByLabel('SVG for dark mode (optional)').fill(va('dark'));
+    await expect(page.getByTestId('logo-dark').locator('img')).toHaveAttribute('src', /for-dark/);
+    await page.getByRole('button', { name: 'Save SVG logo' }).click();
+    await expect(page.getByRole('status')).toContainText('Logo saved');
+    await page.locator('.mode-row [role="switch"]').click();
+    const visible = page.locator('.home-logo img:visible');
+    await expect(visible).toHaveCount(1);
+    await expect(visible).toHaveAttribute('src', new RegExp(`for-${theme}`));
+    const box = (await visible.boundingBox())!, name = (await page.locator('.studio-top h1').boundingBox())!;
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([56, 40]);
+    expect(Math.round(name.x - (box.x + box.width))).toBe(14);                                   // breathing room beside the name
+    expect(Math.abs(box.y + box.height / 2 - (name.y + name.height / 2))).toBeLessThanOrEqual(2);
+    expect(await visible.evaluate((e) => { const c = getComputedStyle(e); return [c.borderStyle, c.paddingTop, c.backgroundColor, c.boxShadow]; })).toEqual(['none', '0px', 'rgba(0, 0, 0, 0)', 'none']);
+    await shot(page, `logo-svg-${theme}`);
+  });
+}
+
+test('logo as SVG text: something that does not draw is refused before it is sent', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.goto(`${BASE}?mock=1&role=owner&staff=2`);
+  await page.getByRole('tab').last().click();
+  await page.getByRole('button', { name: /^Studio/ }).first().click();
+  await page.getByLabel('Logo as SVG text (light mode)').fill('<svg><oops');
+  await page.getByRole('button', { name: 'Save SVG logo' }).click();
+  await expect(page.getByRole('status')).toContainText('not a usable SVG');
+});

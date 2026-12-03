@@ -537,7 +537,7 @@
   "adm.s_nav_top": "Tabs at the top of the screen",
   "adm.s_nav_note": "Applies to this device only.",
   "adm.logo_title": "Logo",
-  "adm.logo_note": "Shown to clients on their home screen only. It is shrunk on your phone before it is sent.",
+  "adm.logo_note": "Paste your logo as SVG text, or upload a picture. Without a dark version the same logo is used in both modes.",
   "adm.logo_none": "No logo",
   "adm.logo_upload": "Upload a logo",
   "adm.logo_change": "Change logo",
@@ -551,5 +551,11 @@
   "adm.pf_lang_one": "Portfolio link ({l})",
   "adm.s_viewas_client": "Client",
   "adm.s_viewas_client_sub": "The client app, with your own record",
-  "adm.logo_preview": "This is how clients see it"
+  "adm.logo_light": "Light mode",
+  "adm.logo_dark": "Dark mode",
+  "adm.logo_svg_light": "Logo as SVG text (light mode)",
+  "adm.logo_svg_dark": "SVG for dark mode (optional)",
+  "adm.logo_svg_save": "Save SVG logo",
+  "adm.logo_svg_bad": "This is not a usable SVG. Scripts, outside links and files over 20 KB are refused.",
+  "adm.logo_address": "The logo must not contain the exact address."
 }

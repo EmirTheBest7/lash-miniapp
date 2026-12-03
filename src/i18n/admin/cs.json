@@ -537,7 +537,7 @@
   "adm.s_nav_top": "Záložky nahoře na obrazovce",
   "adm.s_nav_note": "Platí jen pro toto zařízení.",
   "adm.logo_title": "Logo",
-  "adm.logo_note": "Zobrazí se klientům jen na úvodní obrazovce. Před odesláním se v telefonu zmenší.",
+  "adm.logo_note": "Vložte logo jako SVG text, nebo nahrajte obrázek. Bez tmavé verze se použije stejné logo v obou režimech.",
   "adm.logo_none": "Bez loga",
   "adm.logo_upload": "Nahrát logo",
   "adm.logo_change": "Změnit logo",
@@ -551,5 +551,11 @@
   "adm.pf_lang_one": "Odkaz na portfolio ({l})",
   "adm.s_viewas_client": "Klient",
   "adm.s_viewas_client_sub": "Klientská aplikace s vaším záznamem",
-  "adm.logo_preview": "Takto to uvidí klienti"
+  "adm.logo_light": "Světlý režim",
+  "adm.logo_dark": "Tmavý režim",
+  "adm.logo_svg_light": "Logo jako SVG text (světlý režim)",
+  "adm.logo_svg_dark": "SVG pro tmavý režim (nepovinné)",
+  "adm.logo_svg_save": "Uložit SVG logo",
+  "adm.logo_svg_bad": "Toto SVG nelze použít. Skripty, vnější odkazy a soubory nad 20 KB se odmítají.",
+  "adm.logo_address": "Logo nesmí obsahovat přesnou adresu."
 }

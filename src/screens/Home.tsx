@@ -8,6 +8,7 @@ import { apptActions } from '../ui/appt';
 import { writeMaster } from '../ui/contact';
 import { Button, Cell, Section } from '../ui/components';
 import { Icon, type IconName } from '../ui/Icon';
+import { LogoImg } from '../ui/LogoImg';
 import { VoucherRow } from '../ui/VoucherRow';
 
 export const serviceLine = (s: Service): string => `${duration(s.duration_min)} · ${money(s.price, s.price_from)}`;
@@ -30,7 +31,7 @@ function StudioHead({ ctx }: { ctx: Ctx }) {
   return (
     <header class="studio">
       <div class="studio-top">
-        {logo && <div class="home-logo"><img src={logo} alt="" /></div>}
+        {logo && <LogoImg logo={logo} />}
         <h1 class="large">{s.name || t('home.title')}</h1>
       </div>
       {s.description && <p class="studio-desc">{s.description}</p>}

@@ -69,7 +69,8 @@ export function installMockApi(): void {
     }
     return out;
   };
-  const LOGO = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="20" fill="#d4547a"/><text x="48" y="62" font-size="44" text-anchor="middle" fill="#fff">L</text></svg>');   // synthetic, mock only
+  const VA = (ink: string, accent: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 40" width="56" height="40" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l12 28L27 6"/><path d="M29 34L41 6l12 28"/><path d="M34.500 24h13" stroke="${accent}"/></svg>`)}`;   // synthetic test monogram, mock only
+  const LOGO = VA('#1c1c1e', '#c4507a'), LOGO_DARK = VA('#f5f5f7', '#f08cab');
   const SERVICES = [
     { id: 1, name: 'Lash extensions – full set', description: '', duration_min: 150, price: 1800, price_from: false },
     { id: 2, name: 'Lash fill', description: '', duration_min: 75, price: 1000, price_from: false },
@@ -113,7 +114,7 @@ export function installMockApi(): void {
           marketing: st.marketing, loyalty: q.get('loyalty') === 'ready' ? { visits: 7, percent: 10, progress: 0, ready: 10, pending: false } : q.get('loyalty') === 'card' ? { visits: 7, percent: 10, progress: 3, ready: null, pending: false } : null,
           privacy: { title: 'Privacy notice (draft – needs review)', text: 'We keep only what is necessary: your Telegram ID, name, phone, language and booking history.\nThe master is the data controller.' },
         });
-      case 'logo': return logoMock.src ? ok({ logo_rev: logoMock.rev, src: logoMock.src }) : q.has('logo') ? ok({ logo_rev: 1, src: LOGO }) : ok({ logo_rev: 0, src: null });
+      case 'logo': return logoMock.src ? ok({ logo_rev: logoMock.rev, src: logoMock.src, src_dark: logoMock.dark }) : q.has('logo') ? ok({ logo_rev: 1, src: LOGO, src_dark: LOGO_DARK }) : ok({ logo_rev: 0, src: null });
       case 'contact': return ok({ sent: true });
       case 'appointments/address': return ok({ sent: st.my.some((x) => x.id === d.id && x.address_visible) });
       case 'vouchers/interest': return ok({ sent: true, when: 'today' });

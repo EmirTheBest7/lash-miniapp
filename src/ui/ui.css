@@ -98,10 +98,10 @@ button.cell:active { background: color-mix(in srgb, var(--tg-hint) 14%, transpar
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top, 0px); background: var(--tg-secondary-bg); z-index: 30; pointer-events: none; }
 
 /* Client home: the studio logo, and the profile page header */
-.studio-top { display: flex; align-items: center; gap: 14px; padding: 12px 16px 6px; }
-.studio-top h1.large { margin: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; }
-.home-logo { flex: none; }
-.home-logo img { display: block; height: 68px; width: auto; min-width: 68px; max-width: 148px; object-fit: contain; border-radius: 18px; background: var(--tg-section-bg); border: 0.5px solid var(--tg-separator); padding: 6px; box-sizing: border-box; }
+.studio-top { display: flex; align-items: center; gap: 14px; padding: 14px 16px 8px; }
+.studio-top h1.large { margin: 0; padding: 0; min-width: 0; line-height: 1.15; overflow-wrap: anywhere; }
+.home-logo { flex: none; display: flex; }
+.home-logo img { display: block; height: 40px; width: auto; max-width: 150px; object-fit: contain; }   /* the logo itself, nothing around it */
 .prof-head { padding: 16px 16px 4px; }
 .prof-ava { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
 .prof-ini { display: grid; place-items: center; background: color-mix(in srgb, var(--tg-accent) 18%, var(--tg-section-bg)); color: var(--tg-accent); font-size: 30px; font-weight: 600; }
@@ -167,3 +167,5 @@ body:has(.erased) .cbar, body:has(.sheet.open) .cbar, body:has(input:focus) .cba
   .fallback-bar .btn { display: block; width: calc(100% - 32px); max-width: 588px; margin: 0 auto; }
   .toast { max-width: 440px; }
 }
+.home-logo.two .on-dark, :root[data-scheme="dark"] .home-logo.two .on-light { display: none; }
+:root[data-scheme="dark"] .home-logo.two .on-dark { display: block; }
