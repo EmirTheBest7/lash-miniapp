@@ -31,7 +31,10 @@ export function App() {
   const started = useRef(false);
   // Staff (owner/master) open the admin app; "client mode" shows them exactly the client app. The admin code is a lazy chunk.
   const [clientView, setClientView] = useState(clientMode);
-  const [Admin, setAdmin] = useState<ComponentType<{ onClientView: () => void; initial?: AdminBoot }> | null>(null);
+  // "Try a booking": the client screens with the staff member's own rights (unlike client view), so a staff_only test service can be booked and paid
+  const [trying, setTrying] = useState(false);
+  const tryRef = useRef(false);
+  const [Admin, setAdmin] = useState<ComponentType<{ onClientView: () => void; onTryBooking: () => void; initial?: AdminBoot }> | null>(null);
   const staffRole = state.k === 'ready' && state.boot.me.role !== 'client';
   const staffNow = staffRole || state.k === 'staff';
   useEffect(() => { if (staffNow && !clientView && !Admin) void import('./admin/admin').then((m) => setAdmin(() => m.AdminApp)); }, [staffNow, clientView]);
@@ -39,7 +42,7 @@ export function App() {
   const load = useCallback(async (initial = false) => {
     if (initial) setState({ k: 'loading' });
     // ONE call: a staff member gets the admin data back (role included); everybody else, and staff in client view, the client data
-    const r = await api<Bootstrap | { me: { role: string; lang: string }; admin: AdminBoot }>('bootstrap', clientMode() ? undefined : { auto: true });
+    const r = await api<Bootstrap | { me: { role: string; lang: string }; admin: AdminBoot }>('bootstrap', clientMode() || tryRef.current ? undefined : { auto: true });
     if (!r.ok) {
       if (r.error.code === 'client_outdated') { location.reload(); return; }
       setState({ k: 'error', code: r.error.code });
@@ -78,9 +81,10 @@ export function App() {
   }
   const switchMode = (on: boolean) => { setClientMode(on); setClientView(on); setStack([{ k: 'home' }]); window.scrollTo(0, 0); void load(true); };
   const toClientView = () => switchMode(true);
-  if (state.k === 'staff') return clientView || !Admin ? <div class="page"><Skeleton lines={6} /></div> : <Admin initial={state.admin} onClientView={toClientView} />;
+  const setTry = (on: boolean) => { tryRef.current = on; setTrying(on); setStack([{ k: 'home' }]); window.scrollTo(0, 0); void load(true); };
+  if (state.k === 'staff') return clientView || !Admin ? <div class="page"><Skeleton lines={6} /></div> : <Admin initial={state.admin} onClientView={toClientView} onTryBooking={() => setTry(true)} />;
   const boot = state.boot;
-  if (boot.me.role !== 'client' && !clientView) return Admin ? <Admin onClientView={toClientView} /> : <div class="page"><Skeleton lines={6} /></div>;
+  if (boot.me.role !== 'client' && !clientView && !trying) return Admin ? <Admin onClientView={toClientView} onTryBooking={() => setTry(true)} /> : <div class="page"><Skeleton lines={6} /></div>;
   const isTab = (s: Screen): boolean => s.k === 'home' || s.k === 'appts' || s.k === 'profile';           // a tab is a root: it replaces the stack
   const ctx: Ctx = {
     boot,
@@ -97,6 +101,7 @@ export function App() {
   return (
     <>
       {staffClient && <div class="cm-banner" data-testid="cm-banner"><span>{t('mode.banner')}</span><button onClick={() => switchMode(false)}>{t('mode.exit')}</button></div>}
+      {trying && <div class="cm-banner" data-testid="try-banner"><span>{t('mode.try')}</span><button onClick={() => setTry(false)}>{t('mode.exit')}</button></div>}
       {top.k === 'home' && <Home ctx={ctx} />}
       {top.k === 'services' && <Services ctx={ctx} />}
       {top.k === 'pick' && <Pick key={stack.length + ':' + top.service + (top.move?.id ?? '')} ctx={ctx} service={top.service} addons={top.addons} move={top.move} prefer={top.prefer} />}

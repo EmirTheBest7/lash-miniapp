@@ -510,3 +510,17 @@ test('payments for admins: money to return is listed first and marked after a co
   await page.getByRole('tab', { name: 'Required' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('payments: "Try a booking" opens the booking screens without client view and leaves again', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.goto(`${BASE}?mock=1&role=owner&staff=2`);
+  await page.getByRole('tab').last().click();
+  await page.getByRole('button', { name: /^Payments/ }).click();
+  await page.getByRole('button', { name: 'Try a booking' }).click();
+  await expect(page.getByTestId('try-banner')).toBeVisible();
+  const made = await calls(page);
+  expect(made.filter((c) => c.route === 'bootstrap').at(-1)!.asClient).toBe(false);
+  await page.getByTestId('try-banner').getByRole('button').click();
+  await expect(page.getByTestId('try-banner')).toHaveCount(0);
+  await expect(page.getByRole('tab').last()).toBeVisible();
+});

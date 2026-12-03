@@ -234,5 +234,6 @@
   "pay.s_refund_due": "To be returned to you: {amount}",
   "pay.s_refunded": "Returned: {amount}",
   "pay.s_cancelled": "Cancelled",
-  "gift.ask_note": "The master will contact you."
+  "gift.ask_note": "The master will contact you.",
+  "mode.try": "Test booking: your own rights"
 }

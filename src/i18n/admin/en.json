@@ -610,5 +610,7 @@
   "adm.pay_check_iban": "The bank key belongs to a different account than the IBAN below.",
   "adm.pay_check_err": "The bank did not answer ({e}). It will try again.",
   "adm.pay_staff_only": "Only staff see payments",
-  "adm.pay_staff_only_note": "For trying out. Switch off to offer payments to clients."
+  "adm.pay_staff_only_note": "For trying out. Switch off to offer payments to clients.",
+  "adm.pay_try": "Try a booking",
+  "adm.pay_try_note": "Opens the booking screens as you, so hidden test services can be booked and paid. Client view hides them."
 }

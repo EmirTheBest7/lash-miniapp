@@ -610,5 +610,7 @@
   "adm.pay_check_iban": "Bankovní klíč patří k jinému účtu než IBAN níže.",
   "adm.pay_check_err": "Banka neodpověděla ({e}). Zkusí se to znovu.",
   "adm.pay_staff_only": "Platby vidí jen personál",
-  "adm.pay_staff_only_note": "Na vyzkoušení. Vypnutím nabídnete platby klientům."
+  "adm.pay_staff_only_note": "Na vyzkoušení. Vypnutím nabídnete platby klientům.",
+  "adm.pay_try": "Vyzkoušet rezervaci",
+  "adm.pay_try_note": "Otevře rezervační obrazovky pod vámi, takže lze rezervovat a zaplatit i skryté testovací služby. Zobrazení klienta je skrývá."
 }

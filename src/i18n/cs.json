@@ -234,5 +234,6 @@
   "pay.s_refund_due": "K vrácení: {amount}",
   "pay.s_refunded": "Vráceno: {amount}",
   "pay.s_cancelled": "Zrušeno",
-  "gift.ask_note": "Mistrová se vám ozve."
+  "gift.ask_note": "Mistrová se vám ozve.",
+  "mode.try": "Zkušební rezervace: vaše práva"
 }

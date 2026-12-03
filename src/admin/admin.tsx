@@ -20,7 +20,7 @@ import './admin.css';
 type Tab = 'cal' | 'staff' | 'svc' | 'vch' | 'rq' | 'set';
 
 /** The staff app (owner and masters). A separate lazy chunk: clients never download it. */
-export function AdminApp({ onClientView, initial }: { onClientView: () => void; initial?: AdminBoot }) {
+export function AdminApp({ onClientView, onTryBooking, initial }: { onClientView: () => void; onTryBooking: () => void; initial?: AdminBoot }) {
   const [boot, setBoot] = useState<AdminBoot | null>(initial ?? null);
   const [err, setErr] = useState<string | null>(null);
   const go = new URLSearchParams(location.hash.replace(/^#/, '')).get('go') ?? undefined;          // /navod buttons open the Mini App at a screen: #go=services
@@ -75,7 +75,7 @@ export function AdminApp({ onClientView, initial }: { onClientView: () => void; 
       {tab === 'svc' && <ServicesTab boot={eff} toast={toast} reloadBoot={load} onVouchers={bottom && eff.vouchers_on ? () => { setVchBack('svc'); setTab('vch'); } : undefined} />}
       {tab === 'vch' && <>{bottom && !hasNativeBack() && <div class="back-row"><button onClick={() => setTab(vchBack)} aria-label={t('adm.s_back')}><Icon name="back" />{t(vchBack === 'svc' ? 'adm.tab_services' : 'adm.tab_settings')}</button></div>}<VouchersTab boot={eff} toast={toast} /></>}
       {tab === 'rq' && <RequestsTab toast={toast} onCount={setRqCount} />}
-      {(tab === 'set') && <SettingsTab key={viewAs}  boot={eff} toast={toast} reloadBoot={load} onClientView={onClientView} goTab={(x) => { if (x === 'vch') setVchBack('set'); setTab(x); }} viewAs={viewAs} setViewAs={setViewAs} realOwner={realOwner} initialGo={go} />}
+      {(tab === 'set') && <SettingsTab key={viewAs}  boot={eff} toast={toast} reloadBoot={load} onClientView={onClientView} onTryBooking={onTryBooking} goTab={(x) => { if (x === 'vch') setVchBack('set'); setTab(x); }} viewAs={viewAs} setViewAs={setViewAs} realOwner={realOwner} initialGo={go} />}
       {bottom && !typing && (
         <nav class="adm-bar" role="tablist" data-testid="adm-bar" style={{ gridTemplateColumns: `repeat(${bar.length}, 1fr)` }}>
           <span class="adm-lens" aria-hidden="true" style={{ width: `calc((100% - 8px) / ${bar.length})`, transform: `translateX(${Math.max(0, bar.findIndex((o) => o.value === lit)) * 100}%)` }} />

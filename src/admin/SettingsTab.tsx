@@ -13,8 +13,8 @@ import type { AdminBoot, ViewAs } from './types';
 import { useSettingsState, type Ctx } from './useSettings';
 
 /** Settings = a home (progress card + category rows) and one screen per category. The native BackButton returns from a category. */
-export function SettingsTab({ boot, toast, reloadBoot, onClientView, goTab, viewAs, setViewAs, realOwner, initialGo }: {
-  initialGo?: string; boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void>; onClientView: () => void; goTab: (t: Tab) => void; viewAs: ViewAs; setViewAs: (v: ViewAs) => void; realOwner: boolean;
+export function SettingsTab({ boot, toast, reloadBoot, onClientView, onTryBooking, goTab, viewAs, setViewAs, realOwner, initialGo }: {
+  initialGo?: string; boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void>; onClientView: () => void; onTryBooking: () => void; goTab: (t: Tab) => void; viewAs: ViewAs; setViewAs: (v: ViewAs) => void; realOwner: boolean;
 }) {
   const [screen, setScreen] = useState<Screen | null>(null);
   const [wizStart, setWizStart] = useState<number | undefined>(undefined);       // undefined = the first step that is neither done nor skipped; 0 = re-run from the start
@@ -29,7 +29,7 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, goTab, view
     else if (initialGo === 'help') setScreen('help');
   }, [initialGo]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);                       // a category opens at its top, whatever the scroll position was
-  const c: Ctx = { boot, toast, reloadBoot, goTab, open: (sc) => { setWizStart(undefined); setScreen(sc); }, openWizard: (start) => { setWizStart(start); setScreen('wizard'); }, onClientView, ...st, viewAs, setViewAs, realOwner };
+  const c: Ctx = { boot, toast, reloadBoot, goTab, open: (sc) => { setWizStart(undefined); setScreen(sc); }, openWizard: (start) => { setWizStart(start); setScreen('wizard'); }, onClientView, onTryBooking, ...st, viewAs, setViewAs, realOwner };
   // the master view never reaches an admin / owner screen, whatever the state says
   const allowed = (sc: Screen): boolean => ((sc === 'system' || sc === 'ai') ? !!boot.is_owner : sc === 'help' || sc === 'after' || boot.can_manage);
   if (screen === 'wizard' && boot.can_manage) return <Wizard c={c} startAt={wizStart} />;

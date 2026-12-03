@@ -234,5 +234,6 @@
   "pay.s_refund_due": "Вам буде повернено: {amount}",
   "pay.s_refunded": "Повернено: {amount}",
   "pay.s_cancelled": "Скасовано",
-  "gift.ask_note": "Майстер зв'яжеться з вами."
+  "gift.ask_note": "Майстер зв'яжеться з вами.",
+  "mode.try": "Пробний запис: ваші права"
 }
