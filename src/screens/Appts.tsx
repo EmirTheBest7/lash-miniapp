@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { dayMonth, duration, money, whenLong } from '../format';
+import { dayMonth, duration, money, stamp, whenLong } from '../format';
 import { t } from '../i18n';
 import type { Ctx } from '../nav';
 import type { Appt } from '../types';
@@ -39,7 +39,7 @@ export function Appts({ ctx }: { ctx: Ctx }) {
       </Section>
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={open?.service}>
         {open && (
-          <Section footer={open.status === 'pending' && open.decide_by ? t('done.decide_by', { by: open.decide_by }) : open.status === 'confirmed' && !open.address_visible ? t('adr.later') : undefined}>
+          <Section footer={open.status === 'pending' && open.decide_by ? t('done.decide_by', { by: stamp(open.decide_by) }) : open.status === 'confirmed' && !open.address_visible ? t('adr.later') : undefined}>
             <Cell title={whenLong(open.date, open.time)} subtitle={`${duration(open.duration_min)}${open.price ? ` · ${money(open.price)}` : ''}${open.staff ? ` · ${open.staff}` : ''}`} />
             {open.address_visible && <Cell icon="pin" title={t('act.directions')} chevron onClick={() => run(act.directions)} />}
             {open.can_change ? (

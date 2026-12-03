@@ -1,12 +1,13 @@
 import { useRef, useState } from 'preact/hooks';
 import { api, newOpId } from '../api';
-import { applyDiscount, duration, money, whenLong } from '../format';
+import { applyDiscount, czk, duration, money, whenLong } from '../format';
 import { useBack } from '../hooks';
 import { t } from '../i18n';
 import type { Ctx } from '../nav';
 import { haptic, requestPhone } from '../tg';
 import type { Appt, BookData, Quote, Slot, Staff } from '../types';
 import { Cell, MainAction, Section, Sheet } from '../ui/components';
+import { VoucherField, voucherError, type Applied } from '../ui/VoucherField';
 
 type Gate = null | 'privacy' | 'phone';
 
@@ -21,16 +22,24 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
   const [alts, setAlts] = useState<Slot[] | null>(null);
   // One op id per ATTEMPT: a double tap or a network retry replays the same answer; after any final answer it rotates.
   const op = useRef(newOpId());
+  const [vch, setVch] = useState<Applied | null>(null);
+  const [vchErr, setVchErr] = useState<string | null>(null);
   useBack(() => ctx.pop());
 
   const dur = svc.duration_min + addonRows.reduce((s, a) => s + a.duration_min, 0);
   const price = svc.price + addonRows.reduce((s, a) => s + a.price, 0);
+  const off = !move && boot.loyalty?.ready != null && price > 0 ? boot.loyalty.ready : null;             // the approved loyalty discount: the server applies it by itself
+  const after = off != null ? applyDiscount(price, off) : price;
+  const notes = (): string[] => [
+    ...(off != null ? [t('sum.loyalty_applied', { p: off, n: boot.loyalty!.visits })] : []),
+    ...(vch ? [t('gv.done', { paid: czk(vch.res.voucher), left: czk(vch.res.to_pay) })] : []),
+  ];
 
   function finish(kind: 'confirmed' | 'pending' | 'moved', d: BookData) {
     haptic.success();
     if (d.my) ctx.setMy(d.my);
     const a = d.appointment!;
-    ctx.replace({ k: 'done', kind, when: { date: a.date, time: a.time }, service: a.service, staff: a.staff, decideBy: a.decide_by });
+    ctx.replace({ k: 'done', kind, when: { date: a.date, time: a.time }, service: a.service, staff: a.staff, decideBy: a.decide_by, notes: kind === 'moved' ? [] : notes() });
   }
 
   async function submit() {
@@ -38,7 +47,7 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
     setBusy(true);
     const r = move
       ? await api<BookData>('appointments/move', { id: move.id, start: slot.start, revision: move.rev }, op.current)
-      : await api<BookData>('appointments/create', { service, addons, start: slot.start, ...(staff ? { staff: staff.id } : {}) }, op.current);
+      : await api<BookData>('appointments/create', { service, addons, start: slot.start, ...(staff ? { staff: staff.id } : {}), ...(vch ? vch.use : {}) }, op.current);
     setBusy(false);
     if (!r.ok) {
       haptic.error();
@@ -55,6 +64,8 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
       case 'needs_gate':
         setGate(d.needs?.privacy ? 'privacy' : 'phone');
         return;
+      case 'voucher_rejected':                                          // nothing was booked
+        haptic.error(); setVch(null); setVchErr(voucherError(d.reason ?? '', d.until)); ctx.toast(t('gv.not_booked')); return;
       case 'slot_taken':
         haptic.warn(); setAlts(d.alternatives ?? []); return;
       case 'too_late':
@@ -99,9 +110,11 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
         {(staff || move?.staff) && <Cell title={t('sum.staff')} after={staff?.name ?? move?.staff ?? ''} />}
         <Cell title={t('sum.service')} subtitle={addonRows.map((a) => '+ ' + a.name).join(' · ') || undefined} after={svc.name} />
         <Cell title={t('sum.duration')} after={duration(dur)} />
-        {boot.loyalty?.ready != null && price > 0 && <Cell title={t('sum.loyalty')} after={`−${boot.loyalty.ready}%`} />}
-        <Cell title={t('sum.price')} after={money(boot.loyalty?.ready != null && price > 0 ? applyDiscount(price, boot.loyalty.ready) : price, svc.price_from)} />
+        {off != null && <Cell title={t('sum.loyalty')} subtitle={`${money(price, svc.price_from)} −${off}%`} after={`−${czk(price - after)}`} />}
+        <Cell title={t('sum.price')} after={money(after, svc.price_from)} />
       </Section>
+      {off != null && <div class="applied-note" role="status">🎁 {t('sum.loyalty_applied', { p: off, n: boot.loyalty!.visits })}</div>}
+      {!move && boot.vouchers && price > 0 && <VoucherField service={service} addons={addons} start={slot.start} pending={boot.vouchers.pending ?? null} applied={vch} onChange={setVch} error={vchErr} setError={setVchErr} />}
       {!move && quote && (quote.warnings.length > 0 || quote.will_wait) && (
         <Section>
           {quote.warnings.map((w) => <div class="note">{t('sum.warn_' + w)}</div>)}

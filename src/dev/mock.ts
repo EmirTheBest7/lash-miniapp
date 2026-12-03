@@ -71,6 +71,7 @@ export function installMockApi(): void {
   };
   const VA = (ink: string, accent: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 40" width="56" height="40" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l12 28L27 6"/><path d="M29 34L41 6l12 28"/><path d="M34.500 24h13" stroke="${accent}"/></svg>`)}`;   // synthetic test monogram, mock only
   const LOGO = VA('#1c1c1e', '#c4507a'), LOGO_DARK = VA('#f5f5f7', '#f08cab');
+  const QR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" width="200" height="200"><path d="M1 1h7v7H1zM13 1h7v7h-7zM1 13h7v7H1zM10 10h3v3h-3zM15 15h4v4h-4z"/></svg>');   // not a real code: mock only
   const SERVICES = [
     { id: 1, name: 'Lash extensions – full set', description: '', duration_min: 150, price: 1800, price_from: false },
     { id: 2, name: 'Lash fill', description: '', duration_min: 75, price: 1000, price_from: false },
@@ -107,7 +108,7 @@ export function installMockApi(): void {
           me: { id: 1, name: 'Anna Nováková', username: 'anna_n', role: asClient ? 'client' : q.get('role') ?? 'client', staff: (q.get('role') ?? 'client') !== 'client', lang: st.lang, phone_set: st.phone, privacy_accepted: st.privacy },
           config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', logo_rev: logoMock.rev || (q.has('logo') ? 1 : 0), currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
           start_param: null, categories: q.has('nosvc') ? [] : [{ id: 1, name: 'Lashes', services: SERVICES }], addons: ADDONS, my: st.my,
-          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], studio, vouchers: q.has('nogift') ? null : { chat: 'https://t.me/example_studio_bot' },
+          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], studio, vouchers: q.has('nogift') ? null : { chat: 'https://t.me/example_studio_bot', min: 100, pending: q.has('gift') ? 'WXYZ' : null },
           past: visits ? [{ id: 3, service_id: 2, service: 'Lash fill', date: iso(dayN(-14)), time: '10:00', price: 1000 }] : [],
           again: q.has('again') || visits ? { service_id: 2, suggest: iso(dayN(2)) } : null,
           policy: { cancel_cutoff_h: 24, horizon_days: 60 },
@@ -117,6 +118,17 @@ export function installMockApi(): void {
       case 'logo': return logoMock.src ? ok({ logo_rev: logoMock.rev, src: logoMock.src, src_dark: logoMock.dark }) : q.has('logo') ? ok({ logo_rev: 1, src: LOGO, src_dark: LOGO_DARK }) : ok({ logo_rev: 0, src: null });
       case 'contact': return ok({ sent: true });
       case 'appointments/address': return ok({ sent: st.my.some((x) => x.id === d.id && x.address_visible) });
+      case 'vouchers/check': {                                         // synthetic: GOOD-… pays 400 Kč, LATE-… has expired for this day
+        const x = d as unknown as { voucher?: string; voucher_pending?: boolean; service: number; addons?: number[] };
+        const total = SERVICES.find((s) => s.id === x.service)?.price ?? 0;
+        const pct = q.get('loyalty') === 'ready' ? 10 : 0, after = Math.round(total * (100 - pct) / 100);
+        if (x.voucher?.startsWith('LATE')) return ok({ outcome: 'voucher_rejected', reason: 'visit_after_expiry', until: iso(dayN(1)) });
+        if (!x.voucher_pending && !x.voucher?.startsWith('GOOD')) return ok({ outcome: 'voucher_rejected', reason: 'invalid' });
+        const paid = Math.min(400, after);
+        return ok({ outcome: 'ok', price: total, loyalty_percent: pct, total: after, voucher: paid, to_pay: after - paid, hint: 'WXYZ', until: iso(dayN(200)) });
+      }
+      case 'vouchers/pay': return ok({ test: true, bank: 'TEST BANKA', account: '000000-0000000000/0000', iban: 'CZ0000000000000000000000', vs: '1000000001', amount: (d as unknown as { amount: number }).amount, qr: QR });
+      case 'vouchers/pay-send': return ok({ sent: true, already: false });
       case 'vouchers/interest': return ok({ sent: true, when: 'today' });
       case 'mydata': return ok({ name: 'Anna Nováková', username: 'anna_n', phone: st.phone ? '+420 000 000 000' : null, since: '2026-10-01', appointments: visits + st.my.length, chat_messages: chat });
       case 'chat/forget': chat = 0; return ok({ ok: true });

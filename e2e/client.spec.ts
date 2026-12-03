@@ -224,7 +224,7 @@ test('loyalty: the card shows progress; an approved discount is applied and show
   await page.goto(`${BASE}?mock=1&loyalty=ready`);
   await expect(page.getByText('You have 10% off your next booking.')).toBeVisible();
   await toSummary(page, 'Lash fill');
-  await expect(page.getByText('Loyalty discount')).toBeVisible();
+  await expect(page.getByText('Loyalty discount', { exact: true })).toBeVisible();
   await expect(page.getByText('−10%')).toBeVisible();
   await expect(page.getByText('900 Kč')).toBeVisible();                    // 1000 - 10%
 });

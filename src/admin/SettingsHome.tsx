@@ -34,7 +34,7 @@ export function SettingsHome({ c }: { c: Ctx }) {
       { id: 'rules', icon: 'rules', title: t('adm.s_rules'), attention: att.rules, go: () => c.open('rules'),
         summary: t('adm.s_sum_rules', { h: s.cancel_cutoff_h, rem: t(s.rem1_on || s.rem2_on ? 'adm.s_on' : 'adm.s_off') }) },
       { id: 'after', icon: 'heart', title: t('adm.s_after'), go: () => c.open('after'),
-        summary: t('adm.s_sum_after', { n: s.google_review_url ? 1 : 0, nudge: t(s.fill_nudge_on ? 'adm.s_on' : 'adm.s_off') }) },
+        summary: t('adm.s_sum_after', { n: s.review_links.filter((l) => l.enabled).length, nudge: t(s.fill_nudge_on ? 'adm.s_on' : 'adm.s_off') }) },
       { id: 'marketing', icon: 'mail', title: t('adm.s_marketing'), attention: att.marketing, go: () => c.open('marketing'),
         summary: s.loyalty_enabled ? t('adm.s_sum_loyalty', { n: s.loyalty_visits, p: s.loyalty_percent }) : t('adm.s_sum_no_loyalty') },
     );

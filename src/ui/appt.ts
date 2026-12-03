@@ -22,8 +22,8 @@ export function apptActions(ctx: Ctx) {
     },
     /** "How to get there": the server sends the address into the client's own chat, only when it has been released. */
     async directions(a: Appt) {
-      const r = await api<{ sent: boolean }>('appointments/address', { id: a.id }, newOpId());
-      ctx.toast(t(!r.ok ? 'err.generic' : r.data.sent ? 'adr.sent' : 'adr.later'));
+      const r = await api<{ sent: boolean; already?: boolean }>('appointments/address', { id: a.id }, newOpId());
+      ctx.toast(t(!r.ok ? 'err.generic' : r.data.already ? 'adr.already' : r.data.sent ? 'adr.sent' : 'adr.later'));
     },
   };
 }

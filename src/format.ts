@@ -5,6 +5,9 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** 'YYYY-MM-DD' -> a Date at local noon (never shifts day across time zones). */
 const d = (iso: string): Date => new Date(`${iso}T12:00:00`);
 
+/** A plain amount in crowns; unlike money(), 0 is a real amount ("nothing left to pay"). */
+export const czk = (n: number): string => `${n.toLocaleString('cs-CZ')} Kč`;
+
 export function money(czk: number, from = false): string {
   if (czk <= 0) return t('price.ask');
   const s = `${czk.toLocaleString('cs-CZ')} Kč`;
@@ -36,6 +39,8 @@ export function stripLabel(iso: string, today: string): { label: string; sub?: s
   return { label: base, sub: first ? monthShort(iso) : undefined };
 }
 
+/** The server's "YYYY-MM-DD HH:MM" in the reader's words. */
+export const stamp = (s: string): string => { const m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)$/.exec(s); return m ? `${dayLong(m[1]!)}, ${m[2]}` : s; };
 export const whenLong = (date: string, time: string): string => `${dayLong(date)}, ${time}`;
 export const todayIso = (serverTime: number, tz: string): string =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(serverTime * 1000));

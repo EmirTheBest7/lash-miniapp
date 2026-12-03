@@ -1,11 +1,11 @@
 import { useBack } from '../hooks';
-import { whenLong } from '../format';
+import { stamp, whenLong } from '../format';
 import { t } from '../i18n';
 import type { Ctx } from '../nav';
 import { Icon } from '../ui/Icon';
 import { Cell, MainAction, Section } from '../ui/components';
 
-export function Done({ ctx, kind, when, service, staff, decideBy }: { ctx: Ctx; kind: 'confirmed' | 'pending' | 'moved'; when: { date: string; time: string }; service: string; staff: string | null; decideBy: string | null }) {
+export function Done({ ctx, kind, when, service, staff, decideBy, notes = [] }: { ctx: Ctx; kind: 'confirmed' | 'pending' | 'moved'; when: { date: string; time: string }; service: string; staff: string | null; decideBy: string | null; notes?: string[] }) {
   useBack(() => ctx.home());
   const title = kind === 'confirmed' ? t('done.confirmed') : kind === 'moved' ? t('done.moved') : t('done.pending');
   return (
@@ -15,8 +15,9 @@ export function Done({ ctx, kind, when, service, staff, decideBy }: { ctx: Ctx; 
       <Section>
         <Cell title={service} subtitle={whenLong(when.date, when.time) + (staff ? ` · ${staff}` : '')} />
       </Section>
+      {notes.map((n) => <div class="applied-note">🎁 {n}</div>)}
       <div class="muted center">
-        {kind === 'pending' && decideBy ? t('done.decide_by', { by: decideBy }) : null}
+        {kind === 'pending' && decideBy ? t('done.decide_by', { by: stamp(decideBy) }) : null}
         {kind !== 'pending' ? t('done.calendar') : null}
       </div>
       <Section>

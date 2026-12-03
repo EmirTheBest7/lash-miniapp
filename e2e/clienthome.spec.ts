@@ -39,14 +39,22 @@ test('no public services: one friendly line and "Ask the master", never a blank 
   expect(await primaries(page)).toBe(1);
 });
 
-test('voucher: using one opens the bot chat; buying one sends a request to the master', async ({ page }) => {
+test('gift row: using one leads into booking; buying shows test bank details, the QR, the variable symbol, then tells the master', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: /Gift voucher/ }).click();
-  await page.getByRole('button', { name: 'I have a voucher' }).click();
-  expect(await opened(page)).toEqual(['https://t.me/example_studio_bot']);
   await page.getByRole('button', { name: 'I want to buy one' }).click();
-  await expect(page.getByText('Passed to the master')).toBeVisible();
-  expect((await calls(page)).map((c) => c.route)).toContain('vouchers/interest');
+  await page.getByRole('button', { name: '500 Kč', exact: true }).click();
+  await page.getByRole('button', { name: 'Show payment details' }).click();
+  const pay = page.getByTestId('pay');
+  await expect(pay.getByRole('alert')).toContainText('Do not send money');
+  await expect(pay.locator('img.pay-qr')).toBeVisible();
+  await expect(pay.getByTestId('vs')).toHaveText('1000000001');
+  await expect(pay).toContainText('CZ0000000000000000000000');
+  await shot(page, 'voucher-buy');
+  await pay.getByRole('button', { name: 'I have sent the payment' }).click();
+  await expect(page.getByRole('status')).toContainText('Passed to the master');
+  const sent = (await calls(page)) as unknown as { route: string; data: { amount?: number } }[];
+  expect(sent.find((c) => c.route === 'vouchers/interest')!.data.amount).toBe(500);
 });
 
 test('returning client: greeting, next visit with actions, repeat, loyalty bar, primary "Book again"', async ({ page }) => {
@@ -376,3 +384,79 @@ for (const role of ['owner', 'admin', 'master'] as const) {
     await expect(page.getByRole('button', { name: /^Client/ })).toHaveCount(0);
   });
 }
+
+const toSummary = async (page: Page) => {
+  await page.getByRole('button', { name: /Lash fill/ }).first().click();
+  await page.getByRole('button', { name: '10:30', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Summary' })).toBeVisible();
+};
+
+test('checkout: a voucher code is checked on "Apply", shows what is paid and what is left, and goes with the booking', async ({ page }) => {
+  await open(page);
+  await toSummary(page);
+  const field = page.getByLabel('Voucher code');
+  await field.fill('WRON-GCOD-EAAA-AAAA');
+  expect((await calls(page)).filter((c) => c.route === 'vouchers/check').length).toBe(0);         // typing alone never calls
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('alert')).toContainText('cannot be used');
+  await field.fill('LATE-AAAA-AAAA-AAAA');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('alert')).toContainText('Pick an earlier day');
+  await field.fill('GOOD-AAAA-AAAA-AAAA');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByTestId('to-pay')).toHaveText(/600\sKč/);
+  await expect(page.getByText(/−400\sKč/)).toBeVisible();
+  await shot(page, 'voucher-checkout');
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByText(/Voucher: 400\sKč paid/)).toBeVisible();
+  const made = (await calls(page)) as unknown as { route: string; data: { voucher?: string } }[];
+  expect(made.find((c) => c.route === 'appointments/create')!.data.voucher).toBe('GOOD-AAAA-AAAA-AAAA');
+});
+
+test('checkout: the approved loyalty discount is applied by itself with a notice; a gift-link voucher is one tap', async ({ page }) => {
+  await open(page, '&loyalty=ready&gift=1');
+  await toSummary(page);
+  await expect(page.getByText('Your 10% loyalty discount (after 7 visits) is applied automatically.')).toBeVisible();
+  await page.getByRole('button', { name: 'Use my voucher …WXYZ' }).click();
+  await expect(page.getByTestId('to-pay')).toHaveText(/500\sKč/);                                   // 1000 - 10% = 900, voucher 400
+  await shot(page, 'voucher-loyalty');
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByText('applied automatically')).toBeVisible();
+});
+
+test('fixes: the reply deadline reads like a date; review links are counted; the SVG save button stays inside its card', async ({ page }) => {
+  await open(page);
+  await toSummary(page);
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByTestId('done-title')).toBeVisible();
+  expect(await page.locator('#app .page').innerText()).not.toMatch(/\d{4}-\d\d-\d\d/);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${BASE}?mock=1&role=owner&staff=2`);
+  await page.getByRole('tab').last().click();
+  await page.getByRole('button', { name: /^Studio/ }).first().click();
+  const btn = (await page.getByRole('button', { name: 'Save SVG logo' }).boundingBox())!;
+  const card = (await page.locator('.section .sec-body', { has: page.getByTestId('logo-preview') }).boundingBox())!;
+  expect(btn.x).toBeGreaterThanOrEqual(card.x); expect(btn.x + btn.width).toBeLessThanOrEqual(card.x + card.width + 0.5);
+});
+
+test('buying a present: recipient, wishes and delivery are required to be sensible and go with the payment note; details can be kept in the chat', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: /Gift voucher/ }).click();
+  await page.getByRole('button', { name: 'I want to buy one' }).click();
+  await page.getByRole('button', { name: '1 000 Kč', exact: true }).click();
+  await page.getByRole('switch', { name: 'It is a present' }).click();
+  const show = page.getByRole('button', { name: 'Show payment details' });
+  await expect(show).toBeDisabled();
+  await page.getByLabel('Recipient: @username or Telegram ID').fill('@friend_one');
+  await page.getByLabel('Wishes or description').fill('Happy birthday!');
+  await page.getByRole('tab', { name: 'Electronic' }).click();
+  await shot(page, 'voucher-present');
+  await show.click();
+  await page.getByRole('button', { name: 'Send details to my chat' }).click();
+  await expect(page.getByRole('status')).toContainText('in your chat');
+  await page.getByRole('button', { name: 'I have sent the payment' }).click();
+  const sent = (await calls(page)) as unknown as { route: string; data: { amount?: number; gift?: unknown } }[];
+  expect(sent.find((c) => c.route === 'vouchers/pay-send')!.data.amount).toBe(1000);
+  expect(sent.find((c) => c.route === 'vouchers/interest')!.data.gift).toEqual({ to: '@friend_one', wishes: 'Happy birthday!', delivery: 'electronic' });
+});

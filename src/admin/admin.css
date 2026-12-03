@@ -121,5 +121,5 @@ body:has(.fallback-bar) .toast { bottom: calc(var(--safe-bottom, 0px) + 84px); }
 .logo-preview.as-light .cap, .logo-preview.as-dark .cap { color: #8e8e93; }
 .logo-preview .home-logo.two .on-light, .logo-preview .home-logo img { display: block !important; }
 .logo-save { padding: 4px 16px; }
-.logo-save .btn { width: 100%; }
+.logo-save .btn { margin: 0; width: 100%; }
 .logo-preview .home-empty { flex: none; font-size: 12px; color: var(--tg-hint); }

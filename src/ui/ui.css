@@ -169,3 +169,15 @@ body:has(.erased) .cbar, body:has(.sheet.open) .cbar, body:has(input:focus) .cba
 }
 .home-logo.two .on-dark, :root[data-scheme="dark"] .home-logo.two .on-light { display: none; }
 :root[data-scheme="dark"] .home-logo.two .on-dark { display: block; }
+
+/* Gift vouchers: the code field at checkout and the bank-transfer sheet */
+.vch-row { display: flex; gap: 8px; padding: 10px 16px; }
+.vch-row input, .vch-row textarea { flex: 1; min-width: 0; min-height: 44px; font: inherit; color: var(--tg-text); background: color-mix(in srgb, var(--tg-hint) 12%, transparent); border: 0; border-radius: 10px; padding: 0 12px; }
+.vch-apply { min-height: 44px; padding: 0 14px; border-radius: 10px; background: color-mix(in srgb, var(--tg-button) 14%, transparent); color: var(--tg-accent); font-weight: 600; font-size: 14px; }
+.vch-apply:disabled { opacity: .5; }
+.vch-amounts { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px; }
+.applied-note { margin: 4px 16px 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--tg-accent) 14%, var(--tg-section-bg)); font-size: 14px; }
+.pay-test { margin: 0 16px 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--tg-destructive) 16%, transparent); color: var(--tg-destructive); font-size: 13px; font-weight: 600; text-align: center; }
+.pay-qr { display: block; width: 200px; max-width: 70%; margin: 0 auto 8px; border-radius: 12px; background: #fff; image-rendering: pixelated; }
+.field-err { padding: 0 16px 8px; color: var(--tg-destructive); font-size: 13px; }
+.vch-row textarea { padding: 10px 12px; resize: vertical; }

@@ -22,9 +22,9 @@ export interface Bootstrap {
   policy: { cancel_cutoff_h: number; horizon_days: number };
   privacy: { title: string; text: string };
   marketing: boolean;
-  past?: PastVisit[]; visits?: number; popular?: number[]; studio?: Studio; vouchers?: { chat: string | null } | null;     // optional: an older server does not send them
+  past?: PastVisit[]; visits?: number; popular?: number[]; studio?: Studio; vouchers?: { chat: string | null; min?: number; pending?: string | null } | null;     // optional: an older server does not send them
   loyalty: { visits: number; percent: number; progress: number; ready: number | null; pending: boolean } | null;
 }
-export type Outcome = 'ok' | 'idempotent' | 'slot_taken' | 'needs_gate' | 'too_late' | 'not_active' | 'illegal_state';
+export type Outcome = 'voucher_rejected' | 'ok' | 'idempotent' | 'slot_taken' | 'needs_gate' | 'too_late' | 'not_active' | 'illegal_state';
 export interface AptRow { id: number; rev: number; start: number; date: string; time: string; status: string; service: string; staff_id: number; staff: string | null; decide_by: string | null }
-export interface BookData { outcome: Outcome; appointment?: AptRow; alternatives?: Slot[]; needs?: { privacy: boolean; phone: boolean }; warnings?: string[]; reason?: string; my?: Appt[] }
+export interface BookData { outcome: Outcome; appointment?: AptRow; alternatives?: Slot[]; needs?: { privacy: boolean; phone: boolean }; warnings?: string[]; reason?: string; until?: string | null; my?: Appt[] }

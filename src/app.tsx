@@ -101,7 +101,7 @@ export function App() {
       {top.k === 'services' && <Services ctx={ctx} />}
       {top.k === 'pick' && <Pick key={stack.length + ':' + top.service + (top.move?.id ?? '')} ctx={ctx} service={top.service} addons={top.addons} move={top.move} prefer={top.prefer} />}
       {top.k === 'summary' && <Summary key={top.slot.start + ':' + stack.length} ctx={ctx} service={top.service} addons={top.addons} slot={top.slot} quote={top.quote} move={top.move} staff={top.staff} />}
-      {top.k === 'done' && <Done ctx={ctx} kind={top.kind} when={top.when} service={top.service} staff={top.staff} decideBy={top.decideBy} />}
+      {top.k === 'done' && <Done ctx={ctx} kind={top.kind} when={top.when} service={top.service} staff={top.staff} decideBy={top.decideBy} notes={top.notes} />}
       {top.k === 'appts' && <Appts ctx={ctx} />}
       {top.k === 'profile' && <Profile ctx={ctx} />}
       {isTab(top) && <ClientBar tab={top.k as Tab} onTab={(k) => { window.scrollTo(0, 0); setStack([{ k }]); }} />}
