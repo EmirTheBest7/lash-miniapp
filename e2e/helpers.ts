@@ -6,3 +6,10 @@ export async function blockTelegramScript(page: Page): Promise<void> {
   await page.route('https://telegram.org/**', (r) => r.abort());
   await page.addInitScript(() => { try { if (!localStorage.getItem('adm.nav')) localStorage.setItem('adm.nav', 'top'); } catch { /* none */ } });   // the classic top switcher unless a test picks the bottom bar
 }
+/** The owner's way into client mode: Settings > System > View as > Client. */
+export async function enterClientMode(page: Page): Promise<void> {
+  await page.getByRole('tab').last().click();
+  await nativeBack(page);                                                            // a Settings sub-screen may still be open
+  await page.locator('.section button.cell.has-icon').last().click();                  // System is the owner's last row
+  await page.locator('button.cell', { has: page.locator('.c-title', { hasText: /^(Client|Klient|Клиент|Клієнт)$/ }) }).click();
+}

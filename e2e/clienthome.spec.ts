@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
-import { blockTelegramScript } from './helpers';
+import { blockTelegramScript, enterClientMode } from './helpers';
 
 const BASE = '/lash-miniapp/';
 const open = async (page: Page, q = '') => { await blockTelegramScript(page); await page.goto(`${BASE}?mock=1${q}`); };
@@ -162,9 +162,10 @@ test('profile: phone, language, offers switch, notifications, privacy, my data, 
   expect(routes).toEqual(expect.arrayContaining(['marketing', 'mydata', 'chat/forget']));
 });
 
-test('client mode (owner): header switch, banner, every call is flagged, remembered after reload, exit returns to the staff app', async ({ page }) => {
+test('client mode (owner): from System settings, banner, every call is flagged, remembered after reload, exit returns to the staff app', async ({ page }) => {
   await open(page, '&role=owner');
-  await page.getByRole('switch', { name: 'Client mode' }).click();
+  await expect(page.getByRole('switch', { name: 'Client mode' })).toHaveCount(0);        // no switch on top of the staff screens
+  await enterClientMode(page);
   await expect(page.getByTestId('cm-banner')).toContainText('You are viewing as a client');
   await expect(page.getByTestId('cbar')).toBeVisible();
   await expect(page.getByTestId('adm-bar')).toHaveCount(0);
@@ -178,7 +179,7 @@ test('client mode (owner): header switch, banner, every call is flagged, remembe
   await expect(page.getByTestId('cm-banner')).toBeVisible();
   expect((await calls(page)).every((c) => c.asClient && !c.route.startsWith('admin/'))).toBe(true);
   await page.getByRole('button', { name: 'Exit' }).click();
-  await expect(page.getByRole('switch', { name: 'Client mode' })).toBeVisible();
+  await expect(page.getByTestId('adm-bar').or(page.locator('.adm-tabs'))).toBeVisible();
   await expect(page.getByTestId('cm-banner')).toHaveCount(0);
 });
 
@@ -200,7 +201,7 @@ for (const lang of ['ru', 'cs', 'uk', 'en'] as const) {
   test(`coming from the staff app (${lang}): every studio chip keeps icon and text on ONE line, under the name and area`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 700 });
     await open(page, `&role=owner&lang=${lang}`);
-    await page.locator('.mode-row [role="switch"]').click();
+    await enterClientMode(page);
     await expect(page.getByTestId('hours')).toBeVisible();
     const chips = await page.locator('.studio-chips > *').evaluateAll((els) => els.map((e) => {
       const icon = e.querySelector('svg')!.getBoundingClientRect(), box = e.getBoundingClientRect();
@@ -278,7 +279,7 @@ test('logo: the owner uploads a wide picture, sees it as clients will, and the c
   const sent = await page.evaluate(() => ((window as unknown as { __mockCalls: { route: string; data: { image_b64?: string } }[] }).__mockCalls.find((c) => c.route === 'admin/logo/save')!.data.image_b64!.length * 3) / 4);
   expect(sent).toBeLessThanOrEqual(36100);
   await shot(page, 'logo-studio');
-  await page.locator('.mode-row [role="switch"]').click();
+  await enterClientMode(page);
   const img = page.locator('.home-logo img');
   await expect(img).toBeVisible();
   const b = (await img.boundingBox())!, h = (await page.locator('.studio-top h1').boundingBox())!;
@@ -332,7 +333,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByTestId('logo-dark').locator('img')).toHaveAttribute('src', /for-dark/);
     await page.getByRole('button', { name: 'Save SVG logo' }).click();
     await expect(page.getByRole('status')).toContainText('Logo saved');
-    await page.locator('.mode-row [role="switch"]').click();
+    await enterClientMode(page);
     const visible = page.locator('.home-logo img:visible');
     await expect(visible).toHaveCount(1);
     await expect(visible).toHaveAttribute('src', new RegExp(`for-${theme}`));
@@ -362,3 +363,12 @@ test('a returning client sees the logo too, beside the greeting', async ({ page 
   const a = (await img.boundingBox())!, h = (await page.getByRole('heading', { name: 'Hello, Anna' }).boundingBox())!;
   expect(Math.round(h.x - (a.x + a.width))).toBe(14);
 });
+
+for (const role of ['owner', 'admin', 'master'] as const) {
+  test(`${role}: no client-mode switch or row on the staff screens or Settings home`, async ({ page }) => {
+    await open(page, `&role=${role}`);
+    await expect(page.getByRole('switch', { name: 'Client mode' })).toHaveCount(0);
+    await page.getByRole('tab').last().click();
+    await expect(page.getByRole('button', { name: /^Client/ })).toHaveCount(0);
+  });
+}
