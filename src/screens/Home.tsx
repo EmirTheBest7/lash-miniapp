@@ -35,8 +35,8 @@ function StudioHead({ ctx }: { ctx: Ctx }) {
       {s.area && <div class="studio-area"><Icon name="pin" />{s.area}</div>}
       {(h || links.some(([u]) => u)) && (
         <div class="studio-chips">
-          {h && <span class="pill" data-testid="hours"><Icon name="clock" />{h.today ? t('chip.today', { from: h.from, to: h.to }) : t('chip.day', { day: dayShort(h.date), from: h.from, to: h.to })}</span>}
-          {links.map(([url, icon, key]) => (url ? <button class="pill link" onClick={() => openLink(url)}><Icon name={icon} />{t(key)}</button> : null))}
+          {h && <span class="s-chip" data-testid="hours"><Icon name="clock" />{h.today ? t('chip.today', { from: h.from, to: h.to }) : t('chip.day', { day: dayShort(h.date), from: h.from, to: h.to })}</span>}
+          {links.map(([url, icon, key]) => (url ? <button class="s-chip link" onClick={() => openLink(url)}><Icon name={icon} />{t(key)}</button> : null))}
         </div>
       )}
     </header>

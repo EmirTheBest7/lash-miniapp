@@ -132,9 +132,9 @@ body:has(.sheet.open) .cbar, body:has(input:focus) .cbar { display: none; }
 .studio-area { display: flex; align-items: center; gap: 4px; margin: 0 16px 8px; color: var(--tg-hint); font-size: 14px; }
 .studio-area .icon { width: 16px; height: 16px; flex: none; }
 .studio-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 16px 4px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 34px; border-radius: 999px; background: var(--tg-section-bg); font-size: 13px; font-weight: 500; }
-.pill.link { min-height: 44px; color: var(--tg-accent); }
-.pill .icon { width: 16px; height: 16px; flex: none; }
+.s-chip { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 34px; border-radius: 999px; background: var(--tg-section-bg); font-size: 13px; font-weight: 500; }
+.s-chip.link { min-height: 44px; color: var(--tg-accent); }
+.s-chip .icon { width: 16px; height: 16px; flex: none; }
 .cta { margin: 12px 0 4px; }
 .cta .btn, .soft-empty .btn { display: block; width: calc(100% - 32px); margin: 0 16px; }
 .soft-empty { padding: 20px 0; text-align: center; }
