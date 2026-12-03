@@ -81,7 +81,6 @@ export function Profile({ ctx }: { ctx: Ctx }) {
         <Cell icon="shield" title={t('profile.privacy')} chevron onClick={() => setSheet('privacy')} />
         <Cell icon="database" title={t('profile.mydata')} chevron onClick={() => { void loadData(); setSheet('data'); }} />
         <Cell icon="chat" title={t('profile.forget')} destructive onClick={() => void forgetChat()} />
-        <Cell icon="trash" title={t('profile.erase')} destructive onClick={() => void erase()} />
       </Section>
       <Sheet open={sheet === 'lang'} onClose={close} title={t('home.language')}>
         <Segmented options={LANGS.map((l) => ({ value: l, label: l.toUpperCase() }))} value={boot.me.lang} onChange={(l) => void changeLang(l)} />
@@ -102,6 +101,9 @@ export function Profile({ ctx }: { ctx: Ctx }) {
             <Cell icon="chat" title={t('profile.n_chat')} after={String(data.chat_messages)} />
           </Section>
         )}
+        <Section>
+          <Cell icon="trash" title={t('profile.erase')} destructive onClick={() => void erase()} />
+        </Section>
       </Sheet>
     </div>
   );

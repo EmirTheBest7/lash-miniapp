@@ -225,6 +225,8 @@ test('an administrator can set the Instagram and portfolio links in Settings, St
 test('delete my data: one button and a confirmation; afterwards a final screen and no further call', async ({ page }) => {
   await open(page);
   await page.getByRole('tab', { name: 'Profile' }).click();
+  await expect(page.locator('#app .page > .section').getByRole('button', { name: 'Delete my data' })).toHaveCount(0);      // not on the list itself
+  await page.getByRole('button', { name: 'My data', exact: true }).click();
   await page.getByRole('button', { name: 'Delete my data' }).click();
   await expect(page.getByRole('heading', { name: 'Your data is deleted' })).toBeVisible();
   await expect(page.getByTestId('cbar')).toBeHidden();
@@ -235,6 +237,8 @@ test('delete my data: one button and a confirmation; afterwards a final screen a
 test('delete my data: refused with an explanation while a booking can no longer be cancelled', async ({ page }) => {
   await open(page, '&late=1');
   await page.getByRole('tab', { name: 'Profile' }).click();
+  await expect(page.locator('#app .page > .section').getByRole('button', { name: 'Delete my data' })).toHaveCount(0);      // not on the list itself
+  await page.getByRole('button', { name: 'My data', exact: true }).click();
   await page.getByRole('button', { name: 'Delete my data' }).click();
   await expect(page.getByRole('status')).toContainText('write to the master first');
 });
