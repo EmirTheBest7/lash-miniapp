@@ -83,6 +83,8 @@ test('tab bar: three tabs switch; hidden through the booking flow where Telegram
   expect(await main(page)).toBe(false);
   await bar.getByRole('tab', { name: 'Bookings' }).click();
   await expect(page.getByTestId('no-upcoming')).toBeVisible();
+  const ico = (await page.locator('.soft-empty > .icon').boundingBox())!;
+  expect(Math.abs(ico.x + ico.width / 2 - page.viewportSize()!.width / 2), 'the empty-state icon is centred').toBeLessThanOrEqual(1);
   await expect(page.getByTestId('no-past')).toBeVisible();
   await bar.getByRole('tab', { name: 'Profile' }).click();
   await expect(page.getByRole('heading', { name: 'Anna Nováková' })).toBeVisible();

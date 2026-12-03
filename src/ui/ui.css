@@ -139,7 +139,7 @@ body:has(.sheet.open) .cbar, body:has(input:focus) .cbar { display: none; }
 .cta .btn, .soft-empty .btn { display: block; width: calc(100% - 32px); margin: 0 16px; }
 .soft-empty { padding: 20px 0; text-align: center; }
 .soft-empty p { margin: 6px 24px 14px; color: var(--tg-hint); }
-.soft-empty > .icon { width: 36px; height: 36px; color: var(--tg-hint); }
+.soft-empty > .icon { display: block; width: 36px; height: 36px; margin: 0 auto 8px; color: var(--tg-hint); }
 .next { margin: 8px 16px; padding: 16px; border-radius: 18px; background: var(--tg-section-bg); }
 .next-label { color: var(--tg-accent); font-size: 13px; font-weight: 600; }
 .next-when { margin-top: 4px; font-size: 21px; font-weight: 700; line-height: 1.25; }
