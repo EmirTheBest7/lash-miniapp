@@ -246,6 +246,12 @@ test('staff bar: a rounded capsule with a lens, a real gear icon, five labels fi
   const bar = page.getByTestId('adm-bar');
   expect(await bar.evaluate((e) => parseFloat(getComputedStyle(e).borderRadius))).toBeGreaterThan(30);
   expect((await bar.getByRole('tab').last().locator('path').getAttribute('d'))!.length).toBeGreaterThan(100);
+  // the gear's outline and its hole share one centre (12,12 of the 24 box)
+  const off = await bar.getByRole('tab').last().locator('path').evaluate((p) => {
+    const parts = p.getAttribute('d')!.split('Z').filter(Boolean).map((d) => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'path'); el.setAttribute('d', d + 'Z'); p.parentElement!.appendChild(el); const b = el.getBBox(); el.remove(); return [Math.abs(b.x + b.width / 2 - 12), Math.abs(b.y + b.height / 2 - 12)]; });
+    return Math.max(...parts.flat());
+  });
+  expect(off).toBeLessThan(0.05);
   await bar.getByRole('tab').nth(3).click();
   expect(await page.evaluate(() => [...document.querySelectorAll('.ab-lb')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
   await shot(page, 'staff-bar-ru');
