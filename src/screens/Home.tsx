@@ -93,6 +93,7 @@ function NextCard({ ctx, a }: { ctx: Ctx; a: Appt }) {
 
 function Returning({ ctx }: { ctx: Ctx }) {
   const { boot } = ctx;
+  const logo = useLogo(boot.config.logo_rev);
   const all = allServices(ctx);
   const next = boot.my[0];
   const again = boot.again ? all.find((s) => s.id === boot.again!.service_id) : undefined;
@@ -101,7 +102,10 @@ function Returning({ ctx }: { ctx: Ctx }) {
   const book = () => ctx.push(again ? { k: 'pick', service: again.id, addons: [], prefer: boot.again!.suggest } : { k: 'services' });
   return (
     <>
-      <h1 class="large">{t('home.hi', { name: first })}</h1>
+      <div class="studio-top">
+        {logo && <LogoImg logo={logo} />}
+        <h1 class="large">{t('home.hi', { name: first })}</h1>
+      </div>
       {next && <NextCard ctx={ctx} a={next} />}
       {again && boot.again && (
         <Section>

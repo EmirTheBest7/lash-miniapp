@@ -354,3 +354,11 @@ test('logo as SVG text: something that does not draw is refused before it is sen
   await page.getByRole('button', { name: 'Save SVG logo' }).click();
   await expect(page.getByRole('status')).toContainText('not a usable SVG');
 });
+
+test('a returning client sees the logo too, beside the greeting', async ({ page }) => {
+  await open(page, '&returning=1&next=1&logo=1');
+  const img = page.locator('.home-logo img:visible');
+  await expect(img).toHaveCount(1);
+  const a = (await img.boundingBox())!, h = (await page.getByRole('heading', { name: 'Hello, Anna' }).boundingBox())!;
+  expect(Math.round(h.x - (a.x + a.width))).toBe(14);
+});
