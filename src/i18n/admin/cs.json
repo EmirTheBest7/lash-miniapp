@@ -601,5 +601,14 @@
   "adm.pay_sum_on": "čeká: {n}",
   "adm.pay_anyway": "Peníze přesto dorazily",
   "adm.pay_cancelled": "Zrušeno před platbou",
-  "adm.pay_mismatch": "Číslo účtu a IBAN nesouhlasí."
+  "adm.pay_mismatch": "Číslo účtu a IBAN nesouhlasí.",
+  "adm.pay_check": "Automatická kontrola banky",
+  "adm.pay_check_note": "Zhruba jednou za minutu přečte účet a odpovídající platby označí jako přijaté. Vyžaduje zapnutou automatizaci. Rezervace dál potvrzujete vy.",
+  "adm.pay_check_off": "Nepřipojeno: platby potvrzujete ručně.",
+  "adm.pay_check_never": "Připojeno. Účet se zkontroluje, až bude čekat nějaká platba.",
+  "adm.pay_check_ok": "Funguje.",
+  "adm.pay_check_iban": "Bankovní klíč patří k jinému účtu než IBAN níže.",
+  "adm.pay_check_err": "Banka neodpověděla ({e}). Zkusí se to znovu.",
+  "adm.pay_staff_only": "Platby vidí jen personál",
+  "adm.pay_staff_only_note": "Na vyzkoušení. Vypnutím nabídnete platby klientům."
 }

@@ -64,7 +64,11 @@ export function PaymentsScreen({ c }: { c: Ctx }) {
       {group(['cancelled']).length > 0 && (
         <Section title={t('adm.pay_cancelled')}>{group(['cancelled']).map((p) => row(p, <div class="pay-btns">{act(t('adm.pay_anyway'), () => void mark(p.id, 'received', t('adm.pay_q_received', { a: czk(p.amount) })))}</div>))}</Section>
       )}
+      <Section title={t('adm.pay_check')} footer={t('adm.pay_check_note')}>
+        <div class="note" data-testid="bank-check">{t(d.bank_check.startsWith('http') ? 'adm.pay_check_err' : `adm.pay_check_${d.bank_check}`, { e: d.bank_check })}</div>
+      </Section>
       <Section title={t('adm.pay_mode')} footer={t('adm.pay_mode_note')}>
+        <div class="pay-item"><Cell title={t('adm.pay_staff_only')} subtitle={t('adm.pay_staff_only_note')} after={<Switch label={t('adm.pay_staff_only')} checked={s.staff_only} onChange={(staff_only) => void send('admin/payments/save', { staff_only })} />} /></div>
         <Segmented value={s.mode} onChange={(mode) => void send('admin/payments/save', { mode })} options={[{ value: 'off', label: t('adm.pay_off') }, { value: 'optional', label: t('adm.pay_optional') }, { value: 'required', label: t('adm.pay_required') }]} />
         <Cell title={t('adm.pay_full')} after={<Switch label={t('adm.pay_full')} checked={s.full} onChange={(full) => void send('admin/payments/save', { full })} />} />
         <Cell title={t('adm.pay_deposit')} after={<Switch label={t('adm.pay_deposit')} checked={s.deposit} onChange={(deposit) => void send('admin/payments/save', { deposit })} />} />

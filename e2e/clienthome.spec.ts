@@ -502,6 +502,8 @@ test('payments for admins: money to return is listed first and marked after a co
   await page.getByRole('tab').last().click();
   await page.getByRole('button', { name: /^Payments/ }).click();
   await expect(page.getByText('Money to return')).toBeVisible();
+  await expect(page.getByTestId('bank-check')).toContainText('Not connected');
+  await expect(page.getByRole('switch', { name: 'Only staff see payments' })).toBeChecked();
   await shot(page, 'pay-admin');
   await page.getByTestId('payment-1').getByRole('button', { name: 'Returned' }).click();
   await expect(page.getByText('Money to return')).toHaveCount(0);
