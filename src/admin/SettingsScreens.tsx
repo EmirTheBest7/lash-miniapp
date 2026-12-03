@@ -224,6 +224,7 @@ export function SystemScreen({ c }: { c: Ctx }) {
       <Section title={t('adm.s_viewas')} footer={t('adm.s_viewas_note')}>
         <Cell title={t('adm.s_viewas_admin')} chevron onClick={() => { c.setViewAs('admin'); c.open(null); }} />
         <Cell title={t('adm.s_viewas_master')} chevron onClick={() => { c.setViewAs('master'); c.open(null); }} />
+        <Cell title={t('adm.s_viewas_client')} subtitle={t('adm.s_viewas_client_sub')} chevron onClick={() => c.onClientView()} />
       </Section>
     </Shell>
   );

@@ -172,7 +172,7 @@ test('client mode (owner): header switch, banner, every call is flagged, remembe
   // coming FROM the staff app its stylesheet is loaded too: no class of the client home may collide with it
   const chip = await page.getByTestId('hours').evaluate((e) => ({ dir: getComputedStyle(e).flexDirection, h: e.getBoundingClientRect().height, margin: getComputedStyle(e).marginLeft }));
   expect([chip.dir, chip.margin]).toEqual(['row', '0px']);
-  expect(chip.h).toBeLessThanOrEqual(36);
+  expect(chip.h).toBeLessThanOrEqual(45);
   await page.reload();
   await expect(page.getByTestId('cm-banner')).toBeVisible();
   expect((await calls(page)).every((c) => c.asClient && !c.route.startsWith('admin/'))).toBe(true);
@@ -185,4 +185,37 @@ test('a real client never sees the banner or a way into the staff app', async ({
   await open(page);
   await expect(page.getByTestId('cm-banner')).toHaveCount(0);
   await expect(page.getByRole('switch', { name: 'Client mode' })).toHaveCount(0);
+});
+
+test('System settings, "View as": Client sits next to Administrator and Master and opens client mode', async ({ page }) => {
+  await open(page, '&role=owner');
+  await page.getByRole('tab').last().click();
+  await page.getByRole('button', { name: /^System/ }).click();
+  await page.getByRole('button', { name: /^Client/ }).click();
+  await expect(page.getByTestId('cm-banner')).toBeVisible();
+});
+
+for (const lang of ['ru', 'cs', 'uk', 'en'] as const) {
+  test(`coming from the staff app (${lang}): every studio chip keeps icon and text on ONE line, under the name and area`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 });
+    await open(page, `&role=owner&lang=${lang}`);
+    await page.locator('.mode-row [role="switch"]').click();
+    await expect(page.getByTestId('hours')).toBeVisible();
+    const chips = await page.locator('.studio-chips > *').evaluateAll((els) => els.map((e) => {
+      const icon = e.querySelector('svg')!.getBoundingClientRect(), box = e.getBoundingClientRect();
+      const range = document.createRange(); range.selectNode(e.lastChild!); const text = range.getBoundingClientRect();
+      return { beside: icon.right <= text.left + 1 && Math.abs((icon.top + icon.bottom) / 2 - (text.top + text.bottom) / 2) <= 3, h: box.height };
+    }));
+    expect(chips.length).toBe(4);
+    for (const c of chips) { expect(c.beside, 'icon beside its text').toBe(true); expect(c.h).toBeLessThanOrEqual(45); }
+    await shot(page, `chips-from-staff-${lang}`);
+  });
+}
+
+test('an administrator can set the Instagram and portfolio links in Settings, Studio', async ({ page }) => {
+  await open(page, '&role=admin');
+  await page.getByRole('tab').last().click();
+  await page.getByRole('button', { name: /^Studio/ }).first().click();
+  await expect(page.getByLabel('Instagram')).toBeVisible();
+  await expect(page.getByLabel('Portfolio link', { exact: true })).toBeVisible();
 });

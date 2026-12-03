@@ -548,5 +548,7 @@
   "adm.client_mode": "Client mode",
   "adm.pf_label": "Portfolio link",
   "adm.pf_lang": "Another link for a language (optional)",
-  "adm.pf_lang_one": "Portfolio link ({l})"
+  "adm.pf_lang_one": "Portfolio link ({l})",
+  "adm.s_viewas_client": "Client",
+  "adm.s_viewas_client_sub": "The client app, with your own record"
 }
