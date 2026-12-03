@@ -131,7 +131,7 @@ body:has(.sheet.open) .cbar, body:has(input:focus) .cbar { display: none; }
 .studio .studio-desc { margin: 0 16px 6px; font-size: 15px; line-height: 1.4; }
 .studio-area { display: flex; align-items: center; gap: 4px; margin: 0 16px 8px; color: var(--tg-hint); font-size: 14px; }
 .studio-area .icon { width: 16px; height: 16px; flex: none; }
-.studio-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 16px 4px; }
+.studio-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 16px 4px; }
 .s-chip { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 34px; border-radius: 999px; background: var(--tg-section-bg); font-size: 13px; font-weight: 500; }
 .s-chip.link { min-height: 44px; color: var(--tg-accent); }
 .s-chip .icon { width: 16px; height: 16px; flex: none; }

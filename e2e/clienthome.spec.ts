@@ -168,8 +168,8 @@ test('client mode (owner): header switch, banner, every call is flagged, remembe
   const flagged = (await calls(page)).filter((c) => c.route === 'bootstrap').at(-1)!;
   expect(flagged.asClient).toBe(true);
   // coming FROM the staff app its stylesheet is loaded too: no class of the client home may collide with it
-  const chip = await page.getByTestId('hours').evaluate((e) => ({ display: getComputedStyle(e).display, h: e.getBoundingClientRect().height }));
-  expect(chip.display).toContain('flex');
+  const chip = await page.getByTestId('hours').evaluate((e) => ({ dir: getComputedStyle(e).flexDirection, h: e.getBoundingClientRect().height, margin: getComputedStyle(e).marginLeft }));
+  expect([chip.dir, chip.margin]).toEqual(['row', '0px']);
   expect(chip.h).toBeLessThanOrEqual(36);
   await page.reload();
   await expect(page.getByTestId('cm-banner')).toBeVisible();
