@@ -223,3 +223,32 @@ test('client: two services in one visit: planned back to back, one total, booked
   const calls = await page.evaluate(() => (window as unknown as { __mockCalls: { route: string }[] }).__mockCalls.filter((c) => c.route === 'chain/create').length);
   expect(calls).toBe(1);
 });
+
+const home = async (page: Page, role = 'owner', lang = 'en') => {
+  await blockTelegramScript(page);
+  await page.addInitScript(() => { localStorage.setItem('adm.start', 'today'); localStorage.setItem('adm.nav', 'bottom'); });
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(`${BASE}?mock=1&role=${role}&staff=2&lang=${lang}`);
+};
+
+test('Today (owner): what waits, allergy alerts, payments to verify, cash; one tap confirms; the tab bar still has five tabs', async ({ page }) => {
+  await home(page);
+  await expect(page.getByTestId('today')).toBeVisible();
+  await expect(page.getByTestId('adm-bar').getByRole('tab')).toHaveCount(5);
+  await expect(page.getByTestId('td-cash')).toContainText('1');
+  await expect(page.getByTestId('td-alerts')).toContainText('Eva');
+  await expect(page.getByText('Client says paid').first()).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /Client questions/ }).click();
+  await expect(page.getByRole('heading', { name: 'Open requests' })).toBeVisible();
+});
+
+test('Today (master): own day and own earnings, no studio money; fits 320 px in Russian', async ({ page }) => {
+  await home(page, 'master', 'ru');
+  await expect(page.getByTestId('td-earned')).toBeVisible();
+  await expect(page.getByTestId('td-cash')).toHaveCount(0);
+  await noOverflow(page);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.ab-lb')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+});

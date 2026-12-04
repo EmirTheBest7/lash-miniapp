@@ -473,7 +473,8 @@ test('studio info: the map pin fields accept a typed decimal point', async ({ pa
 
 test('Requests tab: the open request shows the reason and last messages; reply goes through the bot; Done removes it', async ({ page }) => {
   await open(page);
-  await page.getByRole('tab', { name: /^Requests/ }).click();
+  await page.getByRole('tab', { name: /^Today/ }).click();
+  await page.getByRole('button', { name: /Client questions/ }).click();
   await expect(page.getByRole('heading', { name: 'Open requests' })).toBeVisible();
   await expect(page.getByText('Unanswered question (the client agreed to forward it)')).toBeVisible();
   await expect(page.getByText('• Какой у вас адрес?')).toBeVisible();

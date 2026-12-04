@@ -4,6 +4,7 @@ import { Button, Cell, Section, Sheet, Switch } from '../ui/components';
 import type { IconName } from '../ui/Icon';
 import { itemLabel, LaunchList, TECHNICAL } from './LaunchBox';
 import { setNavStyle, useNavStyle } from './navStyle';
+import { getStart, setStart } from './startTab';
 import type { Ctx } from './useSettings';
 
 const czk = (n: number): string => `${n.toLocaleString('cs-CZ')} Kč`;
@@ -15,6 +16,7 @@ export function SettingsHome({ c }: { c: Ctx }) {
   const { boot, home } = c;
   const [list, setList] = useState(false);
   const nav = useNavStyle();
+  const [start, setStartState] = useState(getStart);
   useEffect(() => { if (boot.can_manage) void c.reloadHome(); }, [boot.can_manage]);
   const s = c.s;
   const att = home?.attention ?? {};
@@ -86,6 +88,7 @@ export function SettingsHome({ c }: { c: Ctx }) {
         ))}
       </Section>
       <Section footer={t('adm.s_nav_note')}>
+        <Cell title={t('adm.s_start_title')} subtitle={t(start === 'today' ? 'adm.s_start_today' : 'adm.s_start_cal')} after={<Switch label={t('adm.s_start_title')} checked={start === 'today'} onChange={(on) => { setStart(on ? 'today' : 'cal'); setStartState(on ? 'today' : 'cal'); }} />} />
         <Cell title={t('adm.s_nav_title')} subtitle={t(nav === 'bottom' ? 'adm.s_nav_bottom' : 'adm.s_nav_top')} after={<Switch label={t('adm.s_nav_title')} checked={nav === 'bottom'} onChange={(on) => setNavStyle(on ? 'bottom' : 'top')} />} />
       </Section>
       <Sheet open={list} onClose={() => setList(false)} title={t('adm.s_full_list')}>

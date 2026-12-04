@@ -28,6 +28,7 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, onTryBookin
     else if (initialGo === 'rules' && boot.can_manage) setScreen('rules');
     else if (initialGo === 'preview') setScreen('after');
     else if (initialGo === 'help') setScreen('help');
+    else if (initialGo === 'payments' && boot.can_manage) setScreen('payments');
   }, [initialGo]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);                       // a category opens at its top, whatever the scroll position was
   const c: Ctx = { boot, toast, reloadBoot, goTab, open: (sc) => { setWizStart(undefined); setScreen(sc); }, openWizard: (start) => { setWizStart(start); setScreen('wizard'); }, onClientView, onTryBooking, ...st, viewAs, setViewAs, realOwner };

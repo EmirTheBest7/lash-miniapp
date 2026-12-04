@@ -54,6 +54,8 @@ export type ReportData = ReportBase & ({
   masters: { id: number; name: string; n: number; value: number; studio: number; master: number; cash: number; paid_out: number }[]; services: { id: number; name: string; n: number; value: number }[];
   clients: { id: number; name: string; n: number; value: number; cash: number }[]; payouts: { id: number; staff_id: number; name: string; amount: number; date: string; note: string }[];
 } | { scope: 'mine'; totals: { n: number; value: number; studio: number; master: number; expected: number; expected_n: number; paid_out: number }; payouts: { amount: number; date: string; note: string }[] });
+export type TodayAppt = AdmAppt & { date: string; time: string };
+export interface TodayData { date: string; today: TodayAppt[]; pending: TodayAppt[]; next: TodayAppt | null; requests_open: number; verify?: { id: number; appointment: number; name: string; amount: number; status: string }[]; refunds?: number; cash_today?: number; mine_today?: { earned: number; expected: number } }
 export interface AllergenRow { id: number; active: boolean; names: Record<'cs' | 'en' | 'ru' | 'uk', string> }
 export interface AdmAppt { health?: 'has' | 'none' | 'unknown'; pay?: { state: PayState; outstanding: number; pending: number; refund: number };
   id: number; rev: number; staff_id: number; status: AdmStatus; start: number; end: number; buffer_min: number; service_id: number; service: string; addons: string[];

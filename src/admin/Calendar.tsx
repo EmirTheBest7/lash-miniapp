@@ -9,7 +9,7 @@ import { ApptCard } from './ApptCard';
 import { DaySheet } from './DaySheet';
 import { NewAppt } from './NewAppt';
 import { addDays, hhmm, isoWeekday, minutesOf, toUtc } from './time';
-import type { AdmAppt, AdminBoot, CalData, MoveData, StaffRow } from './types';
+import type { AdmAppt, AdminBoot, CalData, MoveData, StaffRow, TodayAppt } from './types';
 
 const PPH = 56;                         // pixels per hour
 const ppm = PPH / 60;
@@ -23,14 +23,15 @@ export const colorOf = (s: StaffRow, i: number): string => s.color || PALETTE[i 
  * as a hatched tail. Tap an empty spot = new appointment there; tap an appointment = card (reassign / move / status).
  * Moving is tap-to-place (pick "Move", then tap the new time in any column), not drag: reliable inside the Telegram webview.
  */
-export function Calendar({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void> }) {
+export function Calendar({ boot, toast, reloadBoot, startMove, onMoveTaken }: { boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void>; startMove?: TodayAppt | null; onMoveTaken?: () => void }) {
   const tz = boot.config.tz, today = boot.config.today;
   const staff = boot.staff.filter((s) => s.active);
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(startMove?.date ?? today);
   const [sel, setSel] = useState(0);
   const [cal, setCal] = useState<CalData | null>(null);
   const [card, setCard] = useState<AdmAppt | null>(null);
-  const [moving, setMoving] = useState<AdmAppt | null>(null);
+  const [moving, setMoving] = useState<AdmAppt | null>(startMove ?? null);
+  useEffect(() => { if (startMove) onMoveTaken?.(); }, []);
   const [creating, setCreating] = useState<{ min: number; staff: number } | null>(null);
   const [day, setDay] = useState<number | null>(null);
   const [legend, setLegend] = useState(false);

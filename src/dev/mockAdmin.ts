@@ -103,6 +103,12 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
   const apptOf = (id: number) => state.appts.find((a) => a.id === id);
 
   switch (route) {
+    case 'admin/today': {
+      const day = (a: AdmAppt) => ({ ...withPay(a), date: '2026-11-16', time: new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(a.start * 1000) });
+      const mineList = state.appts.filter((a) => can(a.staff_id) && !a.status.startsWith('cancelled'));
+      return ok({ date: '2026-11-16', today: mineList.map(day), pending: mineList.filter((a) => a.status === 'pending').map(day), next: mineList[0] ? day(mineList[0]) : null, requests_open: requestsMock.filter((r) => r.status === 'open').length,
+        ...(owner ? { verify: [{ id: 901, appointment: 11, name: 'Eva Kovářová', amount: 300, status: 'reported' }], refunds: 1, cash_today: 1000 } : {}), mine_today: { earned: 0, expected: 666 } });
+    }
     case 'admin/requests': return ok({ items: requestsMock.filter((r) => r.status === 'open') });
     case 'admin/requests/reply': { const r = requestsMock.find((x) => x.id === d.id); if (!r || r.status !== 'open') return err(409, 'closed'); r.last_master_at = NOW; return ok({ ok: true }); }
     case 'admin/requests/done': { const r = requestsMock.find((x) => x.id === d.id); if (r) r.status = 'done'; return ok({ ok: true, changed: !!r }); }
