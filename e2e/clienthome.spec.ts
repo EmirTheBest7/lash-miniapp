@@ -508,6 +508,9 @@ test('payments for admins: money to return is listed first and marked after a co
   await page.getByTestId('payment-1').getByRole('button', { name: 'Returned' }).click();
   await expect(page.getByText('Money to return')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Required' }).click();
+  await expect(page.getByTestId('pay-off-warn')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Off', exact: true }).click();
+  await expect(page.getByTestId('pay-off-warn')).toContainText('no payment is offered');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
