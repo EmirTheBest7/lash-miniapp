@@ -4,13 +4,12 @@ import { applyDiscount, czk, duration, money, whenLong } from '../format';
 import { useBack } from '../hooks';
 import { t } from '../i18n';
 import type { Ctx } from '../nav';
-import { haptic, requestPhone } from '../tg';
+import { haptic } from '../tg';
 import type { Appt, BookData, Quote, Slot, Staff } from '../types';
 import { Cell, MainAction, Section, Sheet } from '../ui/components';
+import { useGate } from '../ui/Gate';
 import { PayChoice, defaultPick, type PayPick } from '../ui/Pay';
 import { VoucherField, voucherError, type Applied } from '../ui/VoucherField';
-
-type Gate = null | 'privacy' | 'phone';
 
 export function Summary({ ctx, service, addons, slot: initial, quote, move, staff }: { ctx: Ctx; service: number; addons: number[]; slot: Slot; quote: Quote | null; move?: Appt; staff?: Staff }) {
   const { boot } = ctx;
@@ -18,8 +17,8 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
   const addonRows = boot.addons.filter((a) => addons.includes(a.id));
   const [slot, setSlot] = useState<Slot>(initial);
   const [busy, setBusy] = useState(false);
-  const [gate, setGate] = useState<Gate>(null);
-  const [gateMsg, setGateMsg] = useState<string | null>(null);
+  const retry = useRef<() => void>(() => {});
+  const gate = useGate(ctx, () => retry.current());
   const [alts, setAlts] = useState<Slot[] | null>(null);
   // One op id per ATTEMPT: a double tap or a network retry replays the same answer; after any final answer it rotates.
   const op = useRef(newOpId());
@@ -46,6 +45,8 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
     ctx.replace({ k: 'done', kind, when: { date: a.date, time: a.time }, service: a.service, staff: a.staff, decideBy: a.decide_by, notes: kind === 'moved' ? [] : notes(), appt: a.id, payment: d.payment ?? null });
   }
 
+  retry.current = () => void submit();
+
   async function submit() {
     if (busy) return;
     setBusy(true);
@@ -66,7 +67,7 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
       case 'idempotent':
         return finish(move ? 'moved' : d.appointment?.status === 'confirmed' ? 'confirmed' : 'pending', d);
       case 'needs_gate':
-        setGate(d.needs?.privacy ? 'privacy' : 'phone');
+        gate.need(d.needs);
         return;
       case 'payment_required':
         haptic.warn(); ctx.toast(t('pay.required')); return;
@@ -81,31 +82,7 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
     }
   }
 
-  async function agree() {
-    setBusy(true);
-    const r = await api('consent', { accept: true }, newOpId());
-    setBusy(false);
-    if (!r.ok) { ctx.toast(t('err.network')); return; }
-    boot.me.privacy_accepted = true;
-    if (boot.me.phone_set) { setGate(null); void submit(); } else { setGate('phone'); }
-  }
-
-  async function sharePhone() {
-    setGateMsg(t('gate.waiting')); setBusy(true);
-    const sent = await requestPhone();
-    if (!sent) { setBusy(false); setGateMsg(t('gate.unavailable')); return; }
-    // The contact reaches the BOT (which checks it is the user's own number); poll the cheap `me` call with a backoff.
-    for (const wait of [800, 1200, 1800, 2500, 3500, 5000]) {
-      await new Promise((res) => setTimeout(res, wait));
-      const m = await api<{ phone_set: boolean }>('me');
-      if (m.ok && m.data.phone_set) { boot.me.phone_set = true; setBusy(false); setGateMsg(null); setGate(null); void submit(); return; }
-    }
-    setBusy(false); setGateMsg(t('gate.not_received'));
-  }
-
-  const action = gate === 'privacy' ? { text: t('btn.agree'), fn: () => void agree() }
-    : gate === 'phone' ? { text: t('btn.share_phone'), fn: () => void sharePhone() }
-    : { text: move ? t('btn.confirm_move') : t('btn.confirm'), fn: () => void submit() };
+  const action = gate.action ?? { text: move ? t('btn.confirm_move') : t('btn.confirm'), fn: () => void submit() };
 
   return (
     <div class="page">
@@ -128,14 +105,8 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
           {quote.will_wait && <div class="note">{t('sum.will_wait')}</div>}
         </Section>
       )}
-      <MainAction text={action.text} onClick={action.fn} enabled={!busy} busy={busy} hidden={alts !== null} />
-      <Sheet open={gate === 'privacy'} onClose={() => setGate(null)} title={boot.privacy.title || t('gate.privacy_title')}>
-        <div style={{ margin: '0 16px 12px', whiteSpace: 'pre-line', fontSize: 14 }}>{boot.privacy.text}</div>
-      </Sheet>
-      <Sheet open={gate === 'phone'} onClose={() => setGate(null)} title={t('gate.phone_title')}>
-        <div style={{ margin: '0 16px 12px' }}>{t('gate.phone_text')}</div>
-        {gateMsg && <div class="muted" style={{ margin: '0 16px 12px' }} role="status">{gateMsg}</div>}
-      </Sheet>
+      <MainAction text={action.text} onClick={action.fn} enabled={!busy && !gate.busy} busy={busy || gate.busy} hidden={alts !== null} />
+      {gate.sheets}
       <Sheet open={alts !== null} onClose={() => setAlts(null)} title={t('taken.title')}>
         {alts && alts.length > 0 ? (
           <>

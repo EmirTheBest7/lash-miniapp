@@ -5,7 +5,8 @@ import { useBack } from '../hooks';
 import { t } from '../i18n';
 import type { Ctx } from '../nav';
 import { haptic } from '../tg';
-import type { Appt, Availability, Slot, StripDay, Staff } from '../types';
+import type { Appt, Availability, ChainSlot, Slot, StripDay, Staff } from '../types';
+import { serviceLine } from './Home';
 import { Cell, Chip, Empty, MainAction, Section, Sheet, Skeleton, Switch } from '../ui/components';
 import { PersonPhoto } from '../ui/Person';
 
@@ -13,7 +14,8 @@ type SlotsRes = { date: string; slots: Slot[] };
 
 export function Pick({ ctx, service, addons: initialAddons, move, prefer, staff: wanted }: { ctx: Ctx; service: number; addons: number[]; move?: Appt; prefer?: string; staff?: number }) {
   const { boot } = ctx;
-  const svc = boot.categories.flatMap((c) => c.services).find((s) => s.id === service);
+  const all = boot.categories.flatMap((c) => c.services);
+  const svc = all.find((s) => s.id === service);
   const [addons, setAddons] = useState<number[]>(initialAddons);
   const [addonsOpen, setAddonsOpen] = useState(false);
   const [strip, setStrip] = useState<StripDay[]>([]);
@@ -27,6 +29,10 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer, staff:
   const [staffOpts, setStaffOpts] = useState<Staff[]>([]);
   const [staffSel, setStaffSel] = useState(wanted ?? 0);            // 0 = any available; only offered when there is a real choice (2+)
   const [profile, setProfile] = useState<number | null>(null);
+  const [more, setMore] = useState<number[]>([]);                    // further services of the same visit, in order
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [chain, setChain] = useState<ChainSlot[]>([]);
+  const [chainSel, setChainSel] = useState<ChainSlot | null>(null);
   const [Sheets, setSheets] = useState<typeof import('./Team') | null>(null);      // the profile is a lazy chunk
   const openProfile = (id: number) => { setProfile(id); if (!Sheets) void import('./Team').then((m) => setSheets(() => m)); };
   const today = todayIso(boot.config.server_time, boot.config.tz);
@@ -50,6 +56,16 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer, staff:
     })();
     return () => { live = false; };
   }, [addons.join(','), staffSel]);
+
+  const items = () => [{ service, addons, ...(staffSel > 0 ? { staff: staffSel } : {}) }, ...more.map((id) => ({ service: id }))];
+  useEffect(() => {
+    setChainSel(null); setChain([]);
+    if (!more.length || !date) return;
+    let live = true;
+    setBusy(true);
+    void api<{ slots: ChainSlot[] }>('chain/slots', { items: items(), date }).then((r) => { if (!live) return; setBusy(false); if (r.ok) setChain(r.data.slots); else ctx.toast(t('err.network')); });
+    return () => { live = false; };
+  }, [more.join(','), date, staffSel, addons.join(',')]);
 
   async function pickDate(d: string, silent = false) {
     setDate(d); setSel(null);
@@ -79,9 +95,9 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer, staff:
 
   const groups = useMemo(() => {
     const g: Record<'morning' | 'afternoon' | 'evening', Slot[]> = { morning: [], afternoon: [], evening: [] };
-    for (const s of slots) g[daypart(s.time)].push(s);
+    for (const s of more.length ? chain : slots) g[daypart(s.time)].push(s);
     return g;
-  }, [slots]);
+  }, [slots, chain, more.length]);
   const addonList = boot.addons;
   const addonSum = addonList.filter((a) => addons.includes(a.id));
   const dur = quote?.duration_min ?? svc?.duration_min ?? 0;
@@ -114,6 +130,12 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer, staff:
           </div>
         </Section>
       )}
+      {!move && all.length > 1 && (
+        <Section footer={more.length ? t('pick.chain_note') : undefined}>
+          {more.map((id) => <Cell title={`${t('pick.then')}: ${all.find((x) => x.id === id)?.name ?? ''}`} after={t('pick.remove')} onClick={() => setMore((m) => m.filter((x) => x !== id))} />)}
+          {more.length < 2 && <Cell icon="plus" title={t('pick.add_service')} chevron onClick={() => setMoreOpen(true)} />}
+        </Section>
+      )}
       <Section title={t('pick.days')}>
         <div class="chips strip" data-testid="strip">
           {strip.map((d) => {
@@ -127,15 +149,21 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer, staff:
         </div>
       </Section>
       {busy && <Skeleton lines={3} />}
-      {!busy && date && slots.length === 0 && <Empty title={t('pick.no_times')} icon="clock" />}
+      {!busy && date && (more.length ? chain : slots).length === 0 && <Empty title={t(more.length ? 'pick.no_chain' : 'pick.no_times')} icon="clock" />}
       {!busy && (['morning', 'afternoon', 'evening'] as const).map((k) => groups[k].length > 0 && (
         <Section title={t('pick.' + k)}>
           <div class="chips" data-testid={`slots-${k}`}>
-            {groups[k].map((s) => <Chip label={s.time} selected={sel?.start === s.start} onClick={() => { haptic.select(); setSel(s); }} />)}
+            {groups[k].map((s) => <Chip label={s.time} selected={(more.length ? chainSel?.start : sel?.start) === s.start} onClick={() => { haptic.select(); if (more.length) setChainSel(s as ChainSlot); else setSel(s as Slot); }} />)}
           </div>
         </Section>
       ))}
-      <MainAction text={t('btn.continue')} enabled={!!sel} hidden={addonsOpen || full !== null || profile !== null} onClick={() => sel && ctx.push({ k: 'summary', service, addons, slot: sel, quote, move, staff: staffOpts.find((p) => p.id === staffSel) })} />
+      <MainAction text={t('btn.continue')} enabled={more.length ? !!chainSel : !!sel} hidden={addonsOpen || moreOpen || full !== null || profile !== null}
+        onClick={() => { if (more.length) { if (chainSel) ctx.push({ k: 'chain', items: items(), slot: chainSel }); } else if (sel) ctx.push({ k: 'summary', service, addons, slot: sel, quote, move, staff: staffOpts.find((p) => p.id === staffSel) }); }} />
+      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t('pick.add_service')}>
+        <Section>
+          {all.filter((x) => x.id !== service && !more.includes(x.id)).map((x) => <Cell title={x.name} subtitle={serviceLine(x)} chevron onClick={() => { setMore((m) => [...m, x.id]); setMoreOpen(false); }} />)}
+        </Section>
+      </Sheet>
       {Sheets && <Sheets.ProfileSheet staff={profile} onClose={() => setProfile(null)} onChoose={(id) => { setStaffSel(id); setProfile(null); }} />}
       <Sheet open={addonsOpen} onClose={() => setAddonsOpen(false)} title={t('pick.addons_sheet')}>
         <Section>

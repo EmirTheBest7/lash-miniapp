@@ -203,3 +203,23 @@ test('my earnings: a master sees their share per visit, expected and paid out, a
   await expect(page.getByTestId('chart')).not.toContainText('Cash received');
   await noOverflow(page);
 });
+
+test('client: two services in one visit: planned back to back, one total, booked in one call', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(`${BASE}?mock=1`);
+  await page.getByRole('button', { name: 'Book', exact: true }).click();
+  await page.getByRole('button', { name: /Lash fill/ }).first().click();
+  await page.getByRole('button', { name: 'Add another service' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Lash lift/ }).click();
+  await expect(page.getByRole('button', { name: /^Then: Lash lift/ })).toBeVisible();
+  await page.locator('[data-testid^="slots-"] button').first().click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByTestId('chain')).toContainText('Total');
+  await expect(page.getByTestId('chain')).toContainText('12:30');
+  await noOverflow(page);
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.getByText('Lash fill + Lash lift')).toBeVisible();
+  const calls = await page.evaluate(() => (window as unknown as { __mockCalls: { route: string }[] }).__mockCalls.filter((c) => c.route === 'chain/create').length);
+  expect(calls).toBe(1);
+});

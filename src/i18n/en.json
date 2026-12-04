@@ -262,5 +262,12 @@
   "health.not_answered": "Not answered",
   "st.cancelled_client": "Cancelled",
   "st.cancelled_master": "Cancelled",
-  "st.expired": "Expired"
+  "st.expired": "Expired",
+  "pick.add_service": "Add another service",
+  "pick.then": "Then",
+  "pick.remove": "Remove",
+  "pick.chain_note": "The services follow one another in one visit.",
+  "pick.no_chain": "These services do not fit together on this day",
+  "chain.title": "Your visit",
+  "chain.total": "Total"
 }

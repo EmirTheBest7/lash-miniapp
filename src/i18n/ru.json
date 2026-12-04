@@ -262,5 +262,12 @@
   "health.not_answered": "Не заполнено",
   "st.cancelled_client": "Отменено",
   "st.cancelled_master": "Отменено",
-  "st.expired": "Истекло"
+  "st.expired": "Истекло",
+  "pick.add_service": "Добавить ещё услугу",
+  "pick.then": "Затем",
+  "pick.remove": "Убрать",
+  "pick.chain_note": "Услуги идут друг за другом за один визит.",
+  "pick.no_chain": "В этот день услуги подряд не помещаются",
+  "chain.title": "Ваш визит",
+  "chain.total": "Итого"
 }

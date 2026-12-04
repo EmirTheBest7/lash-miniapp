@@ -8,6 +8,8 @@ export interface Addon { id: number; name: string; duration_min: number; price: 
 export type ApptStatus = 'pending' | 'pending_deposit' | 'confirmed';
 export interface Staff { id: number; name: string; bio: string; color: string; title?: string; photo?: string }
 export type Person = Staff;
+export interface ChainItem { service: number; addons?: number[]; staff?: number }
+export interface ChainSlot { start: number; date: string; time: string; items: { service_id: number; service: string; start: number; time: string; end_time: string; price: number; price_from: boolean; staff: string | null }[] }
 export interface HealthData { options: { id: number; name: string }[]; mine: { state: 'none' | 'has'; ids: number[]; note: string } | null }
 export interface PersonProfile extends Staff { description: string; experience: string; qualifications: string; languages: string; services: { id: number; name: string; price: number; price_from: boolean; duration_min: number }[] }
 export interface PayOffer { mode: 'optional' | 'required'; bank: boolean; card: boolean; full: boolean; deposit: boolean; percent: number; test: boolean }

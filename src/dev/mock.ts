@@ -101,6 +101,9 @@ export function installMockApi(): void {
     const ok = (data: unknown) => ({ ok: true as const, data });
     const err = (status: number, code: string) => ({ ok: false as const, status, error: { code } });
     switch (route) {
+      case 'chain/slots': { const items = (d as unknown as { items: { service: number }[] }).items; const base = Date.parse(`${d.date}T10:00:00Z`) / 1000;
+        return ok({ date: d.date, slots: [{ start: base, date: d.date, time: '11:00', items: items.map((it, i) => { const s = SERVICES.find((x) => x.id === it.service)!; return { service_id: s.id, service: s.name, start: base + i * 5400, time: i ? '12:30' : '11:00', end_time: i ? '13:30' : '12:15', price: s.price, price_from: false, staff: two ? 'Jana' : null }; }) }] }); }
+      case 'chain/create': { const items = (d as unknown as { items: { service: number }[] }).items; return ok({ outcome: 'ok', appointments: items.map((it, i) => ({ id: 900 + i, rev: 1, start: d.start, date: '2026-11-18', time: '11:00', status: 'confirmed', service: SERVICES.find((x) => x.id === it.service)!.name, staff_id: 1, staff: null, decide_by: null })), my: st.my }); }
       case 'health': return ok({ options: [{ id: 1, name: 'Latex' }, { id: 2, name: 'Lash glue (cyanoacrylate)' }], mine: st.intake ? { state: 'has', ids: [1], note: '' } : null });
       case 'health/save': st.intake = true; return ok({ ok: true });
       case 'health/delete': st.intake = false; return ok({ ok: true });

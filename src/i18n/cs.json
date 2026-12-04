@@ -262,5 +262,12 @@
   "health.not_answered": "Nevyplněno",
   "st.cancelled_client": "Zrušeno",
   "st.cancelled_master": "Zrušeno",
-  "st.expired": "Vypršelo"
+  "st.expired": "Vypršelo",
+  "pick.add_service": "Přidat další službu",
+  "pick.then": "Potom",
+  "pick.remove": "Odebrat",
+  "pick.chain_note": "Služby jdou po sobě v jedné návštěvě.",
+  "pick.no_chain": "V tento den se služby za sebou nevejdou",
+  "chain.title": "Vaše návštěva",
+  "chain.total": "Celkem"
 }

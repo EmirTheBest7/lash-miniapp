@@ -262,5 +262,12 @@
   "health.not_answered": "Не заповнено",
   "st.cancelled_client": "Скасовано",
   "st.cancelled_master": "Скасовано",
-  "st.expired": "Минув строк"
+  "st.expired": "Минув строк",
+  "pick.add_service": "Додати ще послугу",
+  "pick.then": "Потім",
+  "pick.remove": "Прибрати",
+  "pick.chain_note": "Послуги йдуть одна за одною за один візит.",
+  "pick.no_chain": "Цього дня послуги поспіль не вміщаються",
+  "chain.title": "Ваш візит",
+  "chain.total": "Разом"
 }
