@@ -107,7 +107,7 @@ function Editor({ boot, initial, toast, reloadBoot, onClose }: { boot: AdminBoot
         <Segmented value={tab} onChange={setTab} options={(['setup', 'profile', ...(own ? ['commission' as const] : []), ...(own || initial.mine ? ['earnings' as const] : [])] as const).map((k) => ({ value: k, label: t(`adm.stab_${k}`) }))} />
       )}
       {initial && tab === 'profile' && <PublicProfile staff={initial.id} canEdit={own} toast={toast} reloadBoot={reloadBoot} />}
-      {initial && tab === 'commission' && <CommissionBox staff={initial.id} price={boot.services.find((s) => !s.is_addon && s.price > 0)?.price ?? 1800} toast={toast} reloadBoot={reloadBoot} />}
+      {initial && tab === 'commission' && <CommissionBox staff={initial.id} price={Math.max(0, ...boot.services.filter((s) => !s.is_addon && !s.staff_only).map((s) => s.price)) || 1800} toast={toast} reloadBoot={reloadBoot} />}
       {initial && tab === 'earnings' && <Reports boot={boot} toast={toast} staff={initial.id} mine={!own} />}
       {initial && tab !== 'setup' && <Button secondary onClick={() => void onClose(true)}>{t('short.done')}</Button>}
       {tab === 'setup' && (<>

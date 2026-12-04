@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../api';
-import { czk, dayLong } from '../format';
+import { czk, dayYear } from '../format';
 import { t } from '../i18n';
 import { haptic } from '../tg';
 import { Cell, Section } from './components';
@@ -11,7 +11,7 @@ export type VoucherUse = { voucher: string } | { voucher_pending: true };
 export interface Applied { use: VoucherUse; res: VoucherCheck }
 
 export const voucherError = (reason: string, until?: string | null): string =>
-  t(['visit_after_expiry', 'wrong_service', 'nothing_to_cover', 'too_many', 'off'].includes(reason) ? `gv.err_${reason}` : 'gv.err_invalid', { until: until ? dayLong(until) : '' });
+  t(['visit_after_expiry', 'wrong_service', 'nothing_to_cover', 'too_many', 'off'].includes(reason) ? `gv.err_${reason}` : 'gv.err_invalid', { until: until ? dayYear(until) : '' });
 
 /** The gift voucher step of the booking summary: type a code, press Apply, see at once what it pays. Checked only on the button (guesses are rate-limited). */
 export function VoucherField({ service, addons, start, pending, applied, onChange, error, setError }: {
@@ -33,7 +33,7 @@ export function VoucherField({ service, addons, start, pending, applied, onChang
   return (
     <Section title={t('gv.title')}>
       {applied ? (
-        <Cell icon="gift" title={t('gv.applied', { hint: applied.res.hint })} subtitle={applied.res.until ? t('gv.valid', { until: dayLong(applied.res.until) }) : undefined}
+        <Cell icon="gift" title={t('gv.applied', { hint: applied.res.hint })} subtitle={applied.res.until ? t('gv.valid', { until: dayYear(applied.res.until) }) : undefined}
           after={<span class="again">{t('gv.remove')}</span>} onClick={() => { onChange(null); setCode(''); }} />
       ) : (
         <>

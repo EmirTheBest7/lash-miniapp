@@ -759,7 +759,7 @@
   "adm.rp_per_client": "By client",
   "adm.rp_everyone": "Show everyone",
   "adm.rp_items": "Visits",
-  "adm.rp_n": "{n} visits",
+  "adm.rp_n": "Visits: {n}",
   "adm.rp_more": "{n} more: narrow the range",
   "adm.rp_payout_pick": "Choose a person to record a payout.",
   "adm.rp_payout_date": "Paid on",

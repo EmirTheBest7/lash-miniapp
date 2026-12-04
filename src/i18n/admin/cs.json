@@ -759,7 +759,7 @@
   "adm.rp_per_client": "Podle klientů",
   "adm.rp_everyone": "Zobrazit všechny",
   "adm.rp_items": "Návštěvy",
-  "adm.rp_n": "{n} návštěv",
+  "adm.rp_n": "Návštěvy: {n}",
   "adm.rp_more": "Dalších {n}: zužte období",
   "adm.rp_payout_pick": "Pro zápis výplaty vyberte člověka.",
   "adm.rp_payout_date": "Vyplaceno dne",

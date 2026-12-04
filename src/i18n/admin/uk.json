@@ -759,7 +759,7 @@
   "adm.rp_per_client": "По клієнтах",
   "adm.rp_everyone": "Показати всіх",
   "adm.rp_items": "Візити",
-  "adm.rp_n": "візитів: {n}",
+  "adm.rp_n": "Візитів: {n}",
   "adm.rp_more": "Ще {n}: звузьте період",
   "adm.rp_payout_pick": "Оберіть майстра, щоб записати виплату.",
   "adm.rp_payout_date": "Дата виплати",

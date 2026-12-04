@@ -44,7 +44,7 @@ export function Today({ boot, toast, onCalendar, onRequests, onPayments, onMove,
   const nextLater = d.next && !d.today.some((a) => a.id === d.next!.id) ? d.next : null;
   const kpis: [string, string, string][] = [
     ...(d.cash_today !== undefined ? [['td-cash', t('adm.td_cash'), czk(d.cash_today)] as [string, string, string]] : []),
-    ...(d.mine_today ? [['td-earned', t('adm.td_earned'), czk(d.mine_today.earned)] as [string, string, string], ['td-expected', t('adm.td_expected'), czk(d.mine_today.expected)] as [string, string, string]] : []),
+    ...(d.mine_today && d.cash_today === undefined ? [['td-earned', t('adm.td_earned'), czk(d.mine_today.earned)] as [string, string, string], ['td-expected', t('adm.td_expected'), czk(d.mine_today.expected)] as [string, string, string]] : []),
     ['td-count', t('adm.td_visits'), String(d.today.length)],
   ];
   return (

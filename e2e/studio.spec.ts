@@ -313,3 +313,15 @@ test('membership card: with reduced motion there is no shine and no tilt', async
   expect(await page.getByTestId('mcard').evaluate((e) => getComputedStyle(e).transform)).toBe('none');
   await page.mouse.up();
 });
+
+test('after a booking the app reloads its data, so the membership card is not stale', async ({ page }) => {
+  await client(page, '&returning=1&loyalty=card');
+  const boots = () => page.evaluate(() => (window as unknown as { __mockCalls: { route: string }[] }).__mockCalls.filter((c) => c.route === 'bootstrap').length);
+  await expect(page.getByTestId('mcard')).toBeVisible();
+  const before = await boots();
+  await page.getByRole('button', { name: 'Book again' }).click();
+  await page.locator('[data-testid^="slots-"] button').first().click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect.poll(boots).toBeGreaterThan(before);
+});

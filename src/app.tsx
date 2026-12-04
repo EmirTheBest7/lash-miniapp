@@ -107,7 +107,8 @@ export function App() {
     replace: (s) => setStack((st) => (isTab(s) ? [s] : [...st.slice(0, -1), s])),
     home: () => setStack([{ k: 'home' }]),
     toast,
-    setMy: (my: Appt[]) => setState({ k: 'ready', boot: { ...boot, my } }),
+    // a booking or cancellation changes more than the list (the membership card, loyalty, vouchers): show the list at once, then reload
+    setMy: (my: Appt[]) => { setState({ k: 'ready', boot: { ...boot, my } }); void load(false); },
     reload: () => load(false),
   };
   const staffClient = clientView && (boot.me.staff === true || boot.me.role !== 'client');
