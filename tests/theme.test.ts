@@ -24,4 +24,12 @@ describe('theme: every colour is a Telegram themeParam with a Telegram-default f
     const hex = [...css.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0].toLowerCase());
     for (const c of hex) expect(['#fff', '#ffffff'].includes(c), `unexpected colour ${c}`).toBe(true);
   });
+  it('keeps the card colours inside the one marked preset block (a deliberate exception: the studio picks its card)', async () => {
+    const css = (await import('node:fs')).readFileSync('src/ui/card.css', 'utf8');
+    const outside = css.replace(/\/\* card presets: start \*\/[\s\S]*\/\* card presets: end \*\//, '');
+    expect(outside.length).toBeLessThan(css.length);
+    expect([...outside.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0])).toEqual([]);
+    const defined = new Set(Object.keys(themeVars({}, 'light')));
+    for (const m of css.matchAll(/var\((--tg-[a-z-]+)/g)) expect(defined.has(m[1]!)).toBe(true);
+  });
 });

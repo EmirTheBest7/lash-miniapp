@@ -5,6 +5,7 @@ import type { Ctx } from '../nav';
 import { openLink } from '../tg';
 import type { Appt, Service, Studio } from '../types';
 import { apptActions } from '../ui/appt';
+import { MemberCard } from '../ui/Card';
 import { PayAction } from '../ui/Pay';
 import { writeMaster } from '../ui/contact';
 import { Button, Cell, Section } from '../ui/components';
@@ -104,7 +105,6 @@ function Returning({ ctx }: { ctx: Ctx }) {
   const all = allServices(ctx);
   const next = boot.my[0];
   const again = boot.again ? all.find((s) => s.id === boot.again!.service_id) : undefined;
-  const l = (boot.visits ?? 0) > 0 ? boot.loyalty : null;
   const first = boot.me.name.trim().split(/\s+/)[0] ?? '';
   const book = () => ctx.push(again ? { k: 'pick', service: again.id, addons: [], prefer: boot.again!.suggest } : { k: 'services' });
   return (
@@ -113,17 +113,12 @@ function Returning({ ctx }: { ctx: Ctx }) {
         {logo && <LogoImg logo={logo} />}
         <h1 class="large">{t('home.hi', { name: first })}</h1>
       </div>
+      <MemberCard ctx={ctx} />
       {next && <NextCard ctx={ctx} a={next} />}
       {again && boot.again && (
         <Section>
           <Cell icon="repeat" title={t('home.book_again', { service: again.name })} subtitle={t('home.suggested', { date: dayLong(boot.again.suggest) })} chevron onClick={book} />
         </Section>
-      )}
-      {l && (
-        <section class="loyal" data-testid="loyalty">
-          <div>{l.ready !== null ? t('loy.ready', { p: l.ready }) : l.pending ? t('loy.pending') : t('loy.left', { n: Math.max(1, l.visits - l.progress), p: l.percent })}</div>
-          <div class="loyal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={l.visits} aria-valuenow={l.progress}><i style={{ width: `${Math.round((Math.min(l.progress, l.visits) / Math.max(1, l.visits)) * 100)}%` }} /></div>
-        </section>
       )}
       {all.length > 0 && <div class="cta"><Button onClick={book}>{t('home.book_more')}</Button></div>}
       <Section>

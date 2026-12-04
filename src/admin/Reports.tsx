@@ -57,6 +57,7 @@ export function Reports({ boot, toast, mine, staff: fixed }: { boot: AdminBoot; 
   const [failed, setFailed] = useState(false);
   const [out, setOut] = useState({ amount: '', date: boot.config.today, note: '' });
   const ownView = mine || !boot.can_manage;
+  const active = [!fixed && staff > 0, service > 0, status !== '', pay !== ''].filter(Boolean).length;
 
   const load = useCallback(async () => {
     if (preset === 'custom' && from > to) return;
@@ -96,12 +97,6 @@ export function Reports({ boot, toast, mine, staff: fixed }: { boot: AdminBoot; 
       )}
       <div class="note rp-range" data-testid="rp-range">{preset === 'all' ? t('adm.rp_all') : d ? `${dmy(d.range.from)} – ${dmy(d.range.to)}` : '…'}</div>
       <Segmented value={group} onChange={setGroup} options={(['day', 'week', 'month'] as const).map((g) => ({ value: g, label: t(`adm.rp_by_${g}`) }))} />
-      <Section>
-        {!ownView && boot.staff.length > 1 && select(t('adm.staff'), String(staff), (v) => setStaff(Number(v)), [['0', t('adm.all')], ...boot.staff.map((x) => [String(x.id), x.name || t('staff.default')] as [string, string])])}
-        {select(t('adm.rp_service'), String(service), (v) => setService(Number(v)), [['0', t('adm.all')], ...boot.services.filter((x) => !x.is_addon && !x.staff_only).map((x) => [String(x.id), x.name] as [string, string])])}
-        {select(t('adm.rp_status'), status, setStatus, [['', t('adm.rp_st_default')], ...['completed', 'confirmed', 'pending', 'no_show', 'cancelled'].map((x) => [x, t('st.' + (x === 'cancelled' ? 'cancelled_client' : x))] as [string, string])])}
-        {!ownView && select(t('adm.rp_pay'), pay, setPay, [['', t('adm.all')], ...['paid', 'partial', 'unpaid'].map((x) => [x, t(`adm.bk_st_${x}`)] as [string, string])])}
-      </Section>
       {!d && !failed && <Skeleton lines={5} />}
       {failed && <Empty title={t('err.network')} action={<Button onClick={() => void load()}>{t('btn.retry')}</Button>} />}
       {s && (
@@ -117,6 +112,15 @@ export function Reports({ boot, toast, mine, staff: fixed }: { boot: AdminBoot; 
           <div class="note">{t('adm.rp_note', { n: m.totals.n })}</div>
         </>
       )}
+      <details class="rp-filters" data-testid="rp-filters" open={active > 0}>
+        <summary>{t('adm.rp_filters')}{active > 0 ? ` (${active})` : ''}</summary>
+      <Section>
+        {!ownView && boot.staff.length > 1 && select(t('adm.staff'), String(staff), (v) => setStaff(Number(v)), [['0', t('adm.all')], ...boot.staff.map((x) => [String(x.id), x.name || t('staff.default')] as [string, string])])}
+        {select(t('adm.rp_service'), String(service), (v) => setService(Number(v)), [['0', t('adm.all')], ...boot.services.filter((x) => !x.is_addon && !x.staff_only).map((x) => [String(x.id), x.name] as [string, string])])}
+        {select(t('adm.rp_status'), status, setStatus, [['', t('adm.rp_st_default')], ...['completed', 'confirmed', 'pending', 'no_show', 'cancelled'].map((x) => [x, t('st.' + (x === 'cancelled' ? 'cancelled_client' : x))] as [string, string])])}
+        {!ownView && select(t('adm.rp_pay'), pay, setPay, [['', t('adm.all')], ...['paid', 'partial', 'unpaid'].map((x) => [x, t(`adm.bk_st_${x}`)] as [string, string])])}
+      </Section>
+      </details>
       {d && d.series.length === 0 && d.items.length === 0 && <Empty title={t('adm.rp_empty')} text={t('adm.rp_empty_hint')} icon="calendar" />}
       {d && d.series.length > 0 && (
         <>

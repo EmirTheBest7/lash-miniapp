@@ -8,6 +8,8 @@ export interface Addon { id: number; name: string; duration_min: number; price: 
 export type ApptStatus = 'pending' | 'pending_deposit' | 'confirmed';
 export interface Staff { id: number; name: string; bio: string; color: string; title?: string; photo?: string }
 export type Person = Staff;
+export interface CardFace { studio: string; name: string; since: string; theme: 'rose' | 'graphite' | 'sage' | 'plum'; voucher_czk: number; voucher_services: string[]; loyalty: { visits: number; percent: number; progress: number; ready: number | null; pending: boolean; new: boolean } | null }
+export interface CardData { vouchers: { hint: string; kind: 'value' | 'service'; amount: number; service: string | null; expires: string }[]; rewards: { percent: number; status: string; date: string }[]; visits: { date: string; service: string; price: number; discount_pct: number; voucher: number }[] }
 export interface ChainItem { service: number; addons?: number[]; staff?: number }
 export interface ChainSlot { start: number; date: string; time: string; items: { service_id: number; service: string; start: number; time: string; end_time: string; price: number; price_from: boolean; staff: string | null }[] }
 export interface HealthData { options: { id: number; name: string }[]; mine: { state: 'none' | 'has'; ids: number[]; note: string } | null }
@@ -27,6 +29,7 @@ export interface Bootstrap {
   categories: Category[]; addons: Addon[]; my: Appt[];
   again: { service_id: number; suggest: string } | null;
   team?: number;
+  card?: CardFace;
   intake_done?: boolean;
   intake_ask?: boolean;
   policy: { cancel_cutoff_h: number; horizon_days: number };

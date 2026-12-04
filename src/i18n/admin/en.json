@@ -785,5 +785,11 @@
   "adm.s_start_today": "The app opens on Today",
   "adm.s_start_cal": "The app opens on the calendar",
   "adm.al_ask": "Ask clients before their first booking",
-  "adm.al_ask_note": "Switch on once the privacy text about allergies is approved."
+  "adm.al_ask_note": "Switch on once the privacy text about allergies is approved.",
+  "adm.card_theme": "Membership card colour",
+  "adm.theme_rose": "Rose",
+  "adm.theme_graphite": "Graphite",
+  "adm.theme_sage": "Sage",
+  "adm.theme_plum": "Plum",
+  "adm.rp_filters": "Filters"
 }

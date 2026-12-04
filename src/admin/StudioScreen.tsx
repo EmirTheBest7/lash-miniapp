@@ -7,6 +7,7 @@ import { Button, Cell, Section, Segmented, Switch } from '../ui/components';
 import { LangTabs } from './LangTabs';
 import { LogoBox } from './LogoBox';
 import { FieldErr, Shell } from './Shell';
+import '../ui/card.css';
 import type { LaunchData, Lang4, StudioInfo } from './types';
 import type { Ctx } from './useSettings';
 
@@ -60,6 +61,13 @@ export function StudioScreen({ c, part = 'all', onDone }: { c: Ctx; part?: 'all'
         </Section>
       )}
       {part === 'all' && c.boot.can_manage && <LogoBox c={c} />}
+      {part === 'all' && c.boot.can_manage && (
+        <Section title={t('adm.card_theme')}>
+          <div class="card-swatches" role="group" aria-label={t('adm.card_theme')}>
+            {(['rose', 'graphite', 'sage', 'plum'] as const).map((k) => <button type="button" class={`card-swatch t-${k}`} aria-pressed={(f.card_theme ?? 'rose') === k} onClick={() => set({ card_theme: k })}>{t(`adm.theme_${k}`)}</button>)}
+          </div>
+        </Section>
+      )}
       {showContacts && (
         <Section title={t('adm.contact_mode')} footer={t('adm.contact_note')}>
           <Segmented value={f.contact_mode} onChange={(v) => set({ contact_mode: v })} options={[{ value: 'bot', label: t('adm.contact_bot') }, { value: 'direct', label: t('adm.contact_direct') }]} />

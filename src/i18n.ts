@@ -17,6 +17,13 @@ let current: Lang = 'en';
 export const setLang = (l: Lang): void => { current = l; document.documentElement.lang = l; };
 export const getLang = (): Lang => current;
 
+/** A string whose wording depends on a number: `key_one`, `key_few`, `key_many`, `key_other` by the language's own plural rules. */
+export function tp(key: string, n: number, params: Record<string, string | number> = {}, lang: Lang = current): string {
+  const form = new Intl.PluralRules(lang).select(n);
+  const k = DICT[lang][`${key}_${form}`] !== undefined ? `${key}_${form}` : `${key}_other`;
+  return t(k, { n, ...params }, lang);
+}
+
 export function t(key: string, params: Record<string, string | number> = {}, lang: Lang = current): string {
   const s = DICT[lang][key] ?? DICT.en[key] ?? key;
   return s.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));

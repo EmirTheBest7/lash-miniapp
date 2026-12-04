@@ -65,7 +65,7 @@ test('returning client: greeting, next visit with actions, repeat, loyalty bar, 
   await expect(card).toContainText('The address arrives before your visit');
   await expect(card.getByRole('button', { name: 'Directions' })).toHaveCount(0);
   await expect(card.getByRole('button', { name: 'Reschedule' })).toBeVisible();
-  await expect(page.getByTestId('loyalty')).toContainText('Visits left until −10%: 4');
+  await expect(page.getByTestId('loyalty')).toContainText('4 more visits to −10%');
   await expect(page.getByRole('button', { name: /Repeat: Lash fill/ })).toBeVisible();
   expect(await primaries(page)).toBe(1);
   await card.getByRole('button', { name: 'Cancel' }).click();

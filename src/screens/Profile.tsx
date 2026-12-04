@@ -5,6 +5,7 @@ import { LANGS, setLang, t } from '../i18n';
 import type { Ctx } from '../nav';
 import { confirmNative, haptic, requestPhone, telegramUser, webApp } from '../tg';
 import type { LangCode, MyData } from '../types';
+import { MemberCard } from '../ui/Card';
 import { Button, Cell, Empty, Section, Segmented, Sheet, Switch } from '../ui/components';
 
 const LANG_NAME: Record<LangCode, string> = { cs: 'Čeština', en: 'English', ru: 'Русский', uk: 'Українська' };
@@ -69,6 +70,7 @@ export function Profile({ ctx }: { ctx: Ctx }) {
         {boot.me.username && <div class="prof-user">@{boot.me.username}</div>}
         <div class="prof-user" style={{ fontSize: '13px' }}>{t('profile.from_tg')}</div>
       </div>
+      <MemberCard ctx={ctx} />
       <Section title={t('profile.you')}>
         <Cell icon="phone" title={t('profile.phone')} subtitle={data?.phone ?? (boot.me.phone_set ? t('profile.phone_set') : t('profile.phone_missing'))} after={t(boot.me.phone_set || data?.phone ? 'profile.phone_change' : 'profile.phone_add')} chevron onClick={() => void sharePhone()} />
         <Cell icon="globe" title={t('home.language')} after={LANG_NAME[boot.me.lang]} chevron onClick={() => setSheet('lang')} />

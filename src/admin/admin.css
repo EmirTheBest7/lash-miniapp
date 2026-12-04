@@ -186,3 +186,7 @@ body:has(.fallback-bar) .toast { bottom: calc(var(--safe-bottom, 0px) + 84px); }
 .td-row.st-pending { border-left: 5px dashed var(--wait); }
 .td-act { padding: 0 16px 10px 21px; }
 .hl-banner .link { text-align: left; padding: 2px 0; }
+.rp-filters { margin: 6px 0; }
+.rp-filters summary { padding: 8px 16px; color: var(--tg-link); font-weight: 600; cursor: pointer; list-style: none; }
+.rp-filters summary::after { content: ' ▾'; }
+.rp-filters[open] summary::after { content: ' ▴'; }

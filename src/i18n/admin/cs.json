@@ -785,5 +785,11 @@
   "adm.s_start_today": "Aplikace se otevře na Dnes",
   "adm.s_start_cal": "Aplikace se otevře v kalendáři",
   "adm.al_ask": "Ptát se klientů před první rezervací",
-  "adm.al_ask_note": "Zapněte, až bude schválen text o ochraně údajů k alergiím."
+  "adm.al_ask_note": "Zapněte, až bude schválen text o ochraně údajů k alergiím.",
+  "adm.card_theme": "Barva klubové karty",
+  "adm.theme_rose": "Růžová",
+  "adm.theme_graphite": "Grafit",
+  "adm.theme_sage": "Šalvěj",
+  "adm.theme_plum": "Švestka",
+  "adm.rp_filters": "Filtry"
 }

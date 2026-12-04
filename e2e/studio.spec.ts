@@ -256,3 +256,60 @@ test('Today (master): own day and own earnings, no studio money; fits 320 px in 
   await noOverflow(page);
   expect(await page.evaluate(() => [...document.querySelectorAll('.ab-lb')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
 });
+
+const client = async (page: Page, q: string, w = 360) => {
+  await blockTelegramScript(page);
+  await page.setViewportSize({ width: w, height: 760 });
+  await page.goto(`${BASE}?mock=1${q}`);
+};
+
+test('membership card: a new client sees the promise and no voucher line; the newcomer home has no card', async ({ page }) => {
+  await client(page, '&loyalty=new');
+  await expect(page.getByTestId('mcard')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  const card = page.getByTestId('mcard');
+  await expect(card).toContainText('7 visits and you get −10%');
+  await expect(card).toContainText('Member since 4.3.2026');
+  await expect(card.getByTestId('mc-balance')).toHaveCount(0);
+  const box = (await card.boundingBox())!;
+  expect(box.width / box.height).toBeCloseTo(1.586, 1);
+  await noOverflow(page);
+});
+
+test('membership card: voucher balance and service voucher; details open with last four characters and close', async ({ page }) => {
+  await client(page, '&returning=1&wallet=1&loyalty=card');
+  const card = page.getByTestId('mcard');
+  await expect(card.getByTestId('mc-balance')).toContainText('800');
+  await expect(card.getByTestId('mc-service')).toContainText('Lash lift');
+  await card.click();
+  const d = page.getByTestId('card-details');
+  await expect(d).toContainText('•••• WXYZ');
+  await expect(d).toContainText('voucher −200');
+  await d.getByRole('button', { name: 'Done' }).click();
+  await expect(page.locator('.sheet.open')).toHaveCount(0);
+});
+
+test('membership card: loyalty states and the right plural forms in Russian at 320 px, nothing clipped', async ({ page }) => {
+  for (const [n, text] of [['1', 'Ещё 1 визит до −10 %'], ['2', 'Ещё 2 визита до −10 %'], ['5', 'Ещё 5 визитов до −10 %']] as const) {
+    await client(page, `&returning=1&wallet=1&loyalty=left&n=${n}&lang=ru`, 320);
+    await expect(page.getByTestId('loyalty')).toContainText(text);
+    expect(await page.getByTestId('mcard').evaluate((e) => { const c = e.getBoundingClientRect(); return [...e.querySelectorAll('.mc-top, .mc-mid, .mc-loyal, .mc-foot')].every((x) => { const r = x.getBoundingClientRect(); return r.top >= c.top - 0.5 && r.bottom <= c.bottom + 0.5; }) && [...e.querySelectorAll('.mc-loyal span, .mc-kind')].every((x) => x.scrollWidth <= x.clientWidth + 1); })).toBe(true);
+    await noOverflow(page);
+  }
+  await client(page, '&returning=1&loyalty=ready');
+  await expect(page.getByTestId('loyalty')).toContainText('You have 10% off');
+  await client(page, '&returning=1');
+  await expect(page.getByTestId('mcard')).toBeVisible();
+  await expect(page.getByTestId('loyalty')).toHaveCount(0);
+});
+
+test('membership card: with reduced motion there is no shine and no tilt', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await client(page, '&returning=1&loyalty=card&card=sage');
+  await expect(page.getByTestId('mcard')).toHaveClass(/t-sage/);
+  expect(await page.locator('.mc-shine').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+  await page.getByTestId('mcard').hover();
+  await page.mouse.down();
+  expect(await page.getByTestId('mcard').evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+  await page.mouse.up();
+});

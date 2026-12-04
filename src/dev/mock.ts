@@ -87,7 +87,7 @@ export function installMockApi(): void {
 
   // ?next=1 an upcoming visit (&adr=1 its address is released)  ?returning=1 past visits  ?bare=1 no studio name / links  ?nosvc=1 no public services
   if (q.has('next')) st.my = [{ id: 7, rev: 1, service_id: 2, service: 'Lash fill', staff_id: 1, staff: null, start: Date.parse(`${iso(dayN(3))}T10:30:00Z`) / 1000, date: iso(dayN(3)), time: '10:30', duration_min: 75, status: 'confirmed', decide_by: null, can_change: true, price: 1000, address_visible: q.has('adr') }];
-  const visits = q.has('returning') || q.has('loyalty') || q.has('again') ? 3 : 0;
+  const visits = q.has('returning') || (q.has('loyalty') && q.get('loyalty') !== 'new') || q.has('again') ? 3 : 0;
   const bare = q.has('bare');
   const studio = { name: bare ? '' : 'Lash Studio', description: bare ? '' : 'Lash extensions and lifting by appointment.', area: bare ? '' : 'Praha 4, Nusle', hours: bare ? null : { date: iso(TODAY), today: true, from: '10:00', to: '18:00' },
     links: bare ? { reviews: null, portfolio: null, instagram: null } : { reviews: 'https://reviews.example.test/studio', portfolio: 'https://portfolio.example.test/work', instagram: 'https://instagram.com/example_studio' } };
@@ -101,6 +101,7 @@ export function installMockApi(): void {
     const ok = (data: unknown) => ({ ok: true as const, data });
     const err = (status: number, code: string) => ({ ok: false as const, status, error: { code } });
     switch (route) {
+      case 'card/details': return ok(q.has('wallet') ? { vouchers: [{ hint: 'WXYZ', kind: 'value', amount: 800, service: null, expires: '2027-03-01' }, { hint: 'LIFT', kind: 'service', amount: 0, service: 'Lash lift', expires: '2027-01-15' }], rewards: [{ percent: 10, status: 'used', date: '2026-10-02' }], visits: [{ date: '2026-11-02', service: 'Lash fill', price: 900, discount_pct: 10, voucher: 200 }] } : { vouchers: [], rewards: [], visits: [] });
       case 'chain/slots': { const items = (d as unknown as { items: { service: number }[] }).items; const base = Date.parse(`${d.date}T10:00:00Z`) / 1000;
         return ok({ date: d.date, slots: [{ start: base, date: d.date, time: '11:00', items: items.map((it, i) => { const s = SERVICES.find((x) => x.id === it.service)!; return { service_id: s.id, service: s.name, start: base + i * 5400, time: i ? '12:30' : '11:00', end_time: i ? '13:30' : '12:15', price: s.price, price_from: false, staff: two ? 'Jana' : null }; }) }] }); }
       case 'chain/create': { const items = (d as unknown as { items: { service: number }[] }).items; return ok({ outcome: 'ok', appointments: items.map((it, i) => ({ id: 900 + i, rev: 1, start: d.start, date: '2026-11-18', time: '11:00', status: 'confirmed', service: SERVICES.find((x) => x.id === it.service)!.name, staff_id: 1, staff: null, decide_by: null })), my: st.my }); }
@@ -123,6 +124,8 @@ export function installMockApi(): void {
           past: visits ? [{ id: 3, service_id: 2, service: 'Lash fill', date: iso(dayN(-14)), time: '10:00', price: 1000 }] : [],
           again: q.has('again') || visits ? { service_id: 2, suggest: iso(dayN(2)) } : null,
           policy: { cancel_cutoff_h: 24, horizon_days: 60 },
+          card: { studio: bare ? '' : 'Lash Studio', name: 'Anna Nováková', since: '2026-03-04', theme: (q.get('card') ?? 'rose') as 'rose', voucher_czk: q.has('wallet') ? 800 : 0, voucher_services: q.has('wallet') ? ['Lash lift'] : [],
+            loyalty: q.get('loyalty') === 'ready' ? { visits: 7, percent: 10, progress: 0, ready: 10, pending: false, new: false } : q.get('loyalty') === 'card' ? { visits: 7, percent: 10, progress: 3, ready: null, pending: false, new: false } : q.get('loyalty') === 'new' ? { visits: Number(q.get('n') ?? 7), percent: 10, progress: 0, ready: null, pending: false, new: true } : q.get('loyalty') === 'left' ? { visits: Number(q.get('n') ?? 7) + 1, percent: 10, progress: 1, ready: null, pending: false, new: false } : null },
           marketing: st.marketing, loyalty: q.get('loyalty') === 'ready' ? { visits: 7, percent: 10, progress: 0, ready: 10, pending: false } : q.get('loyalty') === 'card' ? { visits: 7, percent: 10, progress: 3, ready: null, pending: false } : null,
           privacy: { title: 'Privacy notice (draft – needs review)', text: 'We keep only what is necessary: your Telegram ID, name, phone, language and booking history.\nThe master is the data controller.' },
         });

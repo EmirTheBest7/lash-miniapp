@@ -204,3 +204,4 @@ button.person-row { gap: 12px; padding: 10px 16px; }
 .person-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 16px 12px; text-align: center; }
 .person-head h3, .person-head p { margin: 0; }
 .note.pre { white-space: pre-line; }
+.person-more { color: var(--tg-link); font-weight: 600; }

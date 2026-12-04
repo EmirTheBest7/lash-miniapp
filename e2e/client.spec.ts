@@ -220,9 +220,9 @@ test('opening the app takes ONE API call; choosing a service takes ONE more', as
 
 test('loyalty: the card shows progress; an approved discount is applied and shown on the summary', async ({ page }) => {
   await open(page, '&loyalty=card');
-  await expect(page.getByTestId('loyalty')).toContainText('Visits left until −10%: 4');
+  await expect(page.getByTestId('loyalty')).toContainText('4 more visits to −10%');
   await page.goto(`${BASE}?mock=1&loyalty=ready`);
-  await expect(page.getByText('You have 10% off your next booking.')).toBeVisible();
+  await expect(page.getByTestId('loyalty')).toContainText('You have 10% off your next booking.');
   await toSummary(page, 'Lash fill');
   await expect(page.getByText('Loyalty discount', { exact: true })).toBeVisible();
   await expect(page.getByText('−10%')).toBeVisible();
