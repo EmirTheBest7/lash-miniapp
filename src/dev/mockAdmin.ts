@@ -1,6 +1,6 @@
 // DEV / E2E ONLY: a stateful mock of the admin API (synthetic people, never real data). Follows TG-PHPBot docs/miniapp.md.
 import { addDays, isoWeekday, minutesOf, parseHm, toUtc } from '../admin/time';
-import type { Balance, BookingData, BookingPayment, PaymentsData, AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
+import type { ProfileData, Balance, BookingData, BookingPayment, PaymentsData, AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
 
 const TZ = 'Europe/Prague';
 const NOW = toUtc('2026-11-16', 12 * 60, TZ);
@@ -62,6 +62,9 @@ function sheetOf(a: AdmAppt, boss: boolean): BookingData {
   return { appointment: withPay(a), items: [{ id: a.id, service: a.service, staff_id: a.staff_id, date: '2026-11-16', time: '11:00', status: a.status, price: a.price, pay: b.state, left: b.outstanding }], balance: b, payments: list,
     ...(boss ? { commission: { enabled: 1, bp: 3333, price: a.price, studio: Math.floor((a.price * 3333 + 5000) / 10000), master: a.price - Math.floor((a.price * 3333 + 5000) / 10000), changes: 0 }, vs: '1101', notes: notes[a.id] ?? [] } : {}) };
 }
+
+const profiles: Record<number, { photo: string; languages: string; visible: boolean; notes: string; contact: string; texts: ProfileData['texts'] }> = {};
+const commission: Record<number, { on: boolean; bp: number }> = {};
 
 // a 1x1 PNG stand-in for the QR in the mock (the real PNG is produced and decode-tested on the server)
 const MOCK_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -280,6 +283,24 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       if (!to) return err(400, 'bad_request');
       Object.assign(a, { status: to === 'cancelled' ? 'cancelled_master' : to, rev: a.rev + 1 });
       return ok({ outcome: 'ok', appointment: a });
+    }
+    case 'admin/profile': case 'admin/profile/save': {
+      const p = state.staff.find((x) => x.id === d.staff);
+      if (!p || !can(p.id)) return err(404, 'not_found');
+      if (route === 'admin/profile/save') {
+        if (!owner) return err(403, 'forbidden');
+        profiles[p.id] = { photo: d.photo, languages: d.languages, visible: d.visible, texts: d.texts, notes: d.notes, contact: d.contact };
+        Object.assign(p, { name: d.name || p.name, photo: d.photo, visible: d.visible });
+      }
+      const x = profiles[p.id] ?? { photo: '', languages: '', visible: true, notes: '', contact: '', texts: Object.fromEntries(['cs', 'en', 'ru', 'uk'].map((l) => [l, { title: '', bio: '', description: '', experience: '', qualifications: '' }])) as ProfileData['texts'] };
+      const preview = { id: p.id, name: p.name, color: p.color, photo: x.photo, title: x.texts.en.title, bio: x.texts.en.bio, description: x.texts.en.description, experience: x.texts.en.experience, qualifications: x.texts.en.qualifications, languages: x.languages, services: [] };
+      return ok({ staff: p.id, name: p.name, photo: x.photo, languages: x.languages, visible: x.visible, texts: x.texts, preview, ...(owner ? { private: { notes: x.notes, contact: x.contact } } : {}) });
+    }
+    case 'admin/photo/check': return owner ? ok({ result: String(d.url).startsWith('https://') ? (String(d.url).includes('page') ? 'type' : 'ok') : 'url' }) : err(403, 'forbidden');
+    case 'admin/commission': case 'admin/commission/save': {
+      if (!owner) return err(403, 'forbidden');
+      if (route === 'admin/commission/save') { commission[d.staff] = { on: d.on, bp: d.bp }; const p = state.staff.find((x) => x.id === d.staff); if (p) p.commission = d.on ? d.bp : null; }
+      return ok({ staff: d.staff, ...(commission[d.staff] ?? { on: false, bp: 0 }) });
     }
     case 'admin/staff/save': {
       if (!owner) return err(403, 'forbidden');

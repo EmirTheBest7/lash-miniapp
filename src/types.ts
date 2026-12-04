@@ -6,7 +6,9 @@ export interface Service { id: number; name: string; description: string; durati
 export interface Category { id: number; name: string; services: Service[] }
 export interface Addon { id: number; name: string; duration_min: number; price: number }
 export type ApptStatus = 'pending' | 'pending_deposit' | 'confirmed';
-export interface Staff { id: number; name: string; bio: string; color: string }
+export interface Staff { id: number; name: string; bio: string; color: string; title?: string; photo?: string }
+export type Person = Staff;
+export interface PersonProfile extends Staff { description: string; experience: string; qualifications: string; languages: string; services: { id: number; name: string; price: number; price_from: boolean; duration_min: number }[] }
 export interface PayOffer { mode: 'optional' | 'required'; bank: boolean; card: boolean; full: boolean; deposit: boolean; percent: number; test: boolean }
 export interface PayRow { status: 'awaiting' | 'reported' | 'received' | 'refund_due' | 'refunded' | 'cancelled'; method: 'bank' | 'card'; kind: 'deposit' | 'full'; amount: number }
 export interface Appt { id: number; rev: number; service_id: number; service: string; staff_id: number; staff: string | null; start: number; date: string; time: string; duration_min: number; status: ApptStatus; decide_by: string | null; can_change: boolean; price?: number; address_visible?: boolean; payment?: PayRow | null }
@@ -21,6 +23,7 @@ export interface Bootstrap {
   me: Me; config: Config; start_param: string | null;
   categories: Category[]; addons: Addon[]; my: Appt[];
   again: { service_id: number; suggest: string } | null;
+  team?: number;
   policy: { cancel_cutoff_h: number; horizon_days: number };
   privacy: { title: string; text: string };
   marketing: boolean;

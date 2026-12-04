@@ -80,7 +80,9 @@ export function installMockApi(): void {
   const ADDONS = [{ id: 5, name: 'Lash tint', duration_min: 15, price: 150 }];
   const dur = (d: { service: number; addons?: number[] }) => (SERVICES.find((s) => s.id === d.service)?.duration_min ?? 60) + (d.addons ?? []).length * 15;
   const two = q.get('staff') === '2';                       // ?staff=2: a studio with two people (Jana, Eva); the default is a solo master
-  const PEOPLE = [{ id: 1, name: 'Jana', bio: 'Senior lash artist', color: '#d4547a' }, { id: 2, name: 'Eva', bio: 'Lifting and tinting', color: '#3b82c4' }];
+  const PEOPLE = [{ id: 1, name: 'Jana', bio: 'Senior lash artist', color: '#d4547a', title: 'Lash artist', photo: 'https://img.example.test/jana.png' }, { id: 2, name: 'Eva', bio: 'Lifting and tinting', color: '#3b82c4', title: '', photo: '' }];
+  const profileOf = (id: number) => ({ ...PEOPLE.find((p) => p.id === id)!, description: 'Classic and volume lashes.', experience: '5 years', qualifications: 'Certified', languages: 'cs, en',
+    services: SERVICES.filter((s) => id !== 2 || s.id !== 3).map((s) => ({ id: s.id, name: s.name, price: s.price, price_from: s.price_from, duration_min: s.duration_min })) });
   const apptFrom = (a: Appt) => ({ id: a.id, rev: a.rev, start: a.start, date: a.date, time: a.time, status: a.status, service: a.service, staff_id: a.staff_id, staff: a.staff, decide_by: a.decide_by });
 
   // ?next=1 an upcoming visit (&adr=1 its address is released)  ?returning=1 past visits  ?bare=1 no studio name / links  ?nosvc=1 no public services
@@ -99,6 +101,8 @@ export function installMockApi(): void {
     const ok = (data: unknown) => ({ ok: true as const, data });
     const err = (status: number, code: string) => ({ ok: false as const, status, error: { code } });
     switch (route) {
+      case 'staff/list': return ok({ staff: two ? PEOPLE : [] });
+      case 'staff/profile': { const id = (d as unknown as { staff: number }).staff; return two && PEOPLE.some((p) => p.id === id) ? ok(profileOf(id)) : err(404, 'not_found'); }
       case 'bootstrap':
         if ((d as unknown as { auto?: boolean }).auto && (q.get('role') ?? 'client') !== 'client') {
           const a = adminMock('admin/bootstrap', {}, { two, role: q.get('role') ?? 'client', noTranslate: q.has('notranslate'), aiph: q.has('aiph'), lang: q.get('lang') ?? 'en' });
@@ -108,7 +112,7 @@ export function installMockApi(): void {
           me: { id: 1, name: 'Anna Nováková', username: 'anna_n', role: asClient ? 'client' : q.get('role') ?? 'client', staff: (q.get('role') ?? 'client') !== 'client', lang: st.lang, phone_set: st.phone, privacy_accepted: st.privacy },
           config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', logo_rev: logoMock.rev || (q.has('logo') ? 1 : 0), currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
           start_param: null, categories: q.has('nosvc') ? [] : [{ id: 1, name: 'Lashes', services: SERVICES }], addons: ADDONS, my: st.my,
-          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], studio, payments: q.get('pay') ? { mode: q.get('pay'), bank: true, card: true, full: true, deposit: true, percent: 30, test: false } : null,
+          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], team: two ? 2 : 0, studio, payments: q.get('pay') ? { mode: q.get('pay'), bank: true, card: true, full: true, deposit: true, percent: 30, test: false } : null,
           vouchers: q.has('nogift') ? null : { chat: 'https://t.me/example_studio_bot', bank: !q.has('nobank'), min: 100, pending: q.has('gift') ? 'WXYZ' : null },
           past: visits ? [{ id: 3, service_id: 2, service: 'Lash fill', date: iso(dayN(-14)), time: '10:00', price: 1000 }] : [],
           again: q.has('again') || visits ? { service_id: 2, suggest: iso(dayN(2)) } : null,

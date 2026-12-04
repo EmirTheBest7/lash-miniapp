@@ -235,5 +235,14 @@
   "pay.s_refunded": "Возвращено: {amount}",
   "pay.s_cancelled": "Отменено",
   "gift.ask_note": "Мастер свяжется с вами.",
-  "mode.try": "Пробная запись: ваши права"
+  "mode.try": "Пробная запись: ваши права",
+  "pick.profile": "Профиль",
+  "team.any": "Любой свободный",
+  "team.any_note": "Первый свободный мастер",
+  "team.title": "Наши мастера",
+  "team.choose": "Выбрать",
+  "team.experience": "Опыт",
+  "team.qualifications": "Квалификация",
+  "team.languages": "Языки",
+  "team.services": "Услуги и цены"
 }

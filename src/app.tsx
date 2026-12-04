@@ -35,6 +35,9 @@ export function App() {
   const [trying, setTrying] = useState(false);
   const tryRef = useRef(false);
   const [Admin, setAdmin] = useState<ComponentType<{ onClientView: () => void; onTryBooking: () => void; initial?: AdminBoot }> | null>(null);
+  const [Team, setTeam] = useState<typeof import('./screens/Team') | null>(null);
+  const wantsTeam = stack.some((s) => s.k === 'team');
+  useEffect(() => { if (wantsTeam && !Team) void import('./screens/Team').then((m) => setTeam(() => m)); }, [wantsTeam]);
   const staffRole = state.k === 'ready' && state.boot.me.role !== 'client';
   const staffNow = staffRole || state.k === 'staff';
   useEffect(() => { if (staffNow && !clientView && !Admin) void import('./admin/admin').then((m) => setAdmin(() => m.AdminApp)); }, [staffNow, clientView]);
@@ -103,8 +106,9 @@ export function App() {
       {staffClient && <div class="cm-banner" data-testid="cm-banner"><span>{t('mode.banner')}</span><button onClick={() => switchMode(false)}>{t('mode.exit')}</button></div>}
       {trying && <div class="cm-banner" data-testid="try-banner"><span>{t('mode.try')}</span><button onClick={() => setTry(false)}>{t('mode.exit')}</button></div>}
       {top.k === 'home' && <Home ctx={ctx} />}
-      {top.k === 'services' && <Services ctx={ctx} />}
-      {top.k === 'pick' && <Pick key={stack.length + ':' + top.service + (top.move?.id ?? '')} ctx={ctx} service={top.service} addons={top.addons} move={top.move} prefer={top.prefer} />}
+      {top.k === 'services' && <Services key={top.staff ?? 0} ctx={ctx} staff={top.staff} />}
+      {top.k === 'team' && (Team ? <Team.TeamScreen ctx={ctx} /> : <div class="page"><Skeleton lines={4} /></div>)}
+      {top.k === 'pick' && <Pick key={stack.length + ':' + top.service + (top.move?.id ?? '')} ctx={ctx} service={top.service} addons={top.addons} move={top.move} prefer={top.prefer} staff={top.staff} />}
       {top.k === 'summary' && <Summary key={top.slot.start + ':' + stack.length} ctx={ctx} service={top.service} addons={top.addons} slot={top.slot} quote={top.quote} move={top.move} staff={top.staff} />}
       {top.k === 'done' && <Done ctx={ctx} kind={top.kind} when={top.when} service={top.service} staff={top.staff} decideBy={top.decideBy} notes={top.notes} appt={top.appt} payment={top.payment} />}
       {top.k === 'appts' && <Appts ctx={ctx} />}

@@ -235,5 +235,14 @@
   "pay.s_refunded": "Returned: {amount}",
   "pay.s_cancelled": "Cancelled",
   "gift.ask_note": "The master will contact you.",
-  "mode.try": "Test booking: your own rights"
+  "mode.try": "Test booking: your own rights",
+  "pick.profile": "Profile",
+  "team.any": "Anyone free",
+  "team.any_note": "The first free person",
+  "team.title": "Our team",
+  "team.choose": "Choose",
+  "team.experience": "Experience",
+  "team.qualifications": "Qualifications",
+  "team.languages": "Languages",
+  "team.services": "Services and prices"
 }

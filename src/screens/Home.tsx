@@ -47,6 +47,10 @@ function StudioHead({ ctx }: { ctx: Ctx }) {
   );
 }
 
+function TeamCell({ ctx }: { ctx: Ctx }) {
+  return ctx.boot.team ? <Cell icon="user" title={t('team.title')} chevron onClick={() => ctx.push({ k: 'team' })} /> : null;
+}
+
 function Newcomer({ ctx }: { ctx: Ctx }) {
   const all = allServices(ctx);
   const ids = ctx.boot.popular ?? all.slice(0, 3).map((s) => s.id);
@@ -65,6 +69,7 @@ function Newcomer({ ctx }: { ctx: Ctx }) {
           <Section title={t('home.popular')}>
             {popular.map((s) => <Cell title={s.name} subtitle={serviceLine(s)} chevron onClick={() => ctx.push({ k: 'pick', service: s.id, addons: [] })} />)}
             <Cell icon="list" title={t('home.all')} chevron onClick={() => ctx.push({ k: 'services' })} />
+            <TeamCell ctx={ctx} />
           </Section>
         </>
       )}
@@ -123,6 +128,7 @@ function Returning({ ctx }: { ctx: Ctx }) {
       {all.length > 0 && <div class="cta"><Button onClick={book}>{t('home.book_more')}</Button></div>}
       <Section>
         {all.length > 0 && <Cell icon="list" title={t('home.all')} chevron onClick={() => ctx.push({ k: 'services' })} />}
+        <TeamCell ctx={ctx} />
         <Cell icon="chat" title={t('home.ask')} chevron onClick={() => void writeMaster(ctx)} />
       </Section>
       <VoucherRow ctx={ctx} />

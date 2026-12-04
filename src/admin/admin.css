@@ -158,3 +158,5 @@ body:has(.fallback-bar) .toast { bottom: calc(var(--safe-bottom, 0px) + 84px); }
 .fold-head .chev { transition: transform .15s; }
 .fold-head .chev.down { transform: rotate(90deg); }
 .sheet.full { top: 0; max-height: 100%; border-radius: 0; }
+.team-card .grow .c-sub { white-space: normal; }
+.team-card { padding: 10px 16px; }

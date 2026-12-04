@@ -2,7 +2,9 @@ import { useState } from 'preact/hooks';
 import { api, newOpId } from '../api';
 import { t } from '../i18n';
 import { haptic } from '../tg';
-import { Button, Cell, Section, Switch } from '../ui/components';
+import { Button, Cell, Section, Segmented, Switch } from '../ui/components';
+import { PersonPhoto } from '../ui/Person';
+import { CommissionBox, PublicProfile } from './StaffProfile';
 import { Icon } from '../ui/Icon';
 import { PALETTE, colorOf } from './Calendar';
 import type { AdminBoot, StaffRow } from './types';
@@ -20,14 +22,20 @@ function summary(s: StaffRow): string {
 
 export function StaffTab({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void> }) {
   const [editing, setEditing] = useState<StaffRow | 'new' | null>(null);
-  if (editing) return <Editor boot={boot} initial={editing === 'new' ? null : editing} toast={toast} onClose={async (changed) => { setEditing(null); if (changed) await reloadBoot(); }} />;
+  if (editing) return <Editor boot={boot} initial={editing === 'new' ? null : editing} toast={toast} reloadBoot={reloadBoot} onClose={async (changed) => { setEditing(null); if (changed) await reloadBoot(); }} />;
   return (
     <div class="page">
       <h1 class="large">{t('adm.tab_staff')}</h1>
       <Section footer={boot.staff.length > 1 || boot.can_manage ? t('adm.staff_note') : undefined}>
         {boot.staff.map((s, i) => (
-          <Cell title={`${s.name || t('staff.default')}${s.mine ? ' · ' + t('adm.me') : ''}${s.admin ? ' · ' + t('adm.admin_badge') : ''}`} subtitle={s.active ? summary(s) : t('adm.inactive')} chevron
-            after={<span class="dot" style={{ '--c': colorOf(s, i) }} />} onClick={() => setEditing(s)} />
+          <button class="person-row team-card" data-testid={`staff-${s.id}`} onClick={() => setEditing(s)}>
+            <PersonPhoto url={s.photo} name={s.name || t('staff.default')} size={44} />
+            <span class="grow">
+              <b>{`${s.name || t('staff.default')}${s.mine ? ' · ' + t('adm.me') : ''}${s.admin ? ' · ' + t('adm.admin_badge') : ''}`}</b>
+              <span class="c-sub">{[s.active ? summary(s) : t('adm.inactive'), s.visible === false ? t('adm.pf_hidden') : '', boot.can_manage ? (s.commission != null ? t('adm.cm_short', { p: s.commission / 100 }) : t('adm.cm_none')) : ''].filter(Boolean).join(' · ')}</span>
+            </span>
+            <span class="dot" style={{ '--c': colorOf(s, i) }} />
+          </button>
         ))}
         {boot.can_manage && <Cell icon="plus" title={t('adm.add_staff')} chevron onClick={() => setEditing('new')} />}
       </Section>
@@ -35,7 +43,7 @@ export function StaffTab({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: 
   );
 }
 
-function Editor({ boot, initial, toast, onClose }: { boot: AdminBoot; initial: StaffRow | null; toast: (s: string) => void; onClose: (changed: boolean) => void | Promise<void> }) {
+function Editor({ boot, initial, toast, reloadBoot, onClose }: { boot: AdminBoot; initial: StaffRow | null; toast: (s: string) => void; reloadBoot: () => Promise<void>; onClose: (changed: boolean) => void | Promise<void> }) {
   const own = boot.can_manage;
   const [name, setName] = useState(initial?.name ?? '');
   const [bio, setBio] = useState(initial?.bio ?? '');
@@ -48,6 +56,7 @@ function Editor({ boot, initial, toast, onClose }: { boot: AdminBoot; initial: S
   const [weekly, setWeekly] = useState<Record<string, [string, string][]>>(initial ? JSON.parse(JSON.stringify(initial.weekly)) : JSON.parse(JSON.stringify(boot.staff[0]?.weekly ?? {})));
   const [busy, setBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [tab, setTab] = useState<'setup' | 'profile' | 'commission'>('setup');
   const id = initial?.id;
 
   const setDay = (d: number, v: [string, string][]) => setWeekly((w) => ({ ...w, [String(d)]: v }));
@@ -93,6 +102,13 @@ function Editor({ boot, initial, toast, onClose }: { boot: AdminBoot; initial: S
   return (
     <div class="page">
       <h1 class="large">{initial ? initial.name || t('staff.default') : t('adm.add_staff')}</h1>
+      {initial && (
+        <Segmented value={tab} onChange={setTab} options={(['setup', 'profile', ...(own ? ['commission' as const] : [])] as const).map((k) => ({ value: k, label: t(`adm.stab_${k}`) }))} />
+      )}
+      {initial && tab === 'profile' && <PublicProfile staff={initial.id} canEdit={own} toast={toast} reloadBoot={reloadBoot} />}
+      {initial && tab === 'commission' && <CommissionBox staff={initial.id} price={boot.services.find((s) => !s.is_addon && s.price > 0)?.price ?? 1800} toast={toast} reloadBoot={reloadBoot} />}
+      {initial && tab !== 'setup' && <Button secondary onClick={() => void onClose(true)}>{t('short.done')}</Button>}
+      {tab === 'setup' && (<>
       {own && (
         <>
           <Section title={t('adm.profile')}>
@@ -137,6 +153,7 @@ function Editor({ boot, initial, toast, onClose }: { boot: AdminBoot; initial: S
       <Button onClick={() => void save()} disabled={busy || (own && !initial && !name.trim())}>{busy ? '…' : t('adm.save')}</Button>
       <Button secondary onClick={() => void onClose(false)}>{t('short.cancel')}</Button>
       {own && initial && <Button secondary onClick={() => void remove()} disabled={busy}>{confirmDel ? t('adm.delete_confirm') : t('adm.delete')}</Button>}
+      </>)}
     </div>
   );
 }

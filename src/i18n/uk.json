@@ -235,5 +235,14 @@
   "pay.s_refunded": "Повернено: {amount}",
   "pay.s_cancelled": "Скасовано",
   "gift.ask_note": "Майстер зв'яжеться з вами.",
-  "mode.try": "Пробний запис: ваші права"
+  "mode.try": "Пробний запис: ваші права",
+  "pick.profile": "Профіль",
+  "team.any": "Будь-хто вільний",
+  "team.any_note": "Перший вільний майстер",
+  "team.title": "Наші майстри",
+  "team.choose": "Обрати",
+  "team.experience": "Досвід",
+  "team.qualifications": "Кваліфікація",
+  "team.languages": "Мови",
+  "team.services": "Послуги та ціни"
 }

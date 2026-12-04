@@ -17,8 +17,8 @@ test('two people: choose a specialist (or Any), it is sent to the API, shown in 
   await page.getByRole('button', { name: /Lash fill/ }).click();
   const staff = page.getByTestId('staff');
   await expect(staff.getByRole('button', { name: 'Any' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(staff.getByRole('button', { name: 'Jana' })).toBeVisible();
-  await staff.getByRole('button', { name: 'Eva' }).click();
+  await expect(staff.getByRole('button', { name: 'Jana', exact: true })).toBeVisible();
+  await staff.getByRole('button', { name: 'Eva', exact: true }).click();
   await expect(page.getByText('Lifting and tinting')).toBeVisible();
   await page.getByRole('button', { name: '11:00', exact: true }).click();
   await page.getByRole('button', { name: 'Continue' }).click();

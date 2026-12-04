@@ -7,10 +7,11 @@ import type { Ctx } from '../nav';
 import { haptic } from '../tg';
 import type { Appt, Availability, Slot, StripDay, Staff } from '../types';
 import { Cell, Chip, Empty, MainAction, Section, Sheet, Skeleton, Switch } from '../ui/components';
+import { PersonPhoto } from '../ui/Person';
 
 type SlotsRes = { date: string; slots: Slot[] };
 
-export function Pick({ ctx, service, addons: initialAddons, move, prefer }: { ctx: Ctx; service: number; addons: number[]; move?: Appt; prefer?: string }) {
+export function Pick({ ctx, service, addons: initialAddons, move, prefer, staff: wanted }: { ctx: Ctx; service: number; addons: number[]; move?: Appt; prefer?: string; staff?: number }) {
   const { boot } = ctx;
   const svc = boot.categories.flatMap((c) => c.services).find((s) => s.id === service);
   const [addons, setAddons] = useState<number[]>(initialAddons);
@@ -24,9 +25,12 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer }: { ct
   const [busy, setBusy] = useState(true);
   const [full, setFull] = useState<string | null>(null);
   const [staffOpts, setStaffOpts] = useState<Staff[]>([]);
-  const [staffSel, setStaffSel] = useState(0);                     // 0 = any available; only offered when there is a real choice (2+)
+  const [staffSel, setStaffSel] = useState(wanted ?? 0);            // 0 = any available; only offered when there is a real choice (2+)
+  const [profile, setProfile] = useState<number | null>(null);
+  const [Sheets, setSheets] = useState<typeof import('./Team') | null>(null);      // the profile is a lazy chunk
+  const openProfile = (id: number) => { setProfile(id); if (!Sheets) void import('./Team').then((m) => setSheets(() => m)); };
   const today = todayIso(boot.config.server_time, boot.config.tz);
-  useBack(() => ctx.pop());
+  useBack(() => (profile !== null ? setProfile(null) : ctx.pop()));
 
   const excl = move ? { exclude: move.id } : staffSel > 0 ? { staff: staffSel } : {};
   useEffect(() => {
@@ -92,11 +96,22 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer }: { ct
       )}
       {!move && staffOpts.length >= 2 && (
         <Section title={t('pick.staff')}>
-          <div class="chips" data-testid="staff">
-            <Chip label={t('short.any')} selected={staffSel === 0} onClick={() => setStaffSel(0)} />
-            {staffOpts.map((p) => <Chip label={p.name} selected={staffSel === p.id} onClick={() => setStaffSel(p.id)} />)}
+          <div data-testid="staff">
+            <div class={`person-row${staffSel === 0 ? ' on' : ''}`}>
+              <button class="person-pick" aria-label={t('short.any')} aria-pressed={staffSel === 0} onClick={() => { haptic.select(); setStaffSel(0); }}>
+                <span class="photo any" aria-hidden="true">★</span><span class="grow"><b>{t('team.any')}</b><span class="c-sub">{t('team.any_note')}</span></span>
+              </button>
+            </div>
+            {staffOpts.map((p) => (
+              <div class={`person-row${staffSel === p.id ? ' on' : ''}`}>
+                <button class="person-pick" aria-label={p.name} aria-pressed={staffSel === p.id} onClick={() => { haptic.select(); setStaffSel(p.id); }}>
+                  <PersonPhoto url={p.photo} name={p.name} />
+                  <span class="grow"><b>{p.name}</b><span class="c-sub">{[p.title, p.bio].filter(Boolean).join(' · ')}</span></span>
+                </button>
+                <button class="link person-more" aria-label={`${t('pick.profile')}: ${p.name}`} onClick={() => openProfile(p.id)}>{t('pick.profile')}</button>
+              </div>
+            ))}
           </div>
-          {staffSel > 0 && staffOpts.find((p) => p.id === staffSel)?.bio && <div class="note">{staffOpts.find((p) => p.id === staffSel)!.bio}</div>}
         </Section>
       )}
       <Section title={t('pick.days')}>
@@ -120,7 +135,8 @@ export function Pick({ ctx, service, addons: initialAddons, move, prefer }: { ct
           </div>
         </Section>
       ))}
-      <MainAction text={t('btn.continue')} enabled={!!sel} hidden={addonsOpen || full !== null} onClick={() => sel && ctx.push({ k: 'summary', service, addons, slot: sel, quote, move, staff: staffOpts.find((p) => p.id === staffSel) })} />
+      <MainAction text={t('btn.continue')} enabled={!!sel} hidden={addonsOpen || full !== null || profile !== null} onClick={() => sel && ctx.push({ k: 'summary', service, addons, slot: sel, quote, move, staff: staffOpts.find((p) => p.id === staffSel) })} />
+      {Sheets && <Sheets.ProfileSheet staff={profile} onClose={() => setProfile(null)} onChoose={(id) => { setStaffSel(id); setProfile(null); }} />}
       <Sheet open={addonsOpen} onClose={() => setAddonsOpen(false)} title={t('pick.addons_sheet')}>
         <Section>
           {addonList.map((a) => (

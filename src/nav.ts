@@ -2,10 +2,11 @@ import type { Appt, Bootstrap, Quote, Slot, Staff } from './types';
 
 export type Screen =
   | { k: 'home' }
-  | { k: 'pick'; service: number; addons: number[]; move?: Appt; prefer?: string }
+  | { k: 'pick'; service: number; addons: number[]; move?: Appt; prefer?: string; staff?: number }
   | { k: 'summary'; service: number; addons: number[]; slot: Slot; quote: Quote | null; move?: Appt; staff?: Staff }
   | { k: 'done'; kind: 'confirmed' | 'pending' | 'moved'; when: { date: string; time: string }; service: string; staff: string | null; decideBy: string | null; notes?: string[]; appt?: number; payment?: import('./types').PayRow | null }
-  | { k: 'services' }
+  | { k: 'services'; staff?: number }
+  | { k: 'team' }
   | { k: 'appts' }
   | { k: 'profile' };
 

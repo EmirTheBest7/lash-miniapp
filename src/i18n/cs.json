@@ -235,5 +235,14 @@
   "pay.s_refunded": "Vráceno: {amount}",
   "pay.s_cancelled": "Zrušeno",
   "gift.ask_note": "Mistrová se vám ozve.",
-  "mode.try": "Zkušební rezervace: vaše práva"
+  "mode.try": "Zkušební rezervace: vaše práva",
+  "pick.profile": "Profil",
+  "team.any": "Kdokoli volný",
+  "team.any_note": "První volný",
+  "team.title": "Náš tým",
+  "team.choose": "Vybrat",
+  "team.experience": "Zkušenosti",
+  "team.qualifications": "Kvalifikace",
+  "team.languages": "Jazyky",
+  "team.services": "Služby a ceny"
 }
