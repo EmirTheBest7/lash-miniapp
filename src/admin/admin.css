@@ -130,7 +130,7 @@ body:has(.fallback-bar) .toast { bottom: calc(var(--safe-bottom, 0px) + 84px); }
 .ev.st-pending { border-left: 5px dashed var(--wait); }
 .ev.st-cancelled { border-left: 5px solid var(--off); background: color-mix(in srgb, var(--off) 14%, var(--tg-section-bg)); z-index: 1; opacity: .75; }
 .ev.st-cancelled b, .ev.st-cancelled span { text-decoration: line-through; }
-.ev b { padding-right: 38px; }
+.ev b { padding-right: 52px; }
 .ev span.ev-marks { position: absolute; top: 2px; right: 3px; display: flex; gap: 2px; color: inherit; }
 .ev-pay, .ev-who { font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; min-width: 15px; padding: 0 3px; border-radius: 8px; text-align: center; display: inline-block; }
 .ev-who { background: color-mix(in srgb, var(--c) 80%, #000); color: #fff; }
@@ -160,3 +160,6 @@ body:has(.fallback-bar) .toast { bottom: calc(var(--safe-bottom, 0px) + 84px); }
 .sheet.full { top: 0; max-height: 100%; border-radius: 0; }
 .team-card .grow .c-sub { white-space: normal; }
 .team-card { padding: 10px 16px; }
+.ev-health { font-style: normal; font-size: 11px; line-height: 15px; min-width: 15px; text-align: center; border-radius: 4px; background: #cc79a7; color: #200014; display: inline-block; }
+.ev-noanswer { width: 9px; height: 9px; margin: 3px; border-radius: 50%; background: var(--off); display: inline-block; }
+.hl-banner { display: flex; flex-direction: column; gap: 2px; margin: 0 16px 10px; padding: 10px 12px; border-radius: 12px; border: 2px solid #cc79a7; background: color-mix(in srgb, #cc79a7 16%, transparent); }

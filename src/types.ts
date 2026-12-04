@@ -8,6 +8,7 @@ export interface Addon { id: number; name: string; duration_min: number; price: 
 export type ApptStatus = 'pending' | 'pending_deposit' | 'confirmed';
 export interface Staff { id: number; name: string; bio: string; color: string; title?: string; photo?: string }
 export type Person = Staff;
+export interface HealthData { options: { id: number; name: string }[]; mine: { state: 'none' | 'has'; ids: number[]; note: string } | null }
 export interface PersonProfile extends Staff { description: string; experience: string; qualifications: string; languages: string; services: { id: number; name: string; price: number; price_from: boolean; duration_min: number }[] }
 export interface PayOffer { mode: 'optional' | 'required'; bank: boolean; card: boolean; full: boolean; deposit: boolean; percent: number; test: boolean }
 export interface PayRow { status: 'awaiting' | 'reported' | 'received' | 'refund_due' | 'refunded' | 'cancelled'; method: 'bank' | 'card'; kind: 'deposit' | 'full'; amount: number }
@@ -24,6 +25,7 @@ export interface Bootstrap {
   categories: Category[]; addons: Addon[]; my: Appt[];
   again: { service_id: number; suggest: string } | null;
   team?: number;
+  intake_done?: boolean;
   policy: { cancel_cutoff_h: number; horizon_days: number };
   privacy: { title: string; text: string };
   marketing: boolean;

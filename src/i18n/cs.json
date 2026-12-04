@@ -244,5 +244,20 @@
   "team.experience": "Zkušenosti",
   "team.qualifications": "Kvalifikace",
   "team.languages": "Jazyky",
-  "team.services": "Služby a ceny"
+  "team.services": "Služby a ceny",
+  "health.title": "Alergie",
+  "health.q": "Máte alergie?",
+  "health.none": "Nemám alergie",
+  "health.note": "Něco dalšího, co máme vědět",
+  "health.consent": "Souhlasím se zpracováním údajů o alergiích pro bezpečné provedení služby",
+  "health.who": "Vidíte to jen vy, majitel studia a váš mistr. Bez souhlasu se nic neuloží.",
+  "health.save": "Uložit a pokračovat",
+  "health.save_only": "Uložit",
+  "health.skip": "Pokračovat bez odpovědi",
+  "health.saved": "Uloženo",
+  "health.delete": "Smazat odpověď o alergiích",
+  "health.delete_confirm": "Smazat odpověď a odvolat souhlas?",
+  "health.deleted": "Smazáno",
+  "health.answered": "Vyplněno, klepněte pro úpravu",
+  "health.not_answered": "Nevyplněno"
 }

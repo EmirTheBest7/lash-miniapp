@@ -64,7 +64,7 @@ test('booking sheet for a master: no commission, no notes, no money buttons', as
   await expect(page.getByRole('button', { name: 'Payment received' })).toHaveCount(0);
 });
 
-test('client: master list with Anyone first, a profile sheet over the step that keeps the choices, a broken photo shows initials', async ({ page }) => {
+test('client: master list with Anyone first, a profile sheet over the step that keeps the choices, a missing or broken photo shows the profile icon', async ({ page }) => {
   await blockTelegramScript(page);
   await page.route('https://img.example.test/**', (r) => r.abort());
   await page.setViewportSize({ width: 320, height: 700 });
@@ -73,7 +73,7 @@ test('client: master list with Anyone first, a profile sheet over the step that 
   await page.getByRole('button', { name: /Lash fill/ }).first().click();
   const staff = page.getByTestId('staff');
   await expect(staff.getByRole('button', { name: 'Any' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(staff.getByTestId('photo-initials')).toHaveCount(2);
+  await expect(staff.getByTestId('photo-none')).toHaveCount(2);
   await staff.getByRole('button', { name: 'Profile: Eva' }).click();
   await expect(page.getByTestId('profile-view')).toContainText('Certified');
   await page.getByRole('button', { name: 'Choose' }).click();
@@ -115,4 +115,56 @@ test('team: cards, public profile with a checked photo and preview, commission w
   await page.getByLabel('Studio share, %').fill('33,33');
   await expect(page.getByTestId('cm-preview')).toContainText(/600.*1\s?200.*1\s?800/);
   await noOverflow(page);
+});
+
+test('client: the allergy question before the first booking; nothing without consent; skipping stores nothing', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(`${BASE}?mock=1&intake=new`);
+  await page.getByRole('button', { name: 'Book', exact: true }).click();
+  await page.getByRole('button', { name: /Lash fill/ }).first().click();
+  await page.locator('[data-testid^="slots-"] button').first().click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByTestId('health')).toBeVisible();
+  const save = page.getByRole('button', { name: 'Save and continue' });
+  await page.getByRole('switch', { name: 'Latex' }).click();
+  await expect(save).toBeDisabled();
+  await page.getByRole('switch', { name: /I agree to the processing/ }).click();
+  await expect(save).toBeEnabled();
+  await page.getByRole('switch', { name: 'No allergies' }).click();
+  await expect(page.getByRole('switch', { name: 'Latex' })).not.toBeChecked();
+  await noOverflow(page);
+  await save.click();
+  await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toBeVisible();
+  const calls = await page.evaluate(() => (window as unknown as { __mockCalls: { route: string }[] }).__mockCalls.map((c) => c.route));
+  expect(calls).toContain('health/save');
+});
+
+test('admin: allergy marker on the calendar, a banner and section on the sheet, and the editable list', async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId('ev-11').locator('.ev-health')).toBeVisible();
+  await expect(page.getByTestId('ev-12').locator('.ev-noanswer')).toBeVisible();
+  await expect(page.getByTestId('ev-13').locator('.ev-health, .ev-noanswer')).toHaveCount(0);
+  await page.getByTestId('ev-11').click();
+  await expect(page.getByTestId('hl-banner')).toContainText('Latex');
+  await page.locator('.sheet-back.open').click({ position: { x: 8, y: 8 } });
+  await page.getByRole('tab', { name: 'Services' }).click();
+  await page.getByRole('button', { name: 'Allergy list' }).click();
+  await page.getByRole('button', { name: 'Add an entry' }).click();
+  await page.getByLabel('EN', { exact: true }).fill('Pollen');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('dialog').getByText('Pollen')).toBeVisible();
+});
+
+test('admin: records a client\'s allergies from the booking, only after confirming the client agreed', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('ev-12').click();
+  await page.getByTestId('fold-allergy').getByRole('button').first().click();
+  await page.getByRole('button', { name: 'Edit the answer' }).click();
+  const form = page.getByTestId('allergy-edit');
+  await form.getByRole('switch', { name: 'Latex' }).click();
+  await expect(form.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await form.getByRole('switch', { name: 'The client agreed to this being stored' }).click();
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByTestId('hl-banner')).toContainText('Latex');
 });

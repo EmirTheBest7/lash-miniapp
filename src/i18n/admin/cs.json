@@ -706,5 +706,18 @@
   "adm.cm_pct": "Podíl studia, %",
   "adm.cm_new_only": "Platí jen pro nové rezervace.",
   "adm.cm_short": "studio {p} %",
-  "adm.cm_none": "bez provize"
+  "adm.cm_none": "bez provize",
+  "adm.bk_health": "Alergie",
+  "adm.hl_has": "ano",
+  "adm.hl_none": "Bez alergií",
+  "adm.hl_unknown": "neuvedeno",
+  "adm.hl_unknown_note": "Neuvedeno: zeptejte se před službou.",
+  "adm.leg_allergy": "Alergie: otevřete rezervaci",
+  "adm.leg_noanswer": "Šedá tečka: alergie neuvedeny",
+  "adm.al_title": "Seznam alergií",
+  "adm.al_add": "Přidat položku",
+  "adm.al_active": "Nabízet klientům",
+  "adm.al_off": "Vypnuto",
+  "adm.hl_edit": "Upravit odpověď",
+  "adm.hl_agreed": "Klient souhlasí s uložením"
 }

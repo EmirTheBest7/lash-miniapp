@@ -191,7 +191,8 @@ body:has(.fallback-bar) .sheet { padding-bottom: calc(var(--safe-bottom, 0px) + 
 
 /* people */
 .photo { border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; overflow: hidden; background: color-mix(in srgb, var(--tg-hint) 25%, transparent); }
-.photo .avatar { width: 100%; height: 100%; }
+.photo.none { color: var(--tg-hint); }
+.photo.none .icon { width: 58%; height: 58%; }
 .photo.any { width: 40px; height: 40px; color: var(--tg-accent); font-size: 18px; }
 .person-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 12px 0 0; background: none; border: 0; border-left: 3px solid transparent; color: var(--tg-text); font: inherit; text-align: left; }
 button.person-row { gap: 12px; padding: 10px 16px; }

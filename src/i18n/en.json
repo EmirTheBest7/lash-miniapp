@@ -244,5 +244,20 @@
   "team.experience": "Experience",
   "team.qualifications": "Qualifications",
   "team.languages": "Languages",
-  "team.services": "Services and prices"
+  "team.services": "Services and prices",
+  "health.title": "Allergies",
+  "health.q": "Do you have any allergies?",
+  "health.none": "No allergies",
+  "health.note": "Anything else we should know",
+  "health.consent": "I agree to the processing of my allergy data so the service can be done safely",
+  "health.who": "Seen only by you, the studio owner and your master. Without your consent nothing is saved.",
+  "health.save": "Save and continue",
+  "health.save_only": "Save",
+  "health.skip": "Continue without answering",
+  "health.saved": "Saved",
+  "health.delete": "Delete my allergy answer",
+  "health.delete_confirm": "Delete your allergy answer and withdraw the consent?",
+  "health.deleted": "Deleted",
+  "health.answered": "Answered. Tap to review",
+  "health.not_answered": "Not answered"
 }

@@ -35,6 +35,10 @@ export function App() {
   const [trying, setTrying] = useState(false);
   const tryRef = useRef(false);
   const [Admin, setAdmin] = useState<ComponentType<{ onClientView: () => void; onTryBooking: () => void; initial?: AdminBoot }> | null>(null);
+  const [HealthMod, setHealth] = useState<typeof import('./screens/Health') | null>(null);
+  const wantsHealth = stack.some((s) => s.k === 'health');
+  useEffect(() => { if (wantsHealth && !HealthMod) void import('./screens/Health').then((m) => setHealth(() => m)); }, [wantsHealth]);
+  const skipHealth = useRef(false);                                // asked once per opening of the app at most
   const [Team, setTeam] = useState<typeof import('./screens/Team') | null>(null);
   const wantsTeam = stack.some((s) => s.k === 'team');
   useEffect(() => { if (wantsTeam && !Team) void import('./screens/Team').then((m) => setTeam(() => m)); }, [wantsTeam]);
@@ -91,7 +95,11 @@ export function App() {
   const isTab = (s: Screen): boolean => s.k === 'home' || s.k === 'appts' || s.k === 'profile';           // a tab is a root: it replaces the stack
   const ctx: Ctx = {
     boot,
-    push: (s) => setStack((st) => (isTab(s) ? [s] : [...st, s])),
+    push: (s) => setStack((st) => {
+      // before the FIRST booking: the allergy question, then on to the summary (skipping stores nothing)
+      if (s.k === 'summary' && !s.move && boot.intake_done === false && !skipHealth.current) { skipHealth.current = true; return [...st, { k: 'health', next: s }]; }
+      return isTab(s) ? [s] : [...st, s];
+    }),
     pop: () => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st)),
     replace: (s) => setStack((st) => (isTab(s) ? [s] : [...st.slice(0, -1), s])),
     home: () => setStack([{ k: 'home' }]),
@@ -107,6 +115,7 @@ export function App() {
       {trying && <div class="cm-banner" data-testid="try-banner"><span>{t('mode.try')}</span><button onClick={() => setTry(false)}>{t('mode.exit')}</button></div>}
       {top.k === 'home' && <Home ctx={ctx} />}
       {top.k === 'services' && <Services key={top.staff ?? 0} ctx={ctx} staff={top.staff} />}
+      {top.k === 'health' && (HealthMod ? <HealthMod.Health ctx={ctx} next={top.next} /> : <div class="page"><Skeleton lines={4} /></div>)}
       {top.k === 'team' && (Team ? <Team.TeamScreen ctx={ctx} /> : <div class="page"><Skeleton lines={4} /></div>)}
       {top.k === 'pick' && <Pick key={stack.length + ':' + top.service + (top.move?.id ?? '')} ctx={ctx} service={top.service} addons={top.addons} move={top.move} prefer={top.prefer} staff={top.staff} />}
       {top.k === 'summary' && <Summary key={top.slot.start + ':' + stack.length} ctx={ctx} service={top.service} addons={top.addons} slot={top.slot} quote={top.quote} move={top.move} staff={top.staff} />}

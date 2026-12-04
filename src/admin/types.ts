@@ -46,7 +46,8 @@ export interface VoucherRow {
 export interface VoucherSettings { months: number; partial: boolean; min: number; terms: Record<'cs' | 'en' | 'ru' | 'uk', string> }
 export interface VoucherCreated { replayed: boolean; code?: string; link?: string | null; qr?: string; voucher: VoucherRow }
 export type AdmStatus = 'pending' | 'pending_deposit' | 'confirmed' | 'completed' | 'no_show';
-export interface AdmAppt { pay?: { state: PayState; outstanding: number; pending: number; refund: number };
+export interface AllergenRow { id: number; active: boolean; names: Record<'cs' | 'en' | 'ru' | 'uk', string> }
+export interface AdmAppt { health?: 'has' | 'none' | 'unknown'; pay?: { state: PayState; outstanding: number; pending: number; refund: number };
   id: number; rev: number; staff_id: number; status: AdmStatus; start: number; end: number; buffer_min: number; service_id: number; service: string; addons: string[];
   price: number; auto: boolean; by: string; address: 'none' | 'held' | 'sent'; address_policy: 'default' | 'always' | 'never'; client: { id: number; name: string; phone: string | null; username: string | null; tg: boolean };
 }

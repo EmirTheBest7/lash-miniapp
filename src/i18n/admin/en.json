@@ -706,5 +706,18 @@
   "adm.cm_pct": "Studio share, %",
   "adm.cm_new_only": "Applies to new bookings only.",
   "adm.cm_short": "studio {p} %",
-  "adm.cm_none": "no commission"
+  "adm.cm_none": "no commission",
+  "adm.bk_health": "Allergies",
+  "adm.hl_has": "yes",
+  "adm.hl_none": "No allergies",
+  "adm.hl_unknown": "not answered",
+  "adm.hl_unknown_note": "Not answered: ask before the service.",
+  "adm.leg_allergy": "Allergy: open the booking",
+  "adm.leg_noanswer": "Grey dot: allergies not answered",
+  "adm.al_title": "Allergy list",
+  "adm.al_add": "Add an entry",
+  "adm.al_active": "Offered to clients",
+  "adm.al_off": "Switched off",
+  "adm.hl_edit": "Edit the answer",
+  "adm.hl_agreed": "The client agreed to this being stored"
 }

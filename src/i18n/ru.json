@@ -244,5 +244,20 @@
   "team.experience": "Опыт",
   "team.qualifications": "Квалификация",
   "team.languages": "Языки",
-  "team.services": "Услуги и цены"
+  "team.services": "Услуги и цены",
+  "health.title": "Аллергии",
+  "health.q": "У вас есть аллергии?",
+  "health.none": "Аллергий нет",
+  "health.note": "Что ещё нам важно знать",
+  "health.consent": "Согласие на обработку данных об аллергиях для безопасного выполнения услуги",
+  "health.who": "Видите только вы, владелец студии и ваш мастер. Без согласия ничего не сохраняется.",
+  "health.save": "Сохранить и продолжить",
+  "health.save_only": "Сохранить",
+  "health.skip": "Продолжить без ответа",
+  "health.saved": "Сохранено",
+  "health.delete": "Удалить ответ об аллергиях",
+  "health.delete_confirm": "Удалить ответ и отозвать согласие?",
+  "health.deleted": "Удалено",
+  "health.answered": "Заполнено, нажмите, чтобы изменить",
+  "health.not_answered": "Не заполнено"
 }

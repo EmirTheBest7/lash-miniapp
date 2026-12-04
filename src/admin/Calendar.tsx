@@ -134,6 +134,8 @@ export function Calendar({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: 
                       <button class={`ev ${pend ? 'st-pending pending' : 'st-confirmed'}${a.status === 'completed' || a.status === 'no_show' ? ' done' : ''}${moving?.id === a.id ? ' picked' : ''}`}
                         style={{ top: px(top), height: px(h) }} data-testid={`ev-${a.id}`} onClick={(e) => { e.stopPropagation(); if (moving) tapColumn(e as unknown as MouseEvent, s.id); else setCard(a); }}>
                         <span class="ev-marks">
+                          {a.health === 'has' && <i class="ev-health" title={t('adm.bk_health')}>⚠</i>}
+                          {a.health === 'unknown' && <i class="ev-noanswer" title={t('adm.hl_unknown')} />}
                           {mark && <i class={`ev-pay pay-${mark}`} title={t(mark === 'claimed' ? 'adm.bk_claimed' : `adm.bk_st_${mark}`)}>{mark === 'paid' ? '✓' : mark === 'partial' ? '½' : mark === 'claimed' ? '?' : 'Kč'}</i>}
                           {staff.length > 1 && <i class="ev-who">{(s.name || t('staff.default')).slice(0, 1).toUpperCase()}</i>}
                         </span>
@@ -154,6 +156,8 @@ export function Calendar({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: 
         <div class="legend" data-testid="legend">
           {(['confirmed', 'pending', 'cancelled'] as const).map((k) => <div class="leg-row"><span class={`leg-ev st-${k}`} />{t(`adm.leg_${k}`)}</div>)}
           {([['paid', '✓'], ['partial', '½'], ['unpaid', 'Kč'], ['claimed', '?']] as const).map(([k, g]) => <div class="leg-row"><i class={`ev-pay pay-${k}`}>{g}</i>{t(`adm.leg_${k}`)}</div>)}
+          <div class="leg-row"><i class="ev-health">⚠</i>{t('adm.leg_allergy')}</div>
+          <div class="leg-row"><i class="ev-noanswer" />{t('adm.leg_noanswer')}</div>
         </div>
         <Section><Cell title={t('adm.leg_show_cancelled')} after={<Switch label={t('adm.leg_show_cancelled')} checked={showCancelled} onChange={setShowCancelled} />} /></Section>
       </Sheet>

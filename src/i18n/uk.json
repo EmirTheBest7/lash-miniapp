@@ -244,5 +244,20 @@
   "team.experience": "Досвід",
   "team.qualifications": "Кваліфікація",
   "team.languages": "Мови",
-  "team.services": "Послуги та ціни"
+  "team.services": "Послуги та ціни",
+  "health.title": "Алергії",
+  "health.q": "У вас є алергії?",
+  "health.none": "Алергій немає",
+  "health.note": "Що ще нам важливо знати",
+  "health.consent": "Згода на обробку даних про алергії для безпечного виконання послуги",
+  "health.who": "Бачите лише ви, власник студії та ваш майстер. Без згоди нічого не зберігається.",
+  "health.save": "Зберегти і продовжити",
+  "health.save_only": "Зберегти",
+  "health.skip": "Продовжити без відповіді",
+  "health.saved": "Збережено",
+  "health.delete": "Видалити відповідь про алергії",
+  "health.delete_confirm": "Видалити відповідь і відкликати згоду?",
+  "health.deleted": "Видалено",
+  "health.answered": "Заповнено, натисніть, щоб змінити",
+  "health.not_answered": "Не заповнено"
 }

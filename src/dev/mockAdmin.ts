@@ -1,6 +1,6 @@
 // DEV / E2E ONLY: a stateful mock of the admin API (synthetic people, never real data). Follows TG-PHPBot docs/miniapp.md.
 import { addDays, isoWeekday, minutesOf, parseHm, toUtc } from '../admin/time';
-import type { ProfileData, Balance, BookingData, BookingPayment, PaymentsData, AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
+import type { AllergenRow, ProfileData, Balance, BookingData, BookingPayment, PaymentsData, AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
 
 const TZ = 'Europe/Prague';
 const NOW = toUtc('2026-11-16', 12 * 60, TZ);
@@ -55,7 +55,10 @@ function balanceOf(a: AdmAppt): Balance {
   const left = Math.max(0, a.price - paid);
   return { price: a.price, voucher: 0, due: a.price, paid, pending, outstanding: left, state: left === 0 ? 'paid' : paid > 0 ? 'partial' : 'unpaid', refund: 0 };
 }
-const withPay = (a: AdmAppt): AdmAppt => { const b = balanceOf(a); return { ...a, pay: { state: b.state, outstanding: b.outstanding, pending: b.pending, refund: 0 } }; };
+const healthMark: Record<number, 'has' | 'none' | 'unknown'> = { 11: 'has', 12: 'unknown', 13: 'none' };
+const healthAnswer: Record<number, { state: string; names: string[]; note: string }> = { 11: { state: 'has', names: ['Latex'], note: 'sensitive eyes' }, 13: { state: 'none', names: [], note: '' } };
+const allergenMock: AllergenRow[] = [{ id: 1, active: true, names: { cs: 'Latex', en: 'Latex', ru: 'Латекс', uk: 'Латекс' } }];
+const withPay = (a: AdmAppt): AdmAppt => { const b = balanceOf(a); return { ...a, health: healthMark[a.id] ?? 'unknown', pay: { state: b.state, outstanding: b.outstanding, pending: b.pending, refund: 0 } }; };
 function sheetOf(a: AdmAppt, boss: boolean): BookingData {
   const b = balanceOf(a);
   const list = (money[a.id] ?? []).map((p) => (boss ? p : { id: p.id, method: p.method, amount: p.amount, share: p.share, status: p.status, date: p.date, time: p.time }));
@@ -283,6 +286,19 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       if (!to) return err(400, 'bad_request');
       Object.assign(a, { status: to === 'cancelled' ? 'cancelled_master' : to, rev: a.rev + 1 });
       return ok({ outcome: 'ok', appointment: a });
+    }
+    case 'admin/health': { const a = apptOf(d.id); return a && can(a.staff_id) ? ok({ mark: healthMark[a.id] ?? 'unknown', answer: healthAnswer[a.id] ?? null }) : err(404, 'not_found'); }
+    case 'admin/health/save': {
+      if (!owner) return err(403, 'forbidden');
+      if (d.consent !== true) return err(400, 'bad_request');
+      healthMark[d.id] = d.none ? 'none' : 'has';
+      healthAnswer[d.id] = { state: d.none ? 'none' : 'has', names: allergenMock.filter((x) => (d.ids as number[]).includes(x.id)).map((x) => x.names.en), note: d.note };
+      return ok({ mark: healthMark[d.id] });
+    }
+    case 'admin/allergens': case 'admin/allergens/save': {
+      if (!owner) return err(403, 'forbidden');
+      if (route === 'admin/allergens/save') { const i = allergenMock.findIndex((x) => x.id === d.id); const row = { id: d.id ?? allergenMock.length + 1, active: d.active, names: d.names }; if (i >= 0) allergenMock[i] = row; else allergenMock.push(row); }
+      return ok({ items: structuredClone(allergenMock) });
     }
     case 'admin/profile': case 'admin/profile/save': {
       const p = state.staff.find((x) => x.id === d.staff);

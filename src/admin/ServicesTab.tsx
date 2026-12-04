@@ -4,6 +4,7 @@ import { duration, money } from '../format';
 import { t } from '../i18n';
 import { haptic } from '../tg';
 import { Button, Cell, Section, Sheet, Switch } from '../ui/components';
+import { AllergenList } from './Allergens';
 import { LangTabs } from './LangTabs';
 import { PreviewBox } from './PreviewBox';
 import type { AdminBoot, SvcRow } from './types';
@@ -14,6 +15,7 @@ const NEW_CAT = -1;
 
 /** Create, rename, price, time and delete services and add-ons. The buffer is reserved on the calendar but never shown to customers. */
 export function ServicesTab({ boot, toast, reloadBoot, onVouchers }: { boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void>; onVouchers?: () => void }) {
+  const [allergens, setAllergens] = useState(false);
   // edit: an existing row, or { addon } while creating
   const [edit, setEdit] = useState<SvcRow | { addon: boolean } | null>(null);
   const [f, setF] = useState({ dur: 60, buf: 15, price: 0, from: false, active: true, staffOnly: false, names: EMPTY, after: EMPTY, desc: EMPTY, pre: EMPTY, rebook: 0, cat: 0, newCat: '' });
@@ -55,6 +57,7 @@ export function ServicesTab({ boot, toast, reloadBoot, onVouchers }: { boot: Adm
   return (
     <div class="page">
       <h1 class="large">{t('adm.tab_services')}</h1>
+      {boot.can_manage && <Section><Cell icon="shield" title={t('adm.al_title')} chevron onClick={() => setAllergens(true)} /></Section>}
       {onVouchers && <Section><Cell icon="gift" title={t('adm.tab_vouchers')} chevron onClick={onVouchers} /></Section>}
       {boot.services.length === 0 && <div class="note" data-testid="svc-empty">{t('adm.svc_empty')}</div>}
       <Section footer={t('adm.svc_note')}>{group(false).map(row)}</Section>
@@ -100,6 +103,7 @@ export function ServicesTab({ boot, toast, reloadBoot, onVouchers }: { boot: Adm
         <Button onClick={() => void save()} disabled={busy}>{busy ? '…' : t('adm.save')}</Button>
         {existing && <Button secondary onClick={() => void remove()} disabled={busy}>{confirmDel ? t('adm.delete_confirm') : t('adm.delete')}</Button>}
       </Sheet>
+      <AllergenList open={allergens} onClose={() => setAllergens(false)} toast={toast} />
     </div>
   );
 }

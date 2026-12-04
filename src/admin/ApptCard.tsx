@@ -6,10 +6,12 @@ import { t } from '../i18n';
 import { confirmNative, haptic, openTelegramLink } from '../tg';
 import { Icon } from '../ui/Icon';
 import { Avatar, Button, Cell, Chip, Section, Segmented, Sheet, Skeleton } from '../ui/components';
+import { AllergyEdit } from './AllergyEdit';
 import { hhmm, minutesOf } from './time';
 import type { AdmAppt, AdminBoot, BookingData, MoveData } from './types';
 
-type Fold = 'services' | 'payments' | 'commission' | 'notes';
+type Fold = 'services' | 'payments' | 'allergy' | 'commission' | 'notes';
+type HealthAnswer = { mark: string; answer: { state: string; names: string[]; note: string } | null };
 type PayForm = { payment: number | null; op: string; method: 'cash' | 'bank' | 'card'; amount: string; date: string; time: string; tx: string; sender: string; alloc: Record<number, string> };
 
 function Folding({ id, title, hint, open, toggle, children }: { id: string; title: string; hint?: string; open: boolean; toggle: () => void; children: ComponentChildren }) {
@@ -32,12 +34,21 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
 }) {
   const [busy, setBusy] = useState(false);
   const [d, setD] = useState<BookingData | null>(null);
-  const [folds, setFolds] = useState<Record<Fold, boolean>>({ services: true, payments: false, commission: false, notes: false });
+  const [folds, setFolds] = useState<Record<Fold, boolean>>({ services: true, payments: false, allergy: false, commission: false, notes: false });
   const [full, setFull] = useState(false);
   const [form, setForm] = useState<PayForm | null>(null);
   const [note, setNote] = useState('');
+  const [health, setHealth] = useState<HealthAnswer | null>(null);
+  const [editHealth, setEditHealth] = useState(false);
+  const loadHealth = (id: number) => api<HealthAnswer>('admin/health', { id }).then((r) => { if (r.ok) setHealth(r.data); });
 
-  useEffect(() => { setForm(null); setNote(''); setFull(false); setFolds({ services: true, payments: !!a?.pay?.pending, commission: false, notes: false }); setD(null); }, [a?.id, open]);
+  useEffect(() => { setForm(null); setNote(''); setFull(false); setFolds({ services: true, payments: !!a?.pay?.pending, allergy: false, commission: false, notes: false }); setD(null); setHealth(null); setEditHealth(false); }, [a?.id, open]);
+  useEffect(() => {
+    if (!open || !a) return;
+    let live = true;
+    void api<HealthAnswer>('admin/health', { id: a.id }).then((r) => { if (live && r.ok) setHealth(r.data); });
+    return () => { live = false; };
+  }, [open, a?.id]);
   useEffect(() => {
     if (!open || !a) return;
     let live = true;
@@ -158,6 +169,9 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
         {!!pay?.pending && <span class="tag pay-claimed">{t('adm.bk_claimed')}</span>}
         {!!pay?.refund && <span class="tag pay-claimed">{t('adm.bk_refund')} {czk(pay.refund)}</span>}
       </div>
+      {a.health === 'has' && (
+        <div class="hl-banner" role="alert" data-testid="hl-banner"><b>⚠ {t('adm.bk_health')}</b><span>{health?.answer ? [...health.answer.names, health.answer.note].filter(Boolean).join(', ') : '…'}</span></div>
+      )}
       {primary && !form && (
         <Button onClick={() => (primary === 'paid' ? startPay() : void act(primary))} disabled={busy || (primary === 'paid' && !d)}>{t(primary === 'confirm' ? 'adm.confirm' : primary === 'paid' ? 'adm.bk_got' : 'adm.complete')}</Button>
       )}
@@ -221,6 +235,19 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
           </Section>
         )}
         {boss && live && !form && <Button secondary onClick={startPay} disabled={!d || !owes}>{t('adm.bk_add_pay')}</Button>}
+      </Folding>
+
+      <Folding id="allergy" title={t('adm.bk_health')} hint={t(`adm.hl_${a.health ?? 'unknown'}`)} open={folds.allergy} toggle={() => flip('allergy')}>
+        {!editHealth && (
+          <Section>
+            {(!health || !health.answer) && <div class="note">{t('adm.hl_unknown_note')}</div>}
+            {health?.answer?.state === 'none' && <div class="note">{t('adm.hl_none')}</div>}
+            {health?.answer?.names.map((n) => <Cell title={n} />)}
+            {health?.answer?.note && <div class="note pre">{health.answer.note}</div>}
+            {boss && health && <Cell icon="info" title={t('adm.hl_edit')} chevron onClick={() => setEditHealth(true)} />}
+          </Section>
+        )}
+        {editHealth && <AllergyEdit appt={a.id} initial={health?.answer ?? null} toast={toast} onDone={(saved) => { setEditHealth(false); if (saved) { void loadHealth(a.id); void reload(); } }} />}
       </Folding>
 
       {d?.commission && (
