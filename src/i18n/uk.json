@@ -259,5 +259,8 @@
   "health.delete_confirm": "Видалити відповідь і відкликати згоду?",
   "health.deleted": "Видалено",
   "health.answered": "Заповнено, натисніть, щоб змінити",
-  "health.not_answered": "Не заповнено"
+  "health.not_answered": "Не заповнено",
+  "st.cancelled_client": "Скасовано",
+  "st.cancelled_master": "Скасовано",
+  "st.expired": "Минув строк"
 }

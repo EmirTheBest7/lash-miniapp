@@ -259,5 +259,8 @@
   "health.delete_confirm": "Smazat odpověď a odvolat souhlas?",
   "health.deleted": "Smazáno",
   "health.answered": "Vyplněno, klepněte pro úpravu",
-  "health.not_answered": "Nevyplněno"
+  "health.not_answered": "Nevyplněno",
+  "st.cancelled_client": "Zrušeno",
+  "st.cancelled_master": "Zrušeno",
+  "st.expired": "Vypršelo"
 }

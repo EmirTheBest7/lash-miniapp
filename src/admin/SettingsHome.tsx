@@ -47,6 +47,7 @@ export function SettingsHome({ c }: { c: Ctx }) {
       { id: 'after', icon: 'heart', title: t('adm.s_after'), go: () => c.open('after'), summary: t('adm.s_sum_preview') },
     );
   }
+  rows.splice(boot.can_manage ? 0 : rows.length, 0, { id: 'reports', icon: 'database', title: t(boot.can_manage ? 'adm.rp_title' : 'adm.rp_mine'), go: () => c.open('reports'), summary: t(boot.can_manage ? 'adm.rp_sum' : 'adm.rp_sum_mine') });
   rows.push({ id: 'help', icon: 'help', title: t('adm.s_help'), go: () => c.open('help'), summary: t('adm.s_sum_help') });
   if (boot.is_owner) {
     rows.push({ id: 'system', icon: 'system', title: t('adm.s_system'), attention: att.system, go: () => c.open('system'),

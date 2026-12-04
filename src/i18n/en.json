@@ -259,5 +259,8 @@
   "health.delete_confirm": "Delete your allergy answer and withdraw the consent?",
   "health.deleted": "Deleted",
   "health.answered": "Answered. Tap to review",
-  "health.not_answered": "Not answered"
+  "health.not_answered": "Not answered",
+  "st.cancelled_client": "Cancelled",
+  "st.cancelled_master": "Cancelled",
+  "st.expired": "Expired"
 }

@@ -46,6 +46,14 @@ export interface VoucherRow {
 export interface VoucherSettings { months: number; partial: boolean; min: number; terms: Record<'cs' | 'en' | 'ru' | 'uk', string> }
 export interface VoucherCreated { replayed: boolean; code?: string; link?: string | null; qr?: string; voucher: VoucherRow }
 export type AdmStatus = 'pending' | 'pending_deposit' | 'confirmed' | 'completed' | 'no_show';
+export interface SeriesRow { key: string; earned: number; cash?: number }
+export interface ReportItem { id: number; date: string; time: string; client: string; service: string; status: string; price: number; bp: number; studio: number; master: number; staff_id?: number; pay?: PayState }
+interface ReportBase { range: { from: string; to: string }; series: SeriesRow[]; items: ReportItem[]; more: number }
+export type ReportData = ReportBase & ({
+  scope: 'studio'; totals: { n: number; value: number; studio: number; master: number; cash: number; refunds: number; expected: number; expected_n: number; outstanding: number; paid_out: number };
+  masters: { id: number; name: string; n: number; value: number; studio: number; master: number; cash: number; paid_out: number }[]; services: { id: number; name: string; n: number; value: number }[];
+  clients: { id: number; name: string; n: number; value: number; cash: number }[]; payouts: { id: number; staff_id: number; name: string; amount: number; date: string; note: string }[];
+} | { scope: 'mine'; totals: { n: number; value: number; studio: number; master: number; expected: number; expected_n: number; paid_out: number }; payouts: { amount: number; date: string; note: string }[] });
 export interface AllergenRow { id: number; active: boolean; names: Record<'cs' | 'en' | 'ru' | 'uk', string> }
 export interface AdmAppt { health?: 'has' | 'none' | 'unknown'; pay?: { state: PayState; outstanding: number; pending: number; refund: number };
   id: number; rev: number; staff_id: number; status: AdmStatus; start: number; end: number; buffer_min: number; service_id: number; service: string; addons: string[];

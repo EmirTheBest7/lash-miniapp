@@ -168,3 +168,38 @@ test('admin: records a client\'s allergies from the booking, only after confirmi
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByTestId('hl-banner')).toContainText('Latex');
 });
+
+const finance = async (page: Page, name: string) => {
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: new RegExp('^' + name) }).click();
+};
+
+test('finance: earnings and cash apart, the range always visible, a custom range, per person detail and a payout', async ({ page }) => {
+  await open(page);
+  await finance(page, 'Finance');
+  await expect(page.getByTestId('rp-range')).toHaveText('1.11.2026 – 30.11.2026');
+  await expect(page.getByTestId('k-studio')).toContainText('600');
+  await expect(page.getByTestId('chart')).toContainText('Cash received');
+  await noOverflow(page);
+  await page.getByRole('button', { name: 'Custom', exact: true }).click();
+  await page.getByLabel('From').fill('2026-10-01');
+  await page.getByLabel('To', { exact: true }).fill('2026-10-31');
+  await expect(page.getByTestId('rp-range')).toHaveText('1.10.2026 – 31.10.2026');
+  await expect(page.getByText('Nothing in this period')).toBeVisible();
+  await page.getByRole('button', { name: 'This month', exact: true }).click();
+  await page.getByRole('button', { name: /^Jana/ }).click();
+  await page.getByLabel('Amount, Kč').fill('500');
+  await page.getByRole('button', { name: 'Record the payout' }).click();
+  await expect(page.getByRole('button', { name: /500.*Jana/ })).toBeVisible();
+  await noOverflow(page);
+});
+
+test('my earnings: a master sees their share per visit, expected and paid out, and no studio cash', async ({ page }) => {
+  await open(page, 'master');
+  await finance(page, 'My earnings');
+  await expect(page.getByTestId('k-master')).toContainText('1');
+  await expect(page.getByTestId('k-cash')).toHaveCount(0);
+  await expect(page.getByText('Your share').first()).toBeVisible();
+  await expect(page.getByTestId('chart')).not.toContainText('Cash received');
+  await noOverflow(page);
+});

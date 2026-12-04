@@ -57,6 +57,7 @@ function balanceOf(a: AdmAppt): Balance {
 }
 const healthMark: Record<number, 'has' | 'none' | 'unknown'> = { 11: 'has', 12: 'unknown', 13: 'none' };
 const healthAnswer: Record<number, { state: string; names: string[]; note: string }> = { 11: { state: 'has', names: ['Latex'], note: 'sensitive eyes' }, 13: { state: 'none', names: [], note: '' } };
+const payoutMock: { id: number; staff_id: number; name: string; amount: number; date: string; note: string }[] = [];
 const allergenMock: AllergenRow[] = [{ id: 1, active: true, names: { cs: 'Latex', en: 'Latex', ru: 'Латекс', uk: 'Латекс' } }];
 const withPay = (a: AdmAppt): AdmAppt => { const b = balanceOf(a); return { ...a, health: healthMark[a.id] ?? 'unknown', pay: { state: b.state, outstanding: b.outstanding, pending: b.pending, refund: 0 } }; };
 function sheetOf(a: AdmAppt, boss: boolean): BookingData {
@@ -300,6 +301,19 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       if (route === 'admin/allergens/save') { const i = allergenMock.findIndex((x) => x.id === d.id); const row = { id: d.id ?? allergenMock.length + 1, active: d.active, names: d.names }; if (i >= 0) allergenMock[i] = row; else allergenMock.push(row); }
       return ok({ items: structuredClone(allergenMock) });
     }
+    case 'admin/reports': {
+      const custom = d.preset === 'custom';
+      const range = custom ? { from: d.from, to: d.to } : { from: '2026-11-01', to: '2026-11-30' };
+      const none = custom && d.from < '2026-11-01';
+      const items = none ? [] : [{ id: 11, date: '2026-11-16', time: '11:00', client: 'Eva Kovářová', service: 'Lash fill', status: 'completed', price: 1800, bp: 3333, studio: 600, master: 1200, staff_id: 1, pay: 'paid' as const }];
+      const base = { range, more: 0, items };
+      if (!owner || d.mine) return ok({ scope: 'mine', ...base, items: items.map(({ staff_id: _s, pay: _p, ...x }) => ({ ...x, client: 'Eva' })), series: none ? [] : [{ key: '2026-11-16', earned: 1200 }], totals: { n: items.length, value: 1800, studio: 600, master: 1200, expected: 800, expected_n: 1, paid_out: 500 }, payouts: [{ amount: 500, date: '2026-11-15', note: 'cash' }] });
+      return ok({ scope: 'studio', ...base, series: none ? [] : [{ key: '2026-11-15', earned: 0, cash: 300 }, { key: '2026-11-16', earned: 1800, cash: 1500 }],
+        totals: { n: items.length, value: none ? 0 : 1800, studio: none ? 0 : 600, master: none ? 0 : 1200, cash: none ? 0 : 1800, refunds: 0, expected: 800, expected_n: 1, outstanding: 0, paid_out: payoutMock.reduce((n, p) => n + p.amount, 0) },
+        masters: none ? [] : [{ id: 1, name: 'Jana', n: 1, value: 1800, studio: 600, master: 1200, cash: 1800, paid_out: 0 }], services: none ? [] : [{ id: 2, name: 'Lash fill', n: 1, value: 1800 }], clients: none ? [] : [{ id: 1, name: 'Eva Kovářová', n: 1, value: 1800, cash: 1800 }], payouts: [...payoutMock] });
+    }
+    case 'admin/payouts/add': { if (!owner) return err(403, 'forbidden'); payoutMock.push({ id: state.nextId++, staff_id: d.staff, name: 'Jana', amount: d.amount, date: d.date, note: d.note }); return ok({ ok: true }); }
+    case 'admin/payouts/delete': { if (!owner) return err(403, 'forbidden'); payoutMock.splice(payoutMock.findIndex((p) => p.id === d.id), 1); return ok({ ok: true }); }
     case 'admin/profile': case 'admin/profile/save': {
       const p = state.staff.find((x) => x.id === d.staff);
       if (!p || !can(p.id)) return err(404, 'not_found');

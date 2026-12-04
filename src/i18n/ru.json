@@ -259,5 +259,8 @@
   "health.delete_confirm": "Удалить ответ и отозвать согласие?",
   "health.deleted": "Удалено",
   "health.answered": "Заполнено, нажмите, чтобы изменить",
-  "health.not_answered": "Не заполнено"
+  "health.not_answered": "Не заполнено",
+  "st.cancelled_client": "Отменено",
+  "st.cancelled_master": "Отменено",
+  "st.expired": "Истекло"
 }

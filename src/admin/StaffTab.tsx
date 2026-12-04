@@ -5,6 +5,7 @@ import { haptic } from '../tg';
 import { Button, Cell, Section, Segmented, Switch } from '../ui/components';
 import { PersonPhoto } from '../ui/Person';
 import { CommissionBox, PublicProfile } from './StaffProfile';
+import { Reports } from './Reports';
 import { Icon } from '../ui/Icon';
 import { PALETTE, colorOf } from './Calendar';
 import type { AdminBoot, StaffRow } from './types';
@@ -56,7 +57,7 @@ function Editor({ boot, initial, toast, reloadBoot, onClose }: { boot: AdminBoot
   const [weekly, setWeekly] = useState<Record<string, [string, string][]>>(initial ? JSON.parse(JSON.stringify(initial.weekly)) : JSON.parse(JSON.stringify(boot.staff[0]?.weekly ?? {})));
   const [busy, setBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
-  const [tab, setTab] = useState<'setup' | 'profile' | 'commission'>('setup');
+  const [tab, setTab] = useState<'setup' | 'profile' | 'commission' | 'earnings'>('setup');
   const id = initial?.id;
 
   const setDay = (d: number, v: [string, string][]) => setWeekly((w) => ({ ...w, [String(d)]: v }));
@@ -103,10 +104,11 @@ function Editor({ boot, initial, toast, reloadBoot, onClose }: { boot: AdminBoot
     <div class="page">
       <h1 class="large">{initial ? initial.name || t('staff.default') : t('adm.add_staff')}</h1>
       {initial && (
-        <Segmented value={tab} onChange={setTab} options={(['setup', 'profile', ...(own ? ['commission' as const] : [])] as const).map((k) => ({ value: k, label: t(`adm.stab_${k}`) }))} />
+        <Segmented value={tab} onChange={setTab} options={(['setup', 'profile', ...(own ? ['commission' as const] : []), ...(own || initial.mine ? ['earnings' as const] : [])] as const).map((k) => ({ value: k, label: t(`adm.stab_${k}`) }))} />
       )}
       {initial && tab === 'profile' && <PublicProfile staff={initial.id} canEdit={own} toast={toast} reloadBoot={reloadBoot} />}
       {initial && tab === 'commission' && <CommissionBox staff={initial.id} price={boot.services.find((s) => !s.is_addon && s.price > 0)?.price ?? 1800} toast={toast} reloadBoot={reloadBoot} />}
+      {initial && tab === 'earnings' && <Reports boot={boot} toast={toast} staff={initial.id} mine={!own} />}
       {initial && tab !== 'setup' && <Button secondary onClick={() => void onClose(true)}>{t('short.done')}</Button>}
       {tab === 'setup' && (<>
       {own && (
