@@ -783,5 +783,7 @@
   "adm.td_questions": "Client questions",
   "adm.s_start_title": "Start on Today",
   "adm.s_start_today": "The app opens on Today",
-  "adm.s_start_cal": "The app opens on the calendar"
+  "adm.s_start_cal": "The app opens on the calendar",
+  "adm.al_ask": "Ask clients before their first booking",
+  "adm.al_ask_note": "Switch on once the privacy text about allergies is approved."
 }

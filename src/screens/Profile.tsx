@@ -74,7 +74,7 @@ export function Profile({ ctx }: { ctx: Ctx }) {
         <Cell icon="globe" title={t('home.language')} after={LANG_NAME[boot.me.lang]} chevron onClick={() => setSheet('lang')} />
       </Section>
       <Section title={t('profile.settings')}>
-        <Cell icon="info" title={t('health.title')} subtitle={t(boot.intake_done ? 'health.answered' : 'health.not_answered')} chevron onClick={() => ctx.push({ k: 'health' })} />
+        {(boot.intake_ask || boot.intake_done) && <Cell icon="info" title={t('health.title')} subtitle={t(boot.intake_done ? 'health.answered' : 'health.not_answered')} chevron onClick={() => ctx.push({ k: 'health' })} />}
         <Cell icon="megaphone" title={t('home.offers')} subtitle={t('home.offers_note')} after={<Switch label={t('home.offers')} checked={mk} onChange={(on) => void toggleMarketing(on)} />} />
         <Cell icon="bell" title={t('profile.notif')} chevron onClick={() => setSheet('notif')} />
       </Section>

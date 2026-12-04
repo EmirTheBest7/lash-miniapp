@@ -118,7 +118,7 @@ export function installMockApi(): void {
           me: { id: 1, name: 'Anna Nováková', username: 'anna_n', role: asClient ? 'client' : q.get('role') ?? 'client', staff: (q.get('role') ?? 'client') !== 'client', lang: st.lang, phone_set: st.phone, privacy_accepted: st.privacy },
           config: { tz: 'Europe/Prague', studio_name: 'Lash Studio', logo_rev: logoMock.rev || (q.has('logo') ? 1 : 0), currency: 'CZK', min_client_version: 1, contact_username: q.has('direct') ? 'lash_master' : null, contact_mode: q.has('direct') ? 'direct' : 'bot', server_time: Math.floor(TODAY.getTime() / 1000) },
           start_param: null, categories: q.has('nosvc') ? [] : [{ id: 1, name: 'Lashes', services: SERVICES }], addons: ADDONS, my: st.my,
-          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], team: two ? 2 : 0, intake_done: !q.has('intake') || st.intake, studio, payments: q.get('pay') ? { mode: q.get('pay'), bank: true, card: true, full: true, deposit: true, percent: 30, test: false } : null,
+          visits, popular: q.has('nosvc') ? [] : [2, 1, 3], team: two ? 2 : 0, intake_ask: true, intake_done: !q.has('intake') || st.intake, studio, payments: q.get('pay') ? { mode: q.get('pay'), bank: true, card: true, full: true, deposit: true, percent: 30, test: false } : null,
           vouchers: q.has('nogift') ? null : { chat: 'https://t.me/example_studio_bot', bank: !q.has('nobank'), min: 100, pending: q.has('gift') ? 'WXYZ' : null },
           past: visits ? [{ id: 3, service_id: 2, service: 'Lash fill', date: iso(dayN(-14)), time: '10:00', price: 1000 }] : [],
           again: q.has('again') || visits ? { service_id: 2, suggest: iso(dayN(2)) } : null,

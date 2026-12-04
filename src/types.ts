@@ -28,6 +28,7 @@ export interface Bootstrap {
   again: { service_id: number; suggest: string } | null;
   team?: number;
   intake_done?: boolean;
+  intake_ask?: boolean;
   policy: { cancel_cutoff_h: number; horizon_days: number };
   privacy: { title: string; text: string };
   marketing: boolean;

@@ -150,6 +150,10 @@ test('admin: allergy marker on the calendar, a banner and section on the sheet, 
   await page.locator('.sheet-back.open').click({ position: { x: 8, y: 8 } });
   await page.getByRole('tab', { name: 'Services' }).click();
   await page.getByRole('button', { name: 'Allergy list' }).click();
+  const ask = page.getByRole('switch', { name: 'Ask clients before their first booking' });
+  await expect(ask).not.toBeChecked();
+  await ask.click();
+  await expect(ask).toBeChecked();
   await page.getByRole('button', { name: 'Add an entry' }).click();
   await page.getByLabel('EN', { exact: true }).fill('Pollen');
   await page.getByRole('button', { name: 'Save', exact: true }).click();

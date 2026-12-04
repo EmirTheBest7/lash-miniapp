@@ -783,5 +783,7 @@
   "adm.td_questions": "Dotazy klientů",
   "adm.s_start_title": "Začínat na Dnes",
   "adm.s_start_today": "Aplikace se otevře na Dnes",
-  "adm.s_start_cal": "Aplikace se otevře v kalendáři"
+  "adm.s_start_cal": "Aplikace se otevře v kalendáři",
+  "adm.al_ask": "Ptát se klientů před první rezervací",
+  "adm.al_ask_note": "Zapněte, až bude schválen text o ochraně údajů k alergiím."
 }

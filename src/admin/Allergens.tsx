@@ -12,7 +12,13 @@ const empty = (): AllergenRow => ({ id: 0, active: true, names: { cs: '', en: ''
 export function AllergenList({ open, onClose, toast }: { open: boolean; onClose: () => void; toast: (s: string) => void }) {
   const [list, setList] = useState<AllergenRow[] | null>(null);
   const [edit, setEdit] = useState<AllergenRow | null>(null);
-  useEffect(() => { if (open) { setEdit(null); void api<{ items: AllergenRow[] }>('admin/allergens', {}).then((r) => { if (r.ok) setList(r.data.items); }); } }, [open]);
+  const [ask, setAsk] = useState(false);
+  useEffect(() => { if (open) { setEdit(null); void api<{ ask: boolean; items: AllergenRow[] }>('admin/allergens', {}).then((r) => { if (r.ok) { setList(r.data.items); setAsk(r.data.ask); } }); } }, [open]);
+  async function toggleAsk(on: boolean) {
+    setAsk(on);
+    const r = await api('admin/allergens/save', { ask: on }, newOpId());
+    if (!r.ok) { setAsk(!on); toast(t('err.network')); } else haptic.success();
+  }
   async function save() {
     if (!edit) return;
     const r = await api<{ items: AllergenRow[] }>('admin/allergens/save', { ...(edit.id ? { id: edit.id } : {}), names: edit.names, active: edit.active }, newOpId());
@@ -25,6 +31,7 @@ export function AllergenList({ open, onClose, toast }: { open: boolean; onClose:
       {!list && <Skeleton lines={4} />}
       {list && !edit && (
         <>
+          <Section footer={t('adm.al_ask_note')}><Cell title={t('adm.al_ask')} after={<Switch label={t('adm.al_ask')} checked={ask} onChange={(on) => void toggleAsk(on)} />} /></Section>
           <Section>{list.map((a) => <Cell title={a.names[lang] || a.names.en || a.names.cs} subtitle={a.active ? undefined : t('adm.al_off')} chevron onClick={() => setEdit({ ...a, names: { ...a.names } })} />)}</Section>
           <Button secondary onClick={() => setEdit(empty())}>{t('adm.al_add')}</Button>
         </>

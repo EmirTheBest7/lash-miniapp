@@ -58,6 +58,7 @@ function balanceOf(a: AdmAppt): Balance {
 const healthMark: Record<number, 'has' | 'none' | 'unknown'> = { 11: 'has', 12: 'unknown', 13: 'none' };
 const healthAnswer: Record<number, { state: string; names: string[]; note: string }> = { 11: { state: 'has', names: ['Latex'], note: 'sensitive eyes' }, 13: { state: 'none', names: [], note: '' } };
 const payoutMock: { id: number; staff_id: number; name: string; amount: number; date: string; note: string }[] = [];
+const askMock = { on: false };
 const allergenMock: AllergenRow[] = [{ id: 1, active: true, names: { cs: 'Latex', en: 'Latex', ru: 'Латекс', uk: 'Латекс' } }];
 const withPay = (a: AdmAppt): AdmAppt => { const b = balanceOf(a); return { ...a, health: healthMark[a.id] ?? 'unknown', pay: { state: b.state, outstanding: b.outstanding, pending: b.pending, refund: 0 } }; };
 function sheetOf(a: AdmAppt, boss: boolean): BookingData {
@@ -304,8 +305,9 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
     }
     case 'admin/allergens': case 'admin/allergens/save': {
       if (!owner) return err(403, 'forbidden');
-      if (route === 'admin/allergens/save') { const i = allergenMock.findIndex((x) => x.id === d.id); const row = { id: d.id ?? allergenMock.length + 1, active: d.active, names: d.names }; if (i >= 0) allergenMock[i] = row; else allergenMock.push(row); }
-      return ok({ items: structuredClone(allergenMock) });
+      if (route === 'admin/allergens/save' && typeof d.ask === 'boolean') { askMock.on = d.ask; }
+      else if (route === 'admin/allergens/save') { const i = allergenMock.findIndex((x) => x.id === d.id); const row = { id: d.id ?? allergenMock.length + 1, active: d.active, names: d.names }; if (i >= 0) allergenMock[i] = row; else allergenMock.push(row); }
+      return ok({ ask: askMock.on, items: structuredClone(allergenMock) });
     }
     case 'admin/reports': {
       const custom = d.preset === 'custom';

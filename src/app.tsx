@@ -100,7 +100,7 @@ export function App() {
     boot,
     push: (s) => setStack((st) => {
       // before the FIRST booking: the allergy question, then on to the summary (skipping stores nothing)
-      if ((s.k === 'chain' || (s.k === 'summary' && !s.move)) && boot.intake_done === false && !skipHealth.current) { skipHealth.current = true; return [...st, { k: 'health', next: s }]; }
+      if ((s.k === 'chain' || (s.k === 'summary' && !s.move)) && boot.intake_ask === true && boot.intake_done === false && !skipHealth.current) { skipHealth.current = true; return [...st, { k: 'health', next: s }]; }
       return isTab(s) ? [s] : [...st, s];
     }),
     pop: () => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st)),
