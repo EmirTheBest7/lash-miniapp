@@ -1,13 +1,21 @@
 export interface StaffRow { id: number; name: string; bio: string; color: string; active: boolean; linked: boolean; tg_id: number | null; mine: boolean; admin: boolean; off: number[]; weekly: Record<string, [string, string][]>; future: number }
 export interface SvcRow { descriptions?: Record<'cs' | 'en' | 'ru' | 'uk', string>; precare?: Record<'cs' | 'en' | 'ru' | 'uk', string>; id: number; name: string; is_addon: boolean; duration_min: number; buffer_min: number; price: number; price_from: boolean; active: boolean; staff_only?: boolean; aftercare?: Record<'cs' | 'en' | 'ru' | 'uk', string>; rebook_after_days?: number | null; names: Record<'cs' | 'en' | 'ru' | 'uk', string>; category_id: number | null }
 export interface AdminSettings extends SchedSettings { slot_step_min: number; min_notice_h: number; horizon_days: number; cancel_cutoff_h: number; buffer_may_exceed_close: boolean; loyalty_enabled: boolean; loyalty_visits: number; loyalty_percent: number }
+export type PayState = 'paid' | 'partial' | 'unpaid';
+export interface Balance { price: number; voucher: number; due: number; paid: number; pending: number; outstanding: number; state: PayState; refund: number }
+export interface BookingPayment { id: number; method: 'cash' | 'bank' | 'card'; amount: number; share: number; status: string; date: string | null; time: string | null; vs?: string; sender?: string; bank_tx?: string }
+export interface BookingData {
+  appointment: AdmAppt; items: { id: number; service: string; staff_id: number; date: string; time: string; status: string; price: number; pay: PayState; left: number }[];
+  balance: Balance; payments: BookingPayment[];
+  commission?: { enabled: number; bp: number; price: number; studio: number; master: number; changes: number }; vs?: string; notes?: { id: number; text: string; date: string; time: string }[];
+}
 export interface AdminBoot {
   me: { id: number; name: string; role: 'master' | 'admin' | 'owner'; lang: string };
   payments_open?: number; config: { tz: string; studio_name: string; logo_rev?: number; server_time: number; today: string };
   staff: StaffRow[]; services: SvcRow[]; vouchers_on?: boolean; requests_open?: number; categories: { id: number; name: string }[]; loyalty_pending: { id: number; client: string; percent: number }[]; settings: AdminSettings; can_manage: boolean; is_owner?: boolean; can_translate?: boolean;
 }
 export interface LaunchItem { id: string; ok: boolean; required: boolean; where: string }
-export interface PaymentsData { bank_check: string; settings: { staff_only: boolean; mode: 'off' | 'optional' | 'required'; full: boolean; deposit: boolean; percent: number; bank: boolean; card: boolean; bank_name: string; bank_account: string; bank_iban: string }; card_provider: 'none' | 'test' | 'live'; bank_test: boolean; list: { id: number; status: string; method: 'bank' | 'card'; kind: string; amount: number; vs: string; name: string; service: string; date: string; time: string; confirmed_money: boolean }[] }
+export interface PaymentsData { bank_check: string; settings: { auto_verify?: boolean; staff_only: boolean; mode: 'off' | 'optional' | 'required'; full: boolean; deposit: boolean; percent: number; bank: boolean; card: boolean; bank_name: string; bank_account: string; bank_iban: string }; card_provider: 'none' | 'test' | 'live'; bank_test: boolean; list: { id: number; appointment?: number; status: string; method: 'bank' | 'card' | 'cash'; kind: string; amount: number; vs: string; name: string; service: string; date: string; time: string; confirmed_money: boolean }[] }
 export interface StudioInfo {
   studio_name: string; address: string; studio_description_cs: string; studio_description_ru: string; studio_description_uk: string; studio_description_en: string; area_text_cs: string; area_text_ru: string; area_text_uk: string; area_text_en: string; address_mode: 'auto_confirmed' | 'after_approval' | 'manual'; address_new_clients_manual: boolean; address_release_timing: 'on_release' | 'day_before'; lat: number | null; lon: number | null; contact_name: string; contact_username: string; contact_mode: 'bot' | 'direct'; instagram: string; portfolio_url: string; portfolio_url_cs: string; portfolio_url_ru: string; portfolio_url_uk: string; portfolio_url_en: string;
   cancel_policy_cs: string; cancel_policy_en: string; cancel_policy_ru: string; cancel_policy_uk: string;
@@ -37,13 +45,13 @@ export interface VoucherRow {
 export interface VoucherSettings { months: number; partial: boolean; min: number; terms: Record<'cs' | 'en' | 'ru' | 'uk', string> }
 export interface VoucherCreated { replayed: boolean; code?: string; link?: string | null; qr?: string; voucher: VoucherRow }
 export type AdmStatus = 'pending' | 'pending_deposit' | 'confirmed' | 'completed' | 'no_show';
-export interface AdmAppt {
+export interface AdmAppt { pay?: { state: PayState; outstanding: number; pending: number; refund: number };
   id: number; rev: number; staff_id: number; status: AdmStatus; start: number; end: number; buffer_min: number; service_id: number; service: string; addons: string[];
   price: number; auto: boolean; by: string; address: 'none' | 'held' | 'sent'; address_policy: 'default' | 'always' | 'never'; client: { id: number; name: string; phone: string | null; username: string | null; tg: boolean };
 }
 export interface Block { id: number; staff_id: number; start: number; end: number; reason: string }
 export interface Override { staff_id: number; date: string; closed: boolean; intervals: [string, string][]; note: string }
-export interface CalData { from: string; days: number; appointments: AdmAppt[]; work: Record<string, Record<string, [number, number][]>>; blocks: Block[]; overrides: Override[] }
+export interface CalData { cancelled?: AdmAppt[]; from: string; days: number; appointments: AdmAppt[]; work: Record<string, Record<string, [number, number][]>>; blocks: Block[]; overrides: Override[] }
 export interface ClientHit { id: number; name: string; phone: string | null; username: string | null; tg: boolean }
 export type MoveData = { outcome: string; appointment?: AdmAppt; alternatives?: { start: number; time: string; date: string }[]; reason?: string };
 

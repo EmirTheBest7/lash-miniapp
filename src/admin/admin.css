@@ -123,3 +123,38 @@ body:has(.fallback-bar) .toast { bottom: calc(var(--safe-bottom, 0px) + 84px); }
 .logo-save { padding: 4px 16px; }
 .logo-save .btn { margin: 0; width: 100%; }
 .logo-preview .home-empty { flex: none; font-size: 12px; color: var(--tg-hint); }
+
+/* Booking status and money: never by colour alone (edge style, strike-through and a glyph say the same). Okabe-Ito based. */
+:root { --ok: #009e73; --wait: #d98e00; --off: #8a8f98; --bad: #c1440e; --info: #0072b2; }
+.ev.st-confirmed { border-left: 5px solid var(--ok); }
+.ev.st-pending { border-left: 5px dashed var(--wait); }
+.ev.st-cancelled { border-left: 5px solid var(--off); background: color-mix(in srgb, var(--off) 14%, var(--tg-section-bg)); z-index: 1; opacity: .75; }
+.ev.st-cancelled b, .ev.st-cancelled span { text-decoration: line-through; }
+.ev b { padding-right: 38px; }
+.ev span.ev-marks { position: absolute; top: 2px; right: 3px; display: flex; gap: 2px; color: inherit; }
+.ev-pay, .ev-who { font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; min-width: 15px; padding: 0 3px; border-radius: 8px; text-align: center; display: inline-block; }
+.ev-who { background: color-mix(in srgb, var(--c) 80%, #000); color: #fff; }
+.ev-pay.pay-paid { background: var(--ok); color: #fff; }
+.ev-pay.pay-partial { background: var(--info); color: #fff; }
+.ev-pay.pay-unpaid { border: 1px solid var(--bad); color: var(--bad); line-height: 13px; }
+.ev-pay.pay-claimed { background: var(--wait); color: #1a1200; }
+.legend { padding: 0 16px; }
+.leg-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; }
+.leg-ev { width: 28px; height: 20px; border-radius: 6px; background: color-mix(in srgb, var(--tg-hint) 18%, transparent); flex: none; }
+.leg-ev.st-confirmed { border-left: 5px solid var(--ok); }
+.leg-ev.st-pending { border-left: 5px dashed var(--wait); }
+.leg-ev.st-cancelled { border-left: 5px solid var(--off); }
+.bk-top { display: flex; gap: 12px; align-items: center; padding: 0 16px 8px; }
+.bk-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+.tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; }
+.tag.st-confirmed, .tag.pay-paid { color: var(--ok); }
+.tag.st-pending, .tag.pay-claimed { color: var(--wait); }
+.tag.st-cancelled { color: var(--off); }
+.tag.pay-partial { color: var(--info); }
+.tag.pay-unpaid { color: var(--bad); }
+.fold { margin: 0 0 6px; }
+.fold-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 16px; background: none; border: 0; border-top: 1px solid color-mix(in srgb, var(--tg-hint) 25%, transparent); color: var(--tg-text); font: inherit; font-weight: 600; text-align: left; }
+.fold-hint { color: var(--tg-subtitle); font-weight: 400; }
+.fold-head .chev { transition: transform .15s; }
+.fold-head .chev.down { transform: rotate(90deg); }
+.sheet.full { top: 0; max-height: 100%; border-radius: 0; }

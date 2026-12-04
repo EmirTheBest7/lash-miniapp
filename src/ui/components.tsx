@@ -48,7 +48,7 @@ export function Chip(p: { label: string; sub?: string; selected?: boolean; disab
   );
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ComponentChildren }) {
+export function Sheet({ open, onClose, title, children, full }: { open: boolean; onClose: () => void; title?: string; children: ComponentChildren; full?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (open && box.current) box.current.scrollTop = 0; }, [open]);       // a form must never open half-way down from the last time
   useEffect(() => {
@@ -60,7 +60,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <>
       <div class={`sheet-back${open ? ' open' : ''}`} onClick={onClose} />
-      <div ref={box} class={`sheet${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-hidden={!open}>
+      <div ref={box} class={`sheet${open ? ' open' : ''}${full ? ' full' : ''}`} role="dialog" aria-modal="true" aria-hidden={!open}>
         <div class="grab" />
         {title && <h2>{title}</h2>}
         {children}

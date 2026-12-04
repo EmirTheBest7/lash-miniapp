@@ -1,6 +1,6 @@
 // DEV / E2E ONLY: a stateful mock of the admin API (synthetic people, never real data). Follows TG-PHPBot docs/miniapp.md.
 import { addDays, isoWeekday, minutesOf, parseHm, toUtc } from '../admin/time';
-import type { PaymentsData, AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
+import type { Balance, BookingData, BookingPayment, PaymentsData, AiState, AdmAppt, AdminBoot, CalData, RequestRow, ReviewLink, StaffRow, StudioInfo, SvcRow, VoucherRow, VoucherSettings } from '../admin/types';
 
 const TZ = 'Europe/Prague';
 const NOW = toUtc('2026-11-16', 12 * 60, TZ);
@@ -44,6 +44,24 @@ const iv = (staff: number, date: string): [number, number][] => {
   return raw.map(([a, b]) => [toUtc(date, parseHm(a), TZ), toUtc(date, parseHm(b), TZ)]);
 };
 const busy = (staff: number, a: number, b: number, skip = 0) => state.appts.some((x) => x.id !== skip && x.staff_id === staff && ['pending', 'pending_deposit', 'confirmed'].includes(x.status) && x.start < b && a < x.end + x.buffer_min * 60);
+
+// booking money in the mock: payments and notes per appointment (appointment 11 has a claimed bank transfer, 13 is paid)
+const money: Record<number, BookingPayment[]> = { 11: [{ id: 901, method: 'bank', amount: 300, share: 300, status: 'reported', date: null, time: null, vs: '1101', sender: '', bank_tx: '' }], 13: [{ id: 902, method: 'cash', amount: 1000, share: 1000, status: 'verified', date: '2026-11-16', time: '09:00', vs: '1301', sender: '', bank_tx: '' }] };
+const notes: Record<number, { id: number; text: string; date: string; time: string }[]> = {};
+function balanceOf(a: AdmAppt): Balance {
+  const list = money[a.id] ?? [];
+  const paid = list.filter((p) => p.status === 'verified').reduce((n, p) => n + p.share, 0);
+  const pending = list.filter((p) => p.status === 'reported' || p.status === 'received').reduce((n, p) => n + p.share, 0);
+  const left = Math.max(0, a.price - paid);
+  return { price: a.price, voucher: 0, due: a.price, paid, pending, outstanding: left, state: left === 0 ? 'paid' : paid > 0 ? 'partial' : 'unpaid', refund: 0 };
+}
+const withPay = (a: AdmAppt): AdmAppt => { const b = balanceOf(a); return { ...a, pay: { state: b.state, outstanding: b.outstanding, pending: b.pending, refund: 0 } }; };
+function sheetOf(a: AdmAppt, boss: boolean): BookingData {
+  const b = balanceOf(a);
+  const list = (money[a.id] ?? []).map((p) => (boss ? p : { id: p.id, method: p.method, amount: p.amount, share: p.share, status: p.status, date: p.date, time: p.time }));
+  return { appointment: withPay(a), items: [{ id: a.id, service: a.service, staff_id: a.staff_id, date: '2026-11-16', time: '11:00', status: a.status, price: a.price, pay: b.state, left: b.outstanding }], balance: b, payments: list,
+    ...(boss ? { commission: { enabled: 1, bp: 3333, price: a.price, studio: Math.floor((a.price * 3333 + 5000) / 10000), master: a.price - Math.floor((a.price * 3333 + 5000) / 10000), changes: 0 }, vs: '1101', notes: notes[a.id] ?? [] } : {}) };
+}
 
 // a 1x1 PNG stand-in for the QR in the mock (the real PNG is produced and decode-tested on the server)
 const MOCK_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -143,7 +161,8 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       if (!owner) return err(403, 'forbidden');
       const x = d as { mode?: 'off' | 'optional' | 'required'; id?: number; action?: string };
       if (x.mode) payMock.settings.mode = x.mode;
-      if (x.id) payMock.list = payMock.list.map((p) => (p.id === x.id ? { ...p, status: x.action === 'refunded' ? 'refunded' : x.action === 'received' ? 'received' : 'awaiting' } : p));
+      if (route === 'admin/payments' && typeof d.q === 'string' && d.q) return ok({ ...structuredClone(payMock), list: payMock.list.filter((p) => `${p.name} ${p.vs} ${p.amount}`.toLowerCase().includes(String(d.q).toLowerCase())) });
+      if (x.id) payMock.list = payMock.list.map((p) => (p.id === x.id ? { ...p, status: x.action === 'refunded' ? 'refunded' : x.action === 'received' ? 'verified' : 'awaiting' } : p));
       return ok(structuredClone(payMock));
     }
     case 'admin/logo/save': {
@@ -195,7 +214,8 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       for (const id of ids) for (let i = 0; i < days; i++) (work[String(id)] ??= {})[addDays(from, i)] = iv(id, addDays(from, i));
       return ok({
         from, days, work,
-        appointments: state.appts.filter((a) => ids.includes(a.staff_id) && ['pending', 'pending_deposit', 'confirmed', 'completed', 'no_show'].includes(a.status) && a.start < hi && a.end > lo),
+        appointments: state.appts.filter((a) => ids.includes(a.staff_id) && ['pending', 'pending_deposit', 'confirmed', 'completed', 'no_show'].includes(a.status) && a.start < hi && a.end > lo).map(withPay),
+        cancelled: state.appts.filter((a) => ids.includes(a.staff_id) && a.status.startsWith('cancelled') && a.start < hi && a.end > lo).map(withPay),
         blocks: state.blocks.filter((b) => ids.includes(b.staff_id) && b.start < hi && b.end > lo),
         overrides: state.overrides.filter((o) => ids.includes(o.staff_id) && o.date >= from && o.date < addDays(from, days)),
       } satisfies CalData);
@@ -236,13 +256,29 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       a.address_policy = d.policy;
       return ok({ appointment: a });
     }
+    case 'admin/booking': case 'admin/booking/note': case 'admin/payments/verify': case 'admin/payments/record': {
+      const a = apptOf(d.id);
+      if (!a || !can(a.staff_id)) return err(404, 'not_found');
+      if (route !== 'admin/booking' && !owner) return err(403, 'forbidden');
+      if (route === 'admin/booking/note') (notes[a.id] ??= []).push({ id: state.nextId++, text: String(d.text), date: '2026-11-16', time: '12:00' });
+      if (route === 'admin/payments/verify') {
+        const p = (money[a.id] ?? []).find((x) => x.id === d.payment);
+        if (!p) return err(404, 'not_found');
+        Object.assign(p, { status: 'verified', amount: d.amount, share: Math.min(d.amount, a.price), date: d.date, time: d.time, sender: d.sender, bank_tx: d.bank_tx });
+      }
+      if (route === 'admin/payments/record') {
+        if (d.amount > balanceOf(a).outstanding) return { ok: false, status: 400, error: { code: 'allocation', message: 'more_than_due' } } as unknown as Ev;
+        (money[a.id] ??= []).push({ id: state.nextId++, method: d.method, amount: d.amount, share: d.amount, status: 'verified', date: d.date, time: d.time, vs: '1101', sender: d.sender, bank_tx: d.bank_tx });
+      }
+      return ok(sheetOf(a, owner));
+    }
     case 'admin/appointments/status': {
       const a = apptOf(d.id);
       if (!a || !can(a.staff_id)) return err(404, 'not_found');
       if (a.rev !== d.revision) return err(409, 'stale_revision');
       const to = ({ confirm: 'confirmed', complete: 'completed', no_show: 'no_show', cancel: 'cancelled' } as Record<string, string>)[d.action];
       if (!to) return err(400, 'bad_request');
-      if (to === 'cancelled') state.appts = state.appts.filter((x) => x.id !== a.id); else Object.assign(a, { status: to, rev: a.rev + 1 });
+      Object.assign(a, { status: to === 'cancelled' ? 'cancelled_master' : to, rev: a.rev + 1 });
       return ok({ outcome: 'ok', appointment: a });
     }
     case 'admin/staff/save': {

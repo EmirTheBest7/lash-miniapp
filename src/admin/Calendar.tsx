@@ -4,7 +4,7 @@ import { dayLong, dayShort } from '../format';
 import { t } from '../i18n';
 import { confirmNative, haptic } from '../tg';
 import { Icon } from '../ui/Icon';
-import { Chip, Empty } from '../ui/components';
+import { Cell, Chip, Empty, Section, Sheet, Switch } from '../ui/components';
 import { ApptCard } from './ApptCard';
 import { DaySheet } from './DaySheet';
 import { NewAppt } from './NewAppt';
@@ -33,6 +33,8 @@ export function Calendar({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: 
   const [moving, setMoving] = useState<AdmAppt | null>(null);
   const [creating, setCreating] = useState<{ min: number; staff: number } | null>(null);
   const [day, setDay] = useState<number | null>(null);
+  const [legend, setLegend] = useState(false);
+  const [showCancelled, setShowCancelled] = useState(true);
   const shown = sel === 0 ? staff : staff.filter((s) => s.id === sel);
   const idx = (s: StaffRow) => boot.staff.findIndex((x) => x.id === s.id);
 
@@ -40,7 +42,7 @@ export function Calendar({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: 
     const r = await api<CalData>('admin/calendar', { from: date, days: 1, staff: shown.map((s) => s.id) });
     if (!r.ok) { toast(t('err.network')); return; }
     setCal(r.data);
-    setCard((c) => (c ? r.data.appointments.find((a) => a.id === c.id) ?? null : c));
+    setCard((c) => (c ? [...r.data.appointments, ...(r.data.cancelled ?? [])].find((a) => a.id === c.id) ?? null : c));
   }, [date, shown.map((s) => s.id).join(',')]);
   useEffect(() => { setCal(null); void load(); }, [load]);
 
@@ -117,12 +119,24 @@ export function Calendar({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: 
                 {(cal?.blocks ?? []).filter((b) => b.staff_id === s.id).map((b) => (
                   <div class="blk" style={{ top: px((minutesOf(b.start, tz) - from) * ppm), height: px(Math.max(18, (b.end - b.start) / 60 * ppm)) }}>{b.reason || t('adm.blocked')}</div>
                 ))}
+                {showCancelled && (cal?.cancelled ?? []).filter((a) => a.staff_id === s.id && !(cal?.appointments ?? []).some((x) => x.staff_id === s.id && x.start < a.end && a.start < x.end)).map((a) => (
+                  <button class="ev st-cancelled" style={{ top: px((minutesOf(a.start, tz) - from) * ppm), height: px(Math.max(22, (a.end - a.start) / 60 * ppm)) }} data-testid={`ev-${a.id}`}
+                    onClick={(e) => { e.stopPropagation(); if (moving) tapColumn(e as unknown as MouseEvent, s.id); else setCard(a); }}>
+                    <b>{a.client.name}</b><span>{t('st.' + a.status)}</span>
+                  </button>
+                ))}
                 {(cal?.appointments ?? []).filter((a) => a.staff_id === s.id).map((a) => {
                   const top = (minutesOf(a.start, tz) - from) * ppm, h = Math.max(22, (a.end - a.start) / 60 * ppm);
+                  const pend = a.status === 'pending' || a.status === 'pending_deposit';
+                  const mark = !a.pay || a.price <= 0 ? null : a.pay.pending > 0 ? 'claimed' : a.pay.state;
                   return (
                     <>
-                      <button class={`ev${a.status === 'pending' || a.status === 'pending_deposit' ? ' pending' : ''}${a.status === 'completed' || a.status === 'no_show' ? ' done' : ''}${moving?.id === a.id ? ' picked' : ''}`}
-                        style={{ top: px(top), height: px(h) }} onClick={(e) => { e.stopPropagation(); if (moving) tapColumn(e as unknown as MouseEvent, s.id); else setCard(a); }}>
+                      <button class={`ev ${pend ? 'st-pending pending' : 'st-confirmed'}${a.status === 'completed' || a.status === 'no_show' ? ' done' : ''}${moving?.id === a.id ? ' picked' : ''}`}
+                        style={{ top: px(top), height: px(h) }} data-testid={`ev-${a.id}`} onClick={(e) => { e.stopPropagation(); if (moving) tapColumn(e as unknown as MouseEvent, s.id); else setCard(a); }}>
+                        <span class="ev-marks">
+                          {mark && <i class={`ev-pay pay-${mark}`} title={t(mark === 'claimed' ? 'adm.bk_claimed' : `adm.bk_st_${mark}`)}>{mark === 'paid' ? '✓' : mark === 'partial' ? '½' : mark === 'claimed' ? '?' : 'Kč'}</i>}
+                          {staff.length > 1 && <i class="ev-who">{(s.name || t('staff.default')).slice(0, 1).toUpperCase()}</i>}
+                        </span>
                         <b>{a.client.name}</b><span>{hhmm(minutesOf(a.start, tz))}–{hhmm(minutesOf(a.end, tz))} · {a.service}</span>
                       </button>
                       {a.buffer_min > 0 && <div class="ev-buf" style={{ top: px(top + h), height: px(a.buffer_min * ppm) }} />}
@@ -135,7 +149,14 @@ export function Calendar({ boot, toast, reloadBoot }: { boot: AdminBoot; toast: 
           })}
         </div>
       </div>
-      <div class="note" style={{ textAlign: 'center' }}>{t('adm.tap_hint')}</div>
+      <div class="note" style={{ textAlign: 'center' }}>{t('adm.tap_hint')} · <button class="link" onClick={() => setLegend(true)}>{t('adm.cal_legend')}</button></div>
+      <Sheet open={legend} onClose={() => setLegend(false)} title={t('adm.cal_legend')}>
+        <div class="legend" data-testid="legend">
+          {(['confirmed', 'pending', 'cancelled'] as const).map((k) => <div class="leg-row"><span class={`leg-ev st-${k}`} />{t(`adm.leg_${k}`)}</div>)}
+          {([['paid', '✓'], ['partial', '½'], ['unpaid', 'Kč'], ['claimed', '?']] as const).map(([k, g]) => <div class="leg-row"><i class={`ev-pay pay-${k}`}>{g}</i>{t(`adm.leg_${k}`)}</div>)}
+        </div>
+        <Section><Cell title={t('adm.leg_show_cancelled')} after={<Switch label={t('adm.leg_show_cancelled')} checked={showCancelled} onChange={setShowCancelled} />} /></Section>
+      </Sheet>
       <ApptCard open={card !== null} appt={card} boot={boot} tz={tz} onClose={() => setCard(null)} toast={toast} reload={load}
         onMove={(a) => { setCard(null); setMoving(a); }} />
       <NewAppt open={creating !== null} boot={boot} tz={tz} date={date} min={creating?.min ?? 600} staffId={creating?.staff ?? 0} onClose={() => setCreating(null)} toast={toast} reload={load} />
