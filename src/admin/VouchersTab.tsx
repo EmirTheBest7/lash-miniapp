@@ -38,6 +38,8 @@ const num = (v: string): number => Math.max(0, Math.round(Number(v) || 0));
 type Form = { kind: 'value' | 'service'; value: number; service: number; months: number; date: string; partial: boolean; method: 'cash' | 'transfer' | 'other'; received: string; note: string };
 const blank = (boot: AdminBoot, d?: VoucherSettings): Form => ({ kind: 'value', value: Math.max(500, d?.min ?? 0), service: boot.services.find((s) => !s.is_addon)?.id ?? 0, months: d?.months ?? 12, date: '', partial: d?.partial ?? true, method: 'cash', received: '', note: '' });
 
+interface PurchaseReq { id: number; kind: 'self' | 'gift'; name: string; amount: number; service: number | null; service_name: string | null; recipient: string; message: string; date: string }
+
 /** Gift vouchers (owner). A voucher is created only after the money was received; its code is shown ONCE, here, right after creation. */
 export function VouchersTab({ boot, toast }: { boot: AdminBoot; toast: (s: string) => void }) {
   const [items, setItems] = useState<VoucherRow[] | null>(null);
@@ -52,11 +54,15 @@ export function VouchersTab({ boot, toast }: { boot: AdminBoot; toast: (s: strin
   const [created, setCreated] = useState<VoucherCreated | null>(null);
   const [confirmVoid, setConfirmVoid] = useState(false);
   const [confirmReissue, setConfirmReissue] = useState(false);
+  const [reqs, setReqs] = useState<PurchaseReq[]>([]);
+  const [req, setReq] = useState<PurchaseReq | null>(null);
 
   const load = useCallback(async () => {
     const r = await api<{ enabled: boolean; settings: VoucherSettings; items: VoucherRow[] }>('admin/vouchers/list');
     if (!r.ok) { setErr(true); return; }
     setErr(false); setItems(r.data.items); setDefs(r.data.settings);
+    const q = await api<{ items: PurchaseReq[] }>('admin/purchases');
+    if (q.ok) setReqs(q.data.items);
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -72,10 +78,11 @@ export function VouchersTab({ boot, toast }: { boot: AdminBoot; toast: (s: strin
     const body: Record<string, unknown> = { op, kind: f.kind, partial: f.partial, method: f.method, received: f.received === '' ? worth : num(f.received), note: f.note.trim() };
     if (f.kind === 'value') body.value = f.value; else body.service = f.service;
     if (f.date) body.date = f.date; else body.months = f.months;
+    if (req) body.request = req.id;
     const r = await api<VoucherCreated>('admin/vouchers/create', body);
     setBusy(false);
     if (!r.ok) { haptic.error(); toast(t(r.error.code === 'bad_request' ? 'adm.bad_input' : 'err.network')); return; }
-    haptic.success(); setCreating(false); setCreated(r.data); setOp(newOpId()); setF(blank(boot, defs ?? undefined)); await load();
+    haptic.success(); setCreating(false); setReq(null); setCreated(r.data); setOp(newOpId()); setF(blank(boot, defs ?? undefined)); await load();
   }
 
   async function act(route: 'extend' | 'void', body: Record<string, unknown>) {
@@ -131,6 +138,11 @@ export function VouchersTab({ boot, toast }: { boot: AdminBoot; toast: (s: strin
         <Cell title={t('vch.new')} icon="plus" chevron onClick={() => { setF(blank(boot, defs ?? undefined)); setCreating(true); }} />
         <Cell title={t('vch.defaults')} chevron onClick={() => setEditDefs(defs ? JSON.parse(JSON.stringify(defs)) : null)} />
       </Section>
+      {reqs.length > 0 && (
+        <Section title={t('vch.requests')}>
+          {reqs.map((q) => <Cell title={`${q.name} · ${t(q.kind === 'gift' ? 'vch.rq_gift' : 'vch.rq_self')}`} subtitle={q.service_name ?? money(q.amount)} chevron onClick={() => setReq(q)} />)}
+        </Section>
+      )}
       {items.length === 0 ? <div class="note" data-testid="vch-empty">{t('vch.none')}</div> : (
         <Section>
           {items.map((v) => (
@@ -139,7 +151,22 @@ export function VouchersTab({ boot, toast }: { boot: AdminBoot; toast: (s: strin
         </Section>
       )}
 
-      <Sheet open={creating} onClose={() => setCreating(false)} title={t('vch.new')}>
+      <Sheet open={!!req && !creating} onClose={() => setReq(null)} title={t('vch.requests')}>
+        {req && (
+          <div data-testid="vch-request">
+            <Section>
+              <Cell title={t('vch.rq_from')} after={req.name} />
+              <Cell title={t('vch.rq_what')} after={req.service_name ?? money(req.amount)} />
+              {req.kind === 'gift' && <Cell title={t('vch.rq_to')} after={req.recipient} />}
+              {req.message && <Cell title={t('vch.rq_msg')} subtitle={req.message} />}
+            </Section>
+            <Button onClick={() => { setF({ ...blank(boot, defs ?? undefined), ...(req.service ? { kind: 'service' as const, service: req.service } : { kind: 'value' as const, value: req.amount }) }); setCreating(true); }}>{t('vch.rq_issue')}</Button>
+            <Button secondary disabled={busy} onClick={async () => { setBusy(true); const r = await api<{ items: PurchaseReq[] }>('admin/purchases/decline', { id: req.id }, newOpId()); setBusy(false); if (!r.ok) { haptic.error(); toast(t('vch.cannot')); return; } setReqs(r.data.items); setReq(null); }}>{t('vch.rq_decline')}</Button>
+          </div>
+        )}
+      </Sheet>
+
+      <Sheet open={creating} onClose={() => { setCreating(false); setReq(null); }} title={t('vch.new')}>
         <Segmented options={[{ value: 'value', label: t('vch.k_value') }, { value: 'service', label: t('vch.k_service') }]} value={f.kind} onChange={(v) => setF({ ...f, kind: v })} />
         {f.kind === 'value'
           ? <label class="field"><span>{t('vch.amount', { n: defs?.min ?? 100 })}</span><input type="number" inputMode="numeric" min={defs?.min ?? 100} step={50} value={f.value} onInput={(e) => setF({ ...f, value: num((e.target as HTMLInputElement).value) })} /></label>

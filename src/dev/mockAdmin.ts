@@ -194,6 +194,8 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       return adminMock('admin/launch', {}, env);
     }
     case 'admin/service/preview': return state.services.some((s) => s.id === d.id && !s.is_addon) && ['cs', 'en', 'ru', 'uk'].includes(d.lang) ? (sentPreviews.push(`${d.id}:${d.lang}`), ok({ sent: 3 })) : err(404, 'not_found');
+    case 'admin/purchases': return owner ? ok({ items: purchaseReqs }) : err(403, 'forbidden');
+    case 'admin/purchases/decline': { if (!owner) return err(403, 'forbidden'); purchaseReqs = purchaseReqs.filter((x) => x.id !== d.id); return ok({ items: purchaseReqs }); }
     case 'admin/vouchers/list': return owner ? ok({ enabled: true, settings: vsettings, items: [...vouchers].reverse() }) : err(403, 'forbidden');
     case 'admin/vouchers/settings': { if (!owner) return err(403, 'forbidden'); if (!(d.months >= 1 && d.months <= 60) || !(d.min >= 1)) return err(400, 'bad_request'); vsettings = { months: d.months, partial: d.partial === true, min: d.min, terms: d.terms }; return ok({ settings: vsettings }); }
     case 'admin/vouchers/create': {
@@ -204,7 +206,7 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       const v: VoucherRow = { id: vouchers.length + 1, kind: d.kind, hint: 'MOCK'.slice(0, 4), status: 'active', service: d.kind === 'service' ? (state.services.find((s) => s.id === d.service)?.name ?? '') : null,
         value: d.kind === 'value' ? d.value : 0, balance: d.kind === 'value' ? d.value : 0, reserved: 0, partial: d.kind === 'value' && d.partial !== false, expires_at: NOW + 365 * 86400, extended: false,
         sold_at: NOW, paid: worth, method: d.method, received: d.received, note: d.note ?? '' };
-      vouchers.push(v); voucherOps.set(d.op, v);
+      vouchers.push(v); voucherOps.set(d.op, v); if (d.request) purchaseReqs = purchaseReqs.filter((x) => x.id !== d.request);
       return ok({ replayed: false, qr: MOCK_QR, code: 'MOCK-ABCD-EFGH-JKMN', link: 'https://t.me/mock_bot?start=gv_MOCKABCDEFGHJKMN', voucher: v });
     }
     case 'admin/vouchers/reissue': {
@@ -430,3 +432,5 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
   }
 }
 export { minutesOf };
+
+let purchaseReqs: { id: number; kind: 'self' | 'gift'; name: string; amount: number; service: number | null; service_name: string | null; recipient: string; message: string; date: string }[] = [{ id: 7, kind: 'gift', name: 'Anna', amount: 1500, service: null, service_name: null, recipient: 'Eva', message: 'Happy birthday', date: '2026-11-16' }];

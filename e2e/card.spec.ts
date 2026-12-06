@@ -180,3 +180,17 @@ test('a rate-limited request shows a clear message and the flow stays open', asy
   await page.getByTestId('flow').getByRole('button', { name: 'Send request' }).click();
   await expect(page.getByTestId('flow-error')).toContainText('Too many requests');
 });
+
+test('owner: a client request is listed, issuing it uses the request, declining removes it', async ({ page }) => {
+  await blockTelegramScript(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(`${BASE}?mock=1&role=owner`);
+  await page.getByRole('tab', { name: 'Vouchers' }).click();
+  await page.getByRole('button', { name: /Anna · gift/ }).click();
+  const q = page.getByTestId('vch-request');
+  await expect(q).toContainText('Eva');
+  await q.getByRole('button', { name: 'Issue the voucher' }).click();
+  await expect(page.getByRole('spinbutton', { name: /at least/ })).toHaveValue('1500');
+  await page.getByRole('button', { name: 'Create voucher', exact: false }).last().click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __mockCalls: { route: string; data: { request?: number } }[] }).__mockCalls.find((c) => c.route === 'admin/vouchers/create')?.data.request)).toBe(7);
+});

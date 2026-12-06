@@ -387,5 +387,14 @@
   "redeem.go": "Add to my card",
   "redeem.ok": "Voucher added to your card",
   "redeem.invalid": "This code does not work.",
-  "redeem.too_many": "Too many attempts. Try again later."
+  "redeem.too_many": "Too many attempts. Try again later.",
+  "vch.requests": "Client requests",
+  "vch.rq_gift": "gift",
+  "vch.rq_self": "for themselves",
+  "vch.rq_from": "From",
+  "vch.rq_what": "Voucher",
+  "vch.rq_to": "Recipient",
+  "vch.rq_msg": "Message",
+  "vch.rq_issue": "Issue the voucher",
+  "vch.rq_decline": "Decline"
 }

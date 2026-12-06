@@ -387,5 +387,14 @@
   "redeem.go": "Přidat na kartu",
   "redeem.ok": "Poukaz přidán na kartu",
   "redeem.invalid": "Tento kód nefunguje.",
-  "redeem.too_many": "Příliš mnoho pokusů. Zkuste to později."
+  "redeem.too_many": "Příliš mnoho pokusů. Zkuste to později.",
+  "vch.requests": "Žádosti klientů",
+  "vch.rq_gift": "dárek",
+  "vch.rq_self": "pro sebe",
+  "vch.rq_from": "Od",
+  "vch.rq_what": "Poukaz",
+  "vch.rq_to": "Příjemce",
+  "vch.rq_msg": "Vzkaz",
+  "vch.rq_issue": "Vystavit poukaz",
+  "vch.rq_decline": "Zamítnout"
 }
