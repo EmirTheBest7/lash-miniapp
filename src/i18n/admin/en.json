@@ -791,5 +791,7 @@
   "adm.theme_graphite": "Graphite",
   "adm.theme_sage": "Sage",
   "adm.theme_plum": "Plum",
-  "adm.rp_filters": "Filters"
+  "adm.rp_filters": "Filters",
+  "adm.theme_espresso": "Espresso",
+  "adm.theme_ivory": "Ivory"
 }

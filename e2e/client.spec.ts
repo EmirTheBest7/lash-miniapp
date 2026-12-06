@@ -9,7 +9,7 @@ const noSidewaysScroll = async (page: Page) => expect(await page.evaluate(() => 
 const width = (s: string) => [...s.replaceAll('\uFE0F', '')].length + (s.match(/\p{Extended_Pictographic}/gu) ?? []).length;
 
 async function toSummary(page: Page, service = 'Lash fill', time = '10:30') {
-  await page.getByRole('button', { name: new RegExp(service) }).click();
+  await page.getByRole('button', { name: new RegExp('^' + service) }).click();
   await expect(page.getByTestId('strip')).toBeVisible();
   await page.getByRole('button', { name: time, exact: true }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -220,9 +220,12 @@ test('opening the app takes ONE API call; choosing a service takes ONE more', as
 
 test('loyalty: the card shows progress; an approved discount is applied and shown on the summary', async ({ page }) => {
   await open(page, '&loyalty=card');
+  await page.getByRole('tab', { name: 'Card' }).click();
   await expect(page.getByTestId('loyalty')).toContainText('4 more visits to −10%');
   await page.goto(`${BASE}?mock=1&loyalty=ready`);
+  await page.getByRole('tab', { name: 'Card' }).click();
   await expect(page.getByTestId('loyalty')).toContainText('You have 10% off your next booking.');
+  await page.getByRole('tab', { name: 'Home' }).click();
   await toSummary(page, 'Lash fill');
   await expect(page.getByText('Loyalty discount', { exact: true })).toBeVisible();
   await expect(page.getByText('−10%')).toBeVisible();

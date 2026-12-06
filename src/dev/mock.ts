@@ -101,6 +101,9 @@ export function installMockApi(): void {
     const ok = (data: unknown) => ({ ok: true as const, data });
     const err = (status: number, code: string) => ({ ok: false as const, status, error: { code } });
     switch (route) {
+      case 'card/ops': { const f = (raw as { filter: string }).filter; const all = q.has('noops') ? [] : MOCK_OPS; const g = (x: typeof MOCK_OPS[number]) => f === 'all' || (f === 'payments' && ['payment', 'partial', 'paid_studio'].includes(x.type)) || (f === 'refunds' && x.type === 'refund') || (f === 'vouchers' && !['payment', 'partial', 'paid_studio', 'refund', 'loyalty'].includes(x.type)); return ok({ items: all.filter(g), next: null, counts: { all: all.length, payments: 0, vouchers: 0, refunds: 0 } }); }
+      case 'purchase/create': return q.has('purchase429') ? err(429, 'rate_limited') : ok({ id: 1, when: 'today' });
+      case 'voucher/claim': return (raw as { code: string }).code.trim().toUpperCase().startsWith('GOOD') ? ok({ outcome: 'ok', hint: 'GOOD', amount: 500, service: null, until: '2027-01-01' }) : ok({ outcome: 'invalid' });
       case 'card/details': return ok(q.has('wallet') ? { vouchers: [{ hint: 'WXYZ', kind: 'value', amount: 800, service: null, expires: '2027-03-01' }, { hint: 'LIFT', kind: 'service', amount: 0, service: 'Lash lift', expires: '2027-01-15' }], rewards: [{ percent: 10, status: 'used', date: '2026-10-02' }], visits: [{ date: '2026-11-02', service: 'Lash fill', price: 900, discount_pct: 10, voucher: 200 }] } : { vouchers: [], rewards: [], visits: [] });
       case 'chain/slots': { const items = (d as unknown as { items: { service: number }[] }).items; const base = Date.parse(`${d.date}T10:00:00Z`) / 1000;
         return ok({ date: d.date, slots: [{ start: base, date: d.date, time: '11:00', items: items.map((it, i) => { const s = SERVICES.find((x) => x.id === it.service)!; return { service_id: s.id, service: s.name, start: base + i * 5400, time: i ? '12:30' : '11:00', end_time: i ? '13:30' : '12:15', price: s.price, price_from: false, staff: two ? 'Jana' : null }; }) }] }); }
@@ -124,7 +127,7 @@ export function installMockApi(): void {
           past: visits ? [{ id: 3, service_id: 2, service: 'Lash fill', date: iso(dayN(-14)), time: '10:00', price: 1000 }] : [],
           again: q.has('again') || visits ? { service_id: 2, suggest: iso(dayN(2)) } : null,
           policy: { cancel_cutoff_h: 24, horizon_days: 60 },
-          card: { studio: bare ? '' : 'Lash Studio', name: 'Anna Nováková', since: '2026-03-04', theme: (q.get('card') ?? 'rose') as 'rose', voucher_czk: q.has('wallet') ? 800 : 0, voucher_services: q.has('wallet') ? ['Lash lift'] : [],
+          card: { studio: bare ? '' : 'Lash Studio', initial: bare ? '' : 'L', name: 'Anna Nováková', since: '2026-03-04', theme: (q.get('card') ?? 'plum') as 'plum', voucher_czk: q.has('wallet') ? 800 : 0, voucher_services: q.has('wallet') ? ['Lash lift'] : [],
             loyalty: q.get('loyalty') === 'ready' ? { visits: 7, percent: 10, progress: 0, ready: 10, pending: false, new: false } : q.get('loyalty') === 'card' ? { visits: 7, percent: 10, progress: 3, ready: null, pending: false, new: false } : q.get('loyalty') === 'new' ? { visits: Number(q.get('n') ?? 7), percent: 10, progress: 0, ready: null, pending: false, new: true } : q.get('loyalty') === 'left' ? { visits: Number(q.get('n') ?? 7) + 1, percent: 10, progress: 1, ready: null, pending: false, new: false } : null },
           marketing: st.marketing, loyalty: q.get('loyalty') === 'ready' ? { visits: 7, percent: 10, progress: 0, ready: 10, pending: false } : q.get('loyalty') === 'card' ? { visits: 7, percent: 10, progress: 3, ready: null, pending: false } : null,
           privacy: { title: 'Privacy notice (draft – needs review)', text: 'We keep only what is necessary: your Telegram ID, name, phone, language and booking history.\nThe master is the data controller.' },
@@ -191,3 +194,22 @@ export function installMockApi(): void {
     }
   };
 }
+
+const OP = (id: string, type: string, status: string, date: string, amount: number | null, title: string, more: object = {}) => ({ id, type, status, date, time: '10:30', amount, title, pct: null, visit: null, vs: null, voucher: null, timeline: [], gift: null, ...more });
+const VISIT = { date: '2026-11-02', time: '12:00', service: 'Lash fill', staff: 'Anna' };
+const MOCK_OPS = [
+  OP('p1', 'payment', 'pending', '2026-11-16', -270, 'Lash fill', { vs: '120013', visit: VISIT, timeline: [{ key: 'asked', date: '2026-11-16', time: '09:00' }] }),
+  OP('p2', 'payment', 'done', '2026-11-16', -900, 'Lash lift', { vs: '110017', visit: VISIT, timeline: [{ key: 'asked', date: '2026-11-15', time: '09:00' }, { key: 'verified', date: '2026-11-16', time: '10:30' }] }),
+  OP('p3', 'paid_studio', 'done', '2026-11-15', -900, 'Lash fill', { visit: VISIT }),
+  OP('p4', 'partial', 'done', '2026-11-15', -270, 'Lash fill', { pct: 900, visit: VISIT }),
+  OP('r1', 'refund', 'pending', '2026-11-14', 900, 'Lash lift', { vs: '100019' }),
+  OP('r2', 'refund', 'done', '2026-11-13', 400, 'Lash fill'),
+  OP('v1', 'voucher_in', 'done', '2026-11-12', 800, '', { voucher: 'WXYZ' }),
+  OP('v2', 'voucher_used', 'done', '2026-11-12', -200, 'Lash fill', { voucher: 'WXYZ', visit: VISIT }),
+  OP('v3', 'voucher_expired', 'done', '2026-11-11', -100, '', { voucher: 'OLD1' }),
+  OP('g1', 'gift_sent', 'done', '2026-11-10', -1500, '', { gift: { to: 'Anna', message: 'Happy birthday', link: 'https://t.me/test_bot?start=gf_1_abcdef012345', request: 1 } }),
+  OP('g2', 'gift_request', 'pending', '2026-11-09', 1000, '', { gift: { to: 'Eva', message: '', link: null, request: 2 } }),
+  OP('g3', 'gift_received', 'done', '2026-11-08', 500, ''),
+  OP('q1', 'request', 'declined', '2026-11-07', 300, ''),
+  OP('l1', 'loyalty', 'done', '2026-11-06', null, 'Lash fill', { pct: 10 }),
+];

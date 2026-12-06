@@ -3,9 +3,9 @@ import { t } from '../i18n';
 import { haptic } from '../tg';
 import { Icon, type IconName } from './Icon';
 
-export type Tab = 'home' | 'appts' | 'profile';
+export type Tab = 'home' | 'appts' | 'card' | 'profile';
 export const TABS: { k: Tab; icon: IconName; label: string }[] = [
-  { k: 'home', icon: 'home', label: 'tab.home' }, { k: 'appts', icon: 'calendar', label: 'tab.appts' }, { k: 'profile', icon: 'user', label: 'tab.profile' },
+  { k: 'home', icon: 'home', label: 'tab.home' }, { k: 'appts', icon: 'calendar', label: 'tab.appts' }, { k: 'card', icon: 'wallet', label: 'tab.card' }, { k: 'profile', icon: 'user', label: 'tab.profile' },
 ];
 
 /** The client's floating tab bar: a translucent pill with a sliding "lens" behind the active tab. It compacts to icons while scrolling down. Solid and still when the phone asks for less transparency or motion (ui.css). */

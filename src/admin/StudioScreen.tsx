@@ -64,7 +64,7 @@ export function StudioScreen({ c, part = 'all', onDone }: { c: Ctx; part?: 'all'
       {part === 'all' && c.boot.can_manage && (
         <Section title={t('adm.card_theme')}>
           <div class="card-swatches" role="group" aria-label={t('adm.card_theme')}>
-            {(['rose', 'graphite', 'sage', 'plum'] as const).map((k) => <button type="button" class={`card-swatch t-${k}`} aria-pressed={(f.card_theme ?? 'rose') === k} onClick={() => set({ card_theme: k })}>{t(`adm.theme_${k}`)}</button>)}
+            {(['plum', 'espresso', 'ivory', 'rose'] as const).map((k) => <button type="button" class={`card-swatch t-${k}`} aria-pressed={(f.card_theme ?? 'plum') === k} onClick={() => set({ card_theme: k })}>{t(`adm.theme_${k}`)}</button>)}
           </div>
         </Section>
       )}

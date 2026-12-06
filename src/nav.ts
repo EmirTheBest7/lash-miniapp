@@ -10,6 +10,7 @@ export type Screen =
   | { k: 'chain'; items: import('./types').ChainItem[]; slot: import('./types').ChainSlot }
   | { k: 'health'; next?: Screen }
   | { k: 'appts' }
+  | { k: 'card' }
   | { k: 'profile' };
 
 export interface Ctx {

@@ -791,5 +791,7 @@
   "adm.theme_graphite": "Графит",
   "adm.theme_sage": "Шалфей",
   "adm.theme_plum": "Слива",
-  "adm.rp_filters": "Фильтры"
+  "adm.rp_filters": "Фильтры",
+  "adm.theme_espresso": "Эспрессо",
+  "adm.theme_ivory": "Слоновая кость"
 }

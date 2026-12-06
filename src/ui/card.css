@@ -1,43 +1,73 @@
-/* The studio membership card. Its colours are the studio's own choice from fixed presets, not Telegram's theme. */
-.mcard-wrap { padding: 4px 16px 10px; perspective: 900px; }
-.mcard { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1.586 / 1; padding: 14px 16px; overflow: hidden; border: 0; border-radius: 18px; color: var(--mc-ink); font: inherit; text-align: left; background: linear-gradient(135deg, var(--mc-a), var(--mc-b)); box-shadow: 0 10px 24px -14px var(--mc-b); transition: transform .18s ease; }
-.mcard:active { transform: rotateX(4deg) rotateY(-5deg) scale(.985); }
-.mc-shape { position: absolute; border-radius: 50%; background: var(--mc-ink); opacity: .09; pointer-events: none; }
-.mc-shape.a { width: 62%; aspect-ratio: 1; right: -18%; top: -40%; }
-.mc-shape.b { width: 40%; aspect-ratio: 1; left: -14%; bottom: -34%; }
-.mc-shine { position: absolute; inset: -50% auto -50% -40%; width: 30%; background: linear-gradient(90deg, transparent, var(--mc-ink), transparent); opacity: .16; transform: translateX(0) rotate(16deg); animation: mc-sweep 1.3s ease-out .25s 1 both; pointer-events: none; }
-@keyframes mc-sweep { to { transform: translateX(520%) rotate(16deg); } }
-.mc-top, .mc-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.mc-top { justify-content: space-between; }
-.mc-brand b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mc-kind { font-size: 11px; opacity: .85; white-space: nowrap; }
-.mc-mid { display: flex; flex-direction: column; gap: 2px; }
-.mc-balance small { display: block; font-size: 11px; opacity: .85; }
-.mc-balance b { font-size: 24px; }
-.mc-service { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mc-loyal { display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.25; }
-.mc-bar { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--mc-ink) 25%, transparent); overflow: hidden; }
-.mc-bar i { display: block; height: 100%; background: var(--mc-ink); }
-.mc-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.mc-foot b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mc-foot small { font-size: 11px; opacity: .85; white-space: nowrap; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.card-swatches { display: flex; gap: 12px; padding: 12px 16px; }
-.card-swatch { flex: 1; aspect-ratio: 1.586 / 1; border-radius: 10px; border: 2px solid transparent; background: linear-gradient(135deg, var(--mc-a), var(--mc-b)); color: var(--mc-ink); font-size: 11px; padding: 4px; }
-.card-swatch[aria-pressed="true"] { border-color: var(--tg-text); }
+/* The studio club card: a deep solid colour, a gold "lash curl" and a monogram. No card number, no payment marks. Colours come from the studio's preset. */
+.wcard-wrap { padding: 6px 16px 4px; perspective: 1000px; }
+.wcard { position: relative; display: block; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1.586 / 1; padding: 0; border: 0; background: none; font: inherit; color: var(--mc-ink); text-align: left; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,1.1,.4,1); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wcard.flipped { transform: rotateY(180deg); }
+.wcard-tilt { transform: rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)); transform-style: preserve-3d; transition: transform .12s linear; max-width: 420px; margin: 0 auto; }
+.wface { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; overflow: hidden; border-radius: 18px; background: var(--mc-bg); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 12px 26px -16px var(--mc-bg); }
+.wface.back { transform: rotateY(180deg); }
+.wcurl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wcurl path { fill: none; stroke: var(--mc-accent); stroke-linecap: round; }
+.wshine { position: absolute; top: -30%; bottom: -30%; left: 0; width: 22%; background: var(--mc-ink); opacity: .07; transform: translateX(var(--sx, -100%)) rotate(18deg); pointer-events: none; transition: transform .12s linear; }
+.wtop { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.wbrand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wbrand b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wmono { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--mc-accent); color: var(--mc-accent); font-weight: 700; font-size: 15px; }
+.wclub { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mc-accent); white-space: nowrap; }
+.wmid { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wmid small { font-size: 11px; opacity: .8; }
+.wbal { font-size: 28px; font-weight: 700; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wwelcome { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.wgoal { font-size: 12px; line-height: 1.25; opacity: .9; }
+.wfoot { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wfoot b { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wfoot small { font-size: 12px; opacity: .85; white-space: nowrap; }
+.wstamps { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-content: center; }
+.wstamp { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--mc-accent); box-sizing: border-box; }
+.wstamp.on { background: var(--mc-accent); }
+.wcard-hint { text-align: center; font-size: 12px; color: var(--tg-hint); padding: 4px 16px 0; }
 @media (prefers-reduced-motion: reduce) {
-  .mc-shine { animation: none; display: none; }
-  .mcard { transition: none; }
-  .mcard:active { transform: none; }
+  .wcard { transition: none; }
+  .wcard-tilt, .wshine { transition: none; transform: none; }
+  .wshine { display: none; }
 }
+.link { color: var(--tg-accent); font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.card-swatches { display: flex; gap: 10px; padding: 12px 16px; }
+.card-swatch { flex: 1; aspect-ratio: 1.586 / 1; border-radius: 10px; border: 2px solid transparent; background: var(--mc-bg); color: var(--mc-accent); font-size: 11px; font-weight: 600; padding: 4px; }
+.card-swatch[aria-pressed="true"] { border-color: var(--tg-text); }
+
+/* quick actions and the operations list */
+.qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 14px 8px 4px; }
+.qa button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--tg-text); touch-action: manipulation; }
+.qa-ic { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--tg-accent) 14%, var(--tg-section-bg)); color: var(--tg-accent); }
+.qa-ic .icon { width: 22px; height: 22px; }
+.qa-lb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ops-day { padding: 14px 16px 4px; font-size: 13px; font-weight: 600; color: var(--tg-hint); }
+.op { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; text-align: left; background: var(--tg-section-bg); }
+.op-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--tg-accent) 12%, var(--tg-section-bg)); color: var(--tg-accent); }
+.op-ic .icon { width: 19px; height: 19px; }
+.op-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.op-title { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tg-hint); min-width: 0; }
+.op-chip { flex: none; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: color-mix(in srgb, var(--tg-hint) 16%, transparent); color: var(--tg-hint); }
+.op-chip.pending { background: color-mix(in srgb, var(--tg-accent) 14%, transparent); color: var(--tg-accent); }
+.op-amt { flex: none; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.op-amt.plus { color: var(--tg-accent); }
+.ops-empty { padding: 24px 16px; text-align: center; color: var(--tg-hint); font-size: 14px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.ops-chips { display: flex; gap: 8px; padding: 12px 16px 4px; overflow-x: auto; }
+.tl { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 8px; font-size: 13px; }
+.tl div { display: flex; justify-content: space-between; gap: 8px; }
+.tl span:last-child { color: var(--tg-hint); }
+.flow-amounts { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; }
+.flow-amount-big { text-align: center; font-size: 30px; font-weight: 700; padding: 12px 16px 4px; }
 /* card presets: start */
-.t-rose { --mc-a: #b5486b; --mc-b: #6f2745; --mc-ink: #ffffff; }
-.t-graphite { --mc-a: #4a4e57; --mc-b: #1f2127; --mc-ink: #ffffff; }
-.t-sage { --mc-a: #5d7f6c; --mc-b: #2f4a3d; --mc-ink: #ffffff; }
-.t-plum { --mc-a: #6c4a8f; --mc-b: #35224d; --mc-ink: #ffffff; }
-:root[data-scheme="dark"] .t-rose { --mc-a: #93395a; --mc-b: #4a1a2f; --mc-ink: #fff4f7; }
-:root[data-scheme="dark"] .t-graphite { --mc-a: #3a3e47; --mc-b: #15171c; --mc-ink: #f2f3f5; }
-:root[data-scheme="dark"] .t-sage { --mc-a: #456354; --mc-b: #1d3028; --mc-ink: #f0f7f3; }
-:root[data-scheme="dark"] .t-plum { --mc-a: #52366f; --mc-b: #241536; --mc-ink: #f7f1ff; }
+.t-plum { --mc-bg: #3b1f4a; --mc-accent: #d8b45a; --mc-ink: #f6eefa; }
+.t-espresso { --mc-bg: #3a2a22; --mc-accent: #e4cfa3; --mc-ink: #f7efe6; }
+.t-ivory { --mc-bg: #f4eee2; --mc-accent: #1b1b1b; --mc-ink: #1b1b1b; }
+.t-rose { --mc-bg: #5a5560; --mc-accent: #e8a3b8; --mc-ink: #fbf3f6; }
+:root[data-scheme="dark"] .t-plum { --mc-bg: #2d1639; --mc-accent: #e0bf6a; }
+:root[data-scheme="dark"] .t-espresso { --mc-bg: #2b1e18; }
+:root[data-scheme="dark"] .t-ivory { --mc-bg: #e9e1d1; }
+:root[data-scheme="dark"] .t-rose { --mc-bg: #403c46; }
 /* card presets: end */
 [data-testid='card-details'] .c-sub { white-space: normal; }

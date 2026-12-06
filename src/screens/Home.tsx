@@ -5,7 +5,6 @@ import type { Ctx } from '../nav';
 import { openLink } from '../tg';
 import type { Appt, Service, Studio } from '../types';
 import { apptActions } from '../ui/appt';
-import { MemberCard } from '../ui/Card';
 import { PayAction } from '../ui/Pay';
 import { writeMaster } from '../ui/contact';
 import { Button, Cell, Section } from '../ui/components';
@@ -24,7 +23,7 @@ export function Home({ ctx }: { ctx: Ctx }) {
 
 const allServices = (ctx: Ctx): Service[] => ctx.boot.categories.flatMap((c) => c.services);
 
-function StudioHead({ ctx }: { ctx: Ctx }) {
+function StudioHead({ ctx, greeting }: { ctx: Ctx; greeting?: string }) {
   const { boot } = ctx;
   const logo = useLogo(boot.config.logo_rev);
   const s: Studio = boot.studio ?? { name: boot.config.studio_name, description: '', area: '', hours: null, links: { reviews: null, portfolio: null, instagram: null } };
@@ -34,7 +33,7 @@ function StudioHead({ ctx }: { ctx: Ctx }) {
     <header class="studio">
       <div class="studio-top">
         {logo && <LogoImg logo={logo} />}
-        <h1 class="large">{s.name || t('home.title')}</h1>
+        <h1 class="large">{greeting ?? (s.name || t('home.title'))}</h1>
       </div>
       {s.description && <p class="studio-desc">{s.description}</p>}
       {s.area && <div class="studio-area"><Icon name="pin" />{s.area}</div>}
@@ -46,6 +45,11 @@ function StudioHead({ ctx }: { ctx: Ctx }) {
       )}
     </header>
   );
+}
+
+function CardRow({ ctx }: { ctx: Ctx }) {
+  const c = ctx.boot.card;
+  return c && c.voucher_czk > 0 ? <Section><Cell icon="wallet" title={t('home.card_row', { a: money(c.voucher_czk) })} chevron onClick={() => ctx.push({ k: 'card' })} /></Section> : null;
 }
 
 function TeamCell({ ctx }: { ctx: Ctx }) {
@@ -101,26 +105,25 @@ function NextCard({ ctx, a }: { ctx: Ctx; a: Appt }) {
 
 function Returning({ ctx }: { ctx: Ctx }) {
   const { boot } = ctx;
-  const logo = useLogo(boot.config.logo_rev);
   const all = allServices(ctx);
   const next = boot.my[0];
   const again = boot.again ? all.find((s) => s.id === boot.again!.service_id) : undefined;
   const first = boot.me.name.trim().split(/\s+/)[0] ?? '';
+  const ids = boot.popular ?? all.slice(0, 3).map((s) => s.id);
+  const popular = ids.map((id) => all.find((s) => s.id === id)).filter((s): s is Service => !!s);
   const book = () => ctx.push(again ? { k: 'pick', service: again.id, addons: [], prefer: boot.again!.suggest } : { k: 'services' });
   return (
     <>
-      <div class="studio-top">
-        {logo && <LogoImg logo={logo} />}
-        <h1 class="large">{t('home.hi', { name: first })}</h1>
-      </div>
-      <MemberCard ctx={ctx} />
+      <StudioHead ctx={ctx} greeting={t('home.hi', { name: first })} />
       {next && <NextCard ctx={ctx} a={next} />}
       {again && boot.again && (
         <Section>
           <Cell icon="repeat" title={t('home.book_again', { service: again.name })} subtitle={t('home.suggested', { date: dayLong(boot.again.suggest) })} chevron onClick={book} />
         </Section>
       )}
-      {all.length > 0 && <div class="cta"><Button onClick={book}>{t('home.book_more')}</Button></div>}
+ {all.length > 0 && <div class="cta"><Button onClick={book}>{t('home.book_more')}</Button></div>}
+      <CardRow ctx={ctx} />
+      {popular.length > 0 && <Section title={t('home.popular')}>{popular.map((s) => <Cell title={s.name} subtitle={serviceLine(s)} chevron onClick={() => ctx.push({ k: 'pick', service: s.id, addons: [] })} />)}</Section>}
       <Section>
         {all.length > 0 && <Cell icon="list" title={t('home.all')} chevron onClick={() => ctx.push({ k: 'services' })} />}
         <TeamCell ctx={ctx} />

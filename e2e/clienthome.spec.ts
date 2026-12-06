@@ -65,7 +65,6 @@ test('returning client: greeting, next visit with actions, repeat, loyalty bar, 
   await expect(card).toContainText('The address arrives before your visit');
   await expect(card.getByRole('button', { name: 'Directions' })).toHaveCount(0);
   await expect(card.getByRole('button', { name: 'Reschedule' })).toBeVisible();
-  await expect(page.getByTestId('loyalty')).toContainText('4 more visits to −10%');
   await expect(page.getByRole('button', { name: /Repeat: Lash fill/ })).toBeVisible();
   expect(await primaries(page)).toBe(1);
   await card.getByRole('button', { name: 'Cancel' }).click();
@@ -84,10 +83,10 @@ test('loyalty is shown only after a completed visit', async ({ page }) => {
   await expect(page.getByTestId('loyalty')).toHaveCount(0);
 });
 
-test('tab bar: three tabs switch; hidden through the booking flow where Telegram\'s button is used; never both', async ({ page }) => {
+test('tab bar: four tabs switch; hidden through the booking flow where Telegram\'s button is used; never both', async ({ page }) => {
   await open(page, '&nativeMain=1');
   const bar = page.getByTestId('cbar');
-  await expect(bar.getByRole('tab')).toHaveCount(3);
+  await expect(bar.getByRole('tab')).toHaveCount(4);
   expect(await main(page)).toBe(false);
   await bar.getByRole('tab', { name: 'Bookings' }).click();
   await expect(page.getByTestId('no-upcoming')).toBeVisible();

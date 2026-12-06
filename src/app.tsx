@@ -45,6 +45,9 @@ export function App() {
   const [Team, setTeam] = useState<typeof import('./screens/Team') | null>(null);
   const wantsTeam = stack.some((s) => s.k === 'team');
   useEffect(() => { if (wantsTeam && !Team) void import('./screens/Team').then((m) => setTeam(() => m)); }, [wantsTeam]);
+  const [CardTab, setCardTab] = useState<typeof import('./screens/CardTab') | null>(null);
+  const wantsCard = stack.some((s) => s.k === 'card');
+  useEffect(() => { if (wantsCard && !CardTab) void import('./screens/CardTab').then((m) => setCardTab(() => m)); }, [wantsCard]);
   const staffRole = state.k === 'ready' && state.boot.me.role !== 'client';
   const staffNow = staffRole || state.k === 'staff';
   useEffect(() => { if (staffNow && !clientView && !Admin) void import('./admin/admin').then((m) => setAdmin(() => m.AdminApp)); }, [staffNow, clientView]);
@@ -70,6 +73,7 @@ export function App() {
     setState({ k: 'ready', boot: r.data });
     perfMark('client-bootstrap-rendered');
     if (r.data.me.role === 'client') setTimeout(perfReport, 0);
+    if (new URLSearchParams(location.hash.replace(/^#/, '')).get('go') === 'card' && r.data.me.role === 'client' && !started.current) { started.current = true; setStack([{ k: 'card' }]); }
     // Deep link t.me/<bot>?startapp=svc_<id>: straight to that service (once).
     const m = /^svc_(\d{1,9})$/.exec(startParam() ?? r.data.start_param ?? '');
     if (m && !started.current) {
@@ -95,7 +99,7 @@ export function App() {
   if (state.k === 'staff') return clientView || !Admin ? <div class="page"><Skeleton lines={6} /></div> : <Admin initial={state.admin} onClientView={toClientView} onTryBooking={() => setTry(true)} />;
   const boot = state.boot;
   if (boot.me.role !== 'client' && !clientView && !trying) return Admin ? <Admin onClientView={toClientView} onTryBooking={() => setTry(true)} /> : <div class="page"><Skeleton lines={6} /></div>;
-  const isTab = (s: Screen): boolean => s.k === 'home' || s.k === 'appts' || s.k === 'profile';           // a tab is a root: it replaces the stack
+  const isTab = (s: Screen): boolean => s.k === 'home' || s.k === 'appts' || s.k === 'card' || s.k === 'profile';           // a tab is a root: it replaces the stack
   const ctx: Ctx = {
     boot,
     push: (s) => setStack((st) => {
@@ -126,6 +130,7 @@ export function App() {
       {top.k === 'summary' && <Summary key={top.slot.start + ':' + stack.length} ctx={ctx} service={top.service} addons={top.addons} slot={top.slot} quote={top.quote} move={top.move} staff={top.staff} />}
       {top.k === 'done' && <Done ctx={ctx} kind={top.kind} when={top.when} service={top.service} staff={top.staff} decideBy={top.decideBy} notes={top.notes} appt={top.appt} payment={top.payment} />}
       {top.k === 'appts' && <Appts ctx={ctx} />}
+      {top.k === 'card' && (CardTab ? <CardTab.CardScreen ctx={ctx} /> : <div class="page"><Skeleton lines={5} /></div>)}
       {top.k === 'profile' && <Profile ctx={ctx} />}
       {isTab(top) && <ClientBar tab={top.k as Tab} onTab={(k) => { window.scrollTo(0, 0); setStack([{ k }]); }} />}
       <Toast text={toastText} />

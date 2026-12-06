@@ -8,7 +8,8 @@ export interface Addon { id: number; name: string; duration_min: number; price: 
 export type ApptStatus = 'pending' | 'pending_deposit' | 'confirmed';
 export interface Staff { id: number; name: string; bio: string; color: string; title?: string; photo?: string }
 export type Person = Staff;
-export interface CardFace { studio: string; name: string; since: string; theme: 'rose' | 'graphite' | 'sage' | 'plum'; voucher_czk: number; voucher_services: string[]; loyalty: { visits: number; percent: number; progress: number; ready: number | null; pending: boolean; new: boolean } | null }
+export type CardTheme = 'plum' | 'espresso' | 'ivory' | 'rose';
+export interface CardFace { studio: string; initial: string; name: string; since: string; theme: CardTheme; voucher_czk: number; voucher_services: string[]; loyalty: { visits: number; percent: number; progress: number; ready: number | null; pending: boolean; new: boolean } | null }
 export interface CardData { vouchers: { hint: string; kind: 'value' | 'service'; amount: number; service: string | null; expires: string }[]; rewards: { percent: number; status: string; date: string }[]; visits: { date: string; service: string; price: number; discount_pct: number; voucher: number }[] }
 export interface ChainItem { service: number; addons?: number[]; staff?: number }
 export interface ChainSlot { start: number; date: string; time: string; items: { service_id: number; service: string; start: number; time: string; end_time: string; price: number; price_from: boolean; staff: string | null }[] }
@@ -42,3 +43,11 @@ export interface Bootstrap {
 export type Outcome = 'payment_required' | 'voucher_rejected' | 'ok' | 'idempotent' | 'slot_taken' | 'needs_gate' | 'too_late' | 'not_active' | 'illegal_state';
 export interface AptRow { id: number; rev: number; start: number; date: string; time: string; status: string; service: string; staff_id: number; staff: string | null; decide_by: string | null }
 export interface BookData { outcome: Outcome; appointment?: AptRow; alternatives?: Slot[]; needs?: { privacy: boolean; phone: boolean }; warnings?: string[]; reason?: string; until?: string | null; my?: Appt[]; payment?: PayRow | null }
+
+export type OpType = 'payment' | 'partial' | 'paid_studio' | 'refund' | 'voucher_in' | 'voucher_used' | 'voucher_expired' | 'gift_sent' | 'gift_request' | 'gift_received' | 'request' | 'loyalty';
+export interface OpItem {
+  id: string; type: OpType; status: 'pending' | 'done' | 'declined'; date: string; time: string; amount: number | null; title: string; pct: number | null;
+  visit: { date: string; time: string; service: string; staff: string | null } | null; vs: string | null; voucher: string | null;
+  timeline: { key: string; date: string; time: string }[]; gift: { to: string; message: string; link: string | null; request: number } | null;
+}
+export interface OpsPage { items: OpItem[]; next: number | null; counts: Record<'all' | 'payments' | 'vouchers' | 'refunds', number> }

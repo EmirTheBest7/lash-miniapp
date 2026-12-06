@@ -11,9 +11,12 @@ Object.assign(P, {
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', database: 'M12 8c4.400 0 8-1.100 8-2.500S16.400 3 12 3 4 4.100 4 5.500 7.600 8 12 8zM4 5.500v13C4 19.900 7.600 21 12 21s8-1.100 8-2.500v-13M4 12c0 1.400 3.600 2.500 8 2.500s8-1.100 8-2.500',
   chat: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5', star: 'M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900 6.700 19.700l1.100-5.900L3.500 9.700l5.900-.800z', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.010',
   camera: 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM12 16a4 4 0 100-8 4 4 0 000 8zM17.200 6.800h.010', pin: 'M12 21s7-6.200 7-11.500a7 7 0 10-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
+  wallet: 'M4 7h15a1 1 0 011 1v11H5a1 1 0 01-1-1zM4 7l12-3v3M16 13.500h.010',
+  key: 'M8 15a4 4 0 100-8 4 4 0 000 8zM11 11h10M18 11v3M15 11v2',
+  bag: 'M5 8h14l-1 12H6zM9 8a3 3 0 016 0',
   repeat: 'M4 12V9a3 3 0 013-3h12M16 3l3 3-3 3M20 12v3a3 3 0 01-3 3H5M8 21l-3-3 3-3',
 });
-export type IconName = keyof typeof P | 'phone' | 'globe' | 'bell' | 'megaphone' | 'shield' | 'trash' | 'database' | 'chat' | 'star' | 'image' | 'camera' | 'pin' | 'repeat';
+export type IconName = keyof typeof P | 'wallet' | 'key' | 'bag' | 'phone' | 'globe' | 'bell' | 'megaphone' | 'shield' | 'trash' | 'database' | 'chat' | 'star' | 'image' | 'camera' | 'pin' | 'repeat';
 export function Icon({ name, class: cls = '' }: { name: IconName; class?: string }) {
   return <svg class={`icon ${cls}`} viewBox="0 0 24 24" aria-hidden="true"><path d={P[name]} /></svg>;
 }

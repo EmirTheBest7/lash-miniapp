@@ -114,12 +114,13 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 /* The client's floating tab bar. Solid first; glass only where backdrop-filter exists; solid and still when the phone asks for less transparency or motion. */
 body.has-cbar #app { padding-bottom: calc(var(--safe-bottom, 0px) + 100px); }
 body.has-cbar .toast { bottom: calc(var(--safe-bottom, 0px) + 92px); }
-.cbar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bottom, 0px) + 10px); z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 460px; margin: 0 auto; padding: 4px; border-radius: 999px; background: var(--tg-section-bg); border: 0.5px solid var(--tg-separator); box-shadow: 0 4px 22px rgba(0,0,0,.11); }
+.cbar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bottom, 0px) + 10px); z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 460px; margin: 0 auto; padding: 4px; border-radius: 999px; background: var(--tg-section-bg); border: 0.5px solid var(--tg-separator); box-shadow: 0 4px 22px rgba(0,0,0,.11); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cbar { background: color-mix(in srgb, var(--tg-section-bg) 66%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); } }
-.cbar-lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px; background: color-mix(in srgb, var(--tg-accent) 15%, transparent); transition: transform .34s cubic-bezier(.3,1.2,.4,1); }
+.cbar-lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 999px; background: color-mix(in srgb, var(--tg-accent) 15%, transparent); transition: transform .34s cubic-bezier(.3,1.2,.4,1); }
 .cbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 52px; color: var(--tg-hint); font-size: 11px; font-weight: 500; border-radius: 999px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: min-height .22s ease, color .2s; }
 .cbar button[aria-selected="true"] { color: var(--tg-accent); font-weight: 600; }
 .cbar .icon { width: 23px; height: 23px; }
+body.flow-open .cbar { display: none; }
 .cbar-lb { max-width: 100%; max-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: max-height .22s ease, opacity .18s; }
 .cbar.compact button { min-height: 44px; gap: 0; }
 .cbar.compact .cbar-lb { max-height: 0; opacity: 0; }
