@@ -17,17 +17,22 @@ export type ApiResult<T> = { ok: true; data: T; cid?: string; replayed?: boolean
 type MockHandler = (route: string, data: unknown, asClient: boolean) => Promise<ApiResult<unknown>> | ApiResult<unknown>;
 declare global { interface Window { __MOCK_API__?: MockHandler } }
 
+let chosenLocation: number | null = null;
+/** The location the client picked (when the studio has several): sent with every call so staff, slots and booking follow it. */
+export const setLocation = (id: number | null): void => { chosenLocation = id; };
+export const getLocation = (): number | null => chosenLocation;
+
 export const newOpId = (): string => (crypto.randomUUID?.() ?? `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`).replaceAll('-', '').slice(0, 32).padEnd(16, '0');
 
 export async function api<T>(route: string, data?: Record<string, unknown>, opId?: string): Promise<ApiResult<T>> {
   perfMark(`api:${route}:start`);
-  if (window.__MOCK_API__) { const out = (await window.__MOCK_API__(route, data ?? {}, clientMode())) as ApiResult<T>; perfMark(`api:${route}:end`); return out; }
+  if (window.__MOCK_API__) { const out = (await window.__MOCK_API__(route, { ...(chosenLocation ? { location: chosenLocation } : {}), ...(data ?? {}) }, clientMode())) as ApiResult<T>; perfMark(`api:${route}:end`); return out; }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 15000);
   try {
     const res = await fetch(`${API_BASE}/${route}`, {
       method: 'POST',
-      body: JSON.stringify({ init_data: initDataRaw(), client_version: CLIENT_VERSION, ...(clientMode() ? { as_client: true } : {}), ...(opId ? { op_id: opId } : {}), ...(data ? { data } : {}) }),
+      body: JSON.stringify({ init_data: initDataRaw(), client_version: CLIENT_VERSION, ...(clientMode() ? { as_client: true } : {}), ...(opId ? { op_id: opId } : {}), ...(data || chosenLocation ? { data: { ...(chosenLocation ? { location: chosenLocation } : {}), ...(data ?? {}) } } : {}) }),
       credentials: 'omit',
       signal: ctl.signal,
     });

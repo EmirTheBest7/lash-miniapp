@@ -111,7 +111,7 @@ test('operations: every type and status, grouped by day, filters, detail sheet',
   await page.getByRole('button', { name: 'All' }).click();
   await row('payment', 'done').click();
   const d = page.getByTestId('op-detail');
-  await expect(d).toContainText('110017');
+  await expect(d).toContainText('1000427');
   await expect(d.getByTestId('timeline')).toContainText('Confirmed');
   await expect(d).toContainText('Anna');
   await d.getByRole('button', { name: 'Done' }).click();

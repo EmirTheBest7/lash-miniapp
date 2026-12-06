@@ -91,6 +91,7 @@ function NextCard({ ctx, a }: { ctx: Ctx; a: Appt }) {
       <div class="next-label">{t(a.status === 'confirmed' ? 'home.next' : 'home.next_pending')}</div>
       <div class="next-when">{dayLong(a.date)}, {a.time}</div>
       <div class="next-what">{a.service} · {duration(a.duration_min)}{a.price ? ` · ${money(a.price)}` : ''}{a.staff ? ` · ${a.staff}` : ''}</div>
+      {a.location && <div class="next-note" data-testid="next-location"><Icon name="pin" />{a.location}</div>}
       {a.status === 'confirmed' && !a.address_visible && <div class="next-note"><Icon name="pin" />{t('adr.later')}</div>}
       {!a.can_change && <div class="next-note"><Icon name="info" />{t('appts.too_late')}</div>}
       {a.payment && a.payment.status !== 'cancelled' && <PayAction ctx={ctx} appt={a} payment={a.payment} />}

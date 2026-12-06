@@ -75,7 +75,7 @@ export function AdminApp({ onClientView, onTryBooking, initial }: { onClientView
       {!bottom && <div class="adm-tabs"><Segmented options={tabs} value={tab} onChange={setTab} /></div>}
       {viewAs !== 'real' && <div class="viewas" data-testid="viewas"><span>{t(viewAs === 'admin' ? 'adm.s_viewing_admin' : 'adm.s_viewing_master')}</span><button class="link" style={{ padding: 0 }} onClick={() => { setViewAs('real'); setTab('set'); }}>{t('adm.s_viewas_exit')}</button></div>}
       {tab === 'today' && <Today boot={eff} toast={toast} onCount={setRqCount} onCalendar={() => setTab('cal')} onRequests={() => setTab('rq')} onPayments={() => { setSetGo('payments'); setTab('set'); }} onMove={(a) => { setMoveFrom(a); setTab('cal'); }} />}
-      {tab === 'cal' && <Calendar boot={eff} toast={toast} reloadBoot={load} startMove={moveFrom} onMoveTaken={() => setMoveFrom(null)} />}
+      {tab === 'cal' && <Calendar boot={eff} toast={toast} reloadBoot={load} onOrders={() => { setSetGo('orders'); setTab('set'); }} startMove={moveFrom} onMoveTaken={() => setMoveFrom(null)} />}
       {tab === 'staff' && <StaffTab boot={eff} toast={toast} reloadBoot={load} />}
       {tab === 'svc' && <ServicesTab boot={eff} toast={toast} reloadBoot={load} onVouchers={bottom && eff.vouchers_on ? () => { setVchBack('svc'); setTab('vch'); } : undefined} />}
       {tab === 'vch' && <>{bottom && !hasNativeBack() && <div class="back-row"><button onClick={() => setTab(vchBack)} aria-label={t('adm.s_back')}><Icon name="back" />{t(vchBack === 'svc' ? 'adm.tab_services' : 'adm.tab_settings')}</button></div>}<VouchersTab boot={eff} toast={toast} /></>}

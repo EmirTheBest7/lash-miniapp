@@ -61,11 +61,23 @@ const payoutMock: { id: number; staff_id: number; name: string; amount: number; 
 const askMock = { on: false };
 const allergenMock: AllergenRow[] = [{ id: 1, active: true, names: { cs: 'Latex', en: 'Latex', ru: 'Латекс', uk: 'Латекс' } }];
 const withPay = (a: AdmAppt): AdmAppt => { const b = balanceOf(a); return { ...a, health: healthMark[a.id] ?? 'unknown', pay: { state: b.state, outstanding: b.outstanding, pending: b.pending, refund: 0 } }; };
+const luhn = (d: string): number => { let sum = 0; [...d].reverse().forEach((ch, i) => { const n = Number(ch) * (i % 2 === 0 ? 2 : 1); sum += n > 9 ? n - 9 : n; }); return (10 - (sum % 10)) % 10; };
+export const itemSs = (id: number): string => { const b = `1${String(id).padStart(5, '0')}`; return b + luhn(b); };
+const clientVs = (id: number): string => `9${String(id).padStart(6, '0')}`;
+export function orderOf(a: AdmAppt, boss: boolean): import('../types').OrderDetail {
+  const b = balanceOf(a);
+  const list = money[a.id] ?? [];
+  const state = (s: string) => (s === 'verified' ? 'verified' : s === 'cancelled' ? 'cancelled' : 'initiated') as 'verified' | 'initiated' | 'cancelled';
+  return { id: a.id, ss: itemSs(a.id), visit_ss: null, vs: clientVs(a.client.id), service: a.service, staff: null, date: '2026-11-16', time: '11:00', price: a.price, voucher: 0, paid: b.paid, pending: b.pending, outstanding: b.outstanding, refund: 0,
+    status: b.outstanding === 0 ? 'paid' : b.paid > 0 ? 'partial' : 'unpaid',
+    payments: list.map((p) => ({ id: p.id, ss: itemSs(a.id), method: p.method, amount: p.share, state: state(p.status), date: p.date ?? '2026-11-16', time: p.time ?? '10:00', visit_wide: false, ...(boss ? { account: '1234567/2010', sender: p.sender } : {}) })),
+    timeline: [{ key: 'ordered', date: '2026-11-15', time: '09:00', amount: null }, ...list.filter((p) => p.status === 'verified').map((p) => ({ key: 'verified', date: p.date ?? '2026-11-16', time: p.time ?? '10:00', amount: p.share }))], ...(boss ? { client: a.client.name } : {}) };
+}
 function sheetOf(a: AdmAppt, boss: boolean): BookingData {
   const b = balanceOf(a);
   const list = (money[a.id] ?? []).map((p) => (boss ? p : { id: p.id, method: p.method, amount: p.amount, share: p.share, status: p.status, date: p.date, time: p.time }));
   return { appointment: withPay(a), items: [{ id: a.id, service: a.service, staff_id: a.staff_id, date: '2026-11-16', time: '11:00', status: a.status, price: a.price, pay: b.state, left: b.outstanding }], balance: b, payments: list,
-    ...(boss ? { commission: { enabled: 1, bp: 3333, price: a.price, studio: Math.floor((a.price * 3333 + 5000) / 10000), master: a.price - Math.floor((a.price * 3333 + 5000) / 10000), changes: 0 }, vs: '1101', notes: notes[a.id] ?? [] } : {}) };
+    ...(boss ? { commission: { enabled: 1, bp: 3333, price: a.price, studio: Math.floor((a.price * 3333 + 5000) / 10000), master: a.price - Math.floor((a.price * 3333 + 5000) / 10000), changes: 0 }, vs: clientVs(a.client.id), order: orderOf(a, true), notes: notes[a.id] ?? [] } : {}) };
 }
 
 const profiles: Record<number, { photo: string; languages: string; visible: boolean; notes: string; contact: string; texts: ProfileData['texts'] }> = {};
@@ -76,7 +88,7 @@ const MOCK_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfF
 let vsettings: VoucherSettings = { months: 12, partial: true, min: 100, terms: { cs: '', en: '', ru: '', uk: '' } };
 const privacyMock = { on: false };
 export const logoMock: { rev: number; src: string | null; dark: string | null } = { rev: 0, src: null, dark: null };      // an uploaded logo, shared with the client mock
-const payRow = (id: number, status: string, amount: number, confirmed: boolean) => ({ id, status, method: 'bank' as const, kind: 'deposit', amount, vs: '1000000001', name: 'Eva Kovářová', service: 'Lash fill', date: '2026-11-19', time: '10:30', confirmed_money: confirmed });
+const payRow = (id: number, status: string, amount: number, confirmed: boolean) => ({ id, status, method: 'bank' as const, kind: 'deposit', amount, vs: '9000001', ss: '1000118', name: 'Eva Kovářová', service: 'Lash fill', date: '2026-11-19', time: '10:30', confirmed_money: confirmed });
 const payMock: PaymentsData = { bank_check: 'off', settings: { staff_only: true, mode: 'optional', full: true, deposit: true, percent: 30, bank: false, card: false, bank_name: '', bank_account: '', bank_iban: '' }, card_provider: 'none', bank_test: true, list: [payRow(1, 'refund_due', 300, true), payRow(2, 'reported', 450, false)] };
 const studioMock: StudioInfo = { portfolio_url_cs: '', portfolio_url_ru: '', portfolio_url_uk: '', portfolio_url_en: '', studio_name: 'Lash Studio', address: '', studio_description_cs: '', studio_description_ru: '', studio_description_uk: '', studio_description_en: '', area_text_cs: '', area_text_ru: '', area_text_uk: '', area_text_en: '', address_mode: 'after_approval', address_new_clients_manual: true, address_release_timing: 'day_before', lat: 50.0755, lon: 14.4378, contact_name: 'Lash Master', contact_username: '', contact_mode: 'bot', instagram: '', portfolio_url: '', cancel_policy_cs: '', cancel_policy_en: '', cancel_policy_ru: '', cancel_policy_uk: '' };
 const aiMock: AiState & { texts: Record<number, string> } = { mode: 'staff', setting: 'staff', env: { enabled: true, key: true, model: 'gemini-3.5-flash-lite', timeout_s: null, daily_limit: 200 }, stats: { calls: 4, ok: 0, codes: { timeout: 4 }, p50: 0, p95: 0, replies: { busy: { n: 2, p50: 6000, p95: 6000 }, sent: { n: 3, p50: 6000, p95: 6000 } }, today: 0, last_error: 'timeout' }, template: { cs: 'Jsi V, přátelská asistentka studia řas [název studia]…', ru: 'Ты V, дружелюбная ассистентка студии ресниц [название студии]…' }, placeholders: false, prompt: { id: null, text: '', versions: [] }, texts: {} };
@@ -272,6 +284,24 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       a.address_policy = d.policy;
       return ok({ appointment: a });
     }
+    case 'admin/locations': return owner ? ok({ items: locMock }) : err(403, 'forbidden');
+    case 'admin/locations/save': {
+      if (!owner) return err(403, 'forbidden');
+      if (!String(d.name ?? '').trim()) return err(400, 'bad_request');
+      if ((d.lat !== '') !== (d.lon !== '')) return { ok: false, status: 400, error: { code: 'bad_request', message: 'pin' } } as unknown as Ev;
+      const row = { id: d.id ?? locMock.length + 1, name: d.name, area: d.area, address: d.address, lat: d.lat === '' ? null : Number(d.lat), lon: d.lon === '' ? null : Number(d.lon), phone: d.phone, active: d.active === true, staff: d.staff as number[], used: 0 };
+      const i = locMock.findIndex((x) => x.id === row.id);
+      if (i >= 0) locMock[i] = { ...row, used: locMock[i]!.used }; else locMock.push(row);
+      return ok({ items: locMock });
+    }
+    case 'admin/locations/delete': { if (!owner) return err(403, 'forbidden'); const x = locMock.find((l) => l.id === d.id); if (x && x.used > 0) x.active = false; else locMock = locMock.filter((l) => l.id !== d.id); return ok({ items: locMock }); }
+    case 'admin/orders': {
+      const q = String(d.q ?? '').trim().toLowerCase();
+      let rows = state.appts.filter((a) => can(a.staff_id)).map((a) => { const b = balanceOf(a); return { id: a.id, ss: itemSs(a.id), client_id: a.client.id, client: a.client.name, vs: clientVs(a.client.id), service: a.service, staff_id: a.staff_id, staff: null, date: '2026-11-16', time: '11:00', price: a.price, paid: b.paid, outstanding: b.outstanding, status: (b.outstanding === 0 ? 'paid' : b.paid > 0 ? 'partial' : 'unpaid') as 'paid' | 'partial' | 'unpaid', cancelled: a.status.startsWith('cancelled') }; });
+      if (q) rows = rows.filter((r) => r.ss === q || r.vs === q || r.client.toLowerCase().includes(q) || String(r.price) === q);
+      if (d.status) rows = rows.filter((r) => r.status === d.status);
+      return ok({ items: rows, next: null });
+    }
     case 'admin/booking': case 'admin/booking/note': case 'admin/payments/verify': case 'admin/payments/record': {
       const a = apptOf(d.id);
       if (!a || !can(a.staff_id)) return err(404, 'not_found');
@@ -434,3 +464,5 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
 export { minutesOf };
 
 let purchaseReqs: { id: number; kind: 'self' | 'gift'; name: string; amount: number; service: number | null; service_name: string | null; recipient: string; message: string; date: string }[] = [{ id: 7, kind: 'gift', name: 'Anna', amount: 1500, service: null, service_name: null, recipient: 'Eva', message: 'Happy birthday', date: '2026-11-16' }];
+
+let locMock: import('../admin/types').LocationRow[] = [{ id: 1, name: 'Vinohrady', area: 'Praha 2', address: 'Vinohradská 12', lat: null, lon: null, phone: '', active: true, staff: [], used: 2 }, { id: 2, name: 'Holešovice', area: 'Praha 7', address: 'Veletržní 840/45', lat: 50.1, lon: 14.43, phone: '', active: true, staff: [1], used: 0 }];

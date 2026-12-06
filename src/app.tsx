@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { api } from './api';
+import { api, getLocation } from './api';
 import { perfMark, perfReport } from './perf';
 import { Appts } from './screens/Appts';
 import { Profile } from './screens/Profile';
@@ -8,6 +8,7 @@ import { Done } from './screens/Done';
 import { Home } from './screens/Home';
 import { Services } from './screens/Services';
 import { clientMode, setClientMode } from './clientMode';
+import { LocationPick } from './screens/Location';
 import { ClientBar, type Tab } from './ui/ClientBar';
 import { Pick } from './screens/Pick';
 import { Summary } from './screens/Summary';
@@ -105,6 +106,7 @@ export function App() {
     push: (s) => setStack((st) => {
       // before the FIRST booking: the allergy question, then on to the summary (skipping stores nothing)
       if ((s.k === 'chain' || (s.k === 'summary' && !s.move)) && boot.intake_ask === true && boot.intake_done === false && !skipHealth.current) { skipHealth.current = true; return [...st, { k: 'health', next: s }]; }
+      if ((s.k === 'services' || (s.k === 'pick' && !s.move)) && (boot.locations?.length ?? 0) >= 2 && getLocation() === null) return [...st, { k: 'location', next: s }];     // where first, when there is a choice
       return isTab(s) ? [s] : [...st, s];
     }),
     pop: () => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st)),
@@ -122,6 +124,7 @@ export function App() {
       {staffClient && <div class="cm-banner" data-testid="cm-banner"><span>{t('mode.banner')}</span><button onClick={() => switchMode(false)}>{t('mode.exit')}</button></div>}
       {trying && <div class="cm-banner" data-testid="try-banner"><span>{t('mode.try')}</span><button onClick={() => setTry(false)}>{t('mode.exit')}</button></div>}
       {top.k === 'home' && <Home ctx={ctx} />}
+      {top.k === 'location' && <LocationPick ctx={ctx} next={top.next} />}
       {top.k === 'services' && <Services key={top.staff ?? 0} ctx={ctx} staff={top.staff} />}
       {top.k === 'health' && (HealthMod ? <HealthMod.Health ctx={ctx} next={top.next} /> : <div class="page"><Skeleton lines={4} /></div>)}
       {top.k === 'chain' && (ChainMod ? <ChainMod.ChainSummary key={top.slot.start} ctx={ctx} items={top.items} slot={top.slot} /> : <div class="page"><Skeleton lines={4} /></div>)}

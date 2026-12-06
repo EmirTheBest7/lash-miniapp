@@ -7,6 +7,7 @@ import { openLink } from '../tg';
 import type { OpItem, OpType, OpsPage } from '../types';
 import { WalletCard } from '../ui/Card';
 import { Button, Cell, Chip, Section, Segmented, Sheet, Skeleton } from '../ui/components';
+import { CopyCell } from '../ui/CopyCell';
 import { Icon, type IconName } from '../ui/Icon';
 
 type Filter = 'all' | 'payments' | 'vouchers' | 'refunds';
@@ -125,11 +126,11 @@ function OpSheet({ op, onClose }: { op: OpItem | null; onClose: () => void }) {
             {o.title && <Cell title={t('opd.service')} after={o.title} />}
             {o.visit && <Cell title={t('opd.visit')} after={`${dmy(o.visit.date)}, ${o.visit.time}`} />}
             {o.visit?.staff && <Cell title={t('opd.master')} after={o.visit.staff} />}
-            {o.vs && <Cell title={t('opd.vs')} after={o.vs} />}
             {o.voucher && <Cell title={t('opd.voucher')} after={`•••• ${o.voucher}`} />}
             {o.gift?.to && <Cell title={t('opd.gift_to')} after={o.gift.to} />}
             {o.gift?.message && <Cell title={t('opd.gift_msg')} subtitle={o.gift.message} />}
           </Section>
+          {(o.ss || o.vs) && <Section>{o.ss && <CopyCell label={t('ord.ss')} value={o.ss} testid="op-ss" />}{o.vs && <CopyCell label={t('ord.vs')} value={o.vs} testid="op-vs" />}</Section>}
           {o.timeline.length > 0 && (
             <Section title={t('opd.timeline')}>
               <div class="tl" data-testid="timeline">{o.timeline.map((s) => <div><span>{t(`opd.tl_${s.key}`)}</span><span>{dmy(s.date)}, {s.time}</span></div>)}</div>

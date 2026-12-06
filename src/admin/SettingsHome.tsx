@@ -42,6 +42,7 @@ export function SettingsHome({ c }: { c: Ctx }) {
     );
     if (boot.vouchers_on) rows.push({ id: 'vch', icon: 'gift', title: t('adm.tab_vouchers'), go: () => c.goTab('vch'), summary: home && home.vouchers.n > 0 ? t('adm.s_sum_vouchers', { n: home.vouchers.n, sum: czk(home.vouchers.sum) }) : t('adm.s_none_vouchers') });
     rows.push({ id: 'pay', icon: 'database', title: t('adm.pay_title'), attention: (boot.payments_open ?? 0) > 0, go: () => c.open('payments'), summary: (boot.payments_open ?? 0) > 0 ? t('adm.pay_sum_on', { n: boot.payments_open! }) : t('adm.pay_refunds') });
+    if (boot.is_owner) rows.push({ id: 'locations', icon: 'pin', title: t('adm.loc_title'), go: () => c.open('locations'), summary: t('adm.loc_sum') });
     rows.push({ id: 'team', icon: 'team', title: t('adm.tab_staff'), attention: att.team, go: () => c.goTab('staff'), summary: t('adm.s_sum_team', { n: boot.staff.filter((x) => x.active).length }) });
   } else {
     rows.push(
@@ -49,7 +50,8 @@ export function SettingsHome({ c }: { c: Ctx }) {
       { id: 'after', icon: 'heart', title: t('adm.s_after'), go: () => c.open('after'), summary: t('adm.s_sum_preview') },
     );
   }
-  rows.splice(boot.can_manage ? 0 : rows.length, 0, { id: 'reports', icon: 'database', title: t(boot.can_manage ? 'adm.rp_title' : 'adm.rp_mine'), go: () => c.open('reports'), summary: t(boot.can_manage ? 'adm.rp_sum' : 'adm.rp_sum_mine') });
+  rows.splice(boot.can_manage ? 0 : rows.length, 0, { id: 'orders', icon: 'list', title: t('adm.ord_title'), go: () => c.open('orders'), summary: t('adm.ord_sum') });
+  rows.splice(boot.can_manage ? 1 : rows.length, 0, { id: 'reports', icon: 'database', title: t(boot.can_manage ? 'adm.rp_title' : 'adm.rp_mine'), go: () => c.open('reports'), summary: t(boot.can_manage ? 'adm.rp_sum' : 'adm.rp_sum_mine') });
   rows.push({ id: 'help', icon: 'help', title: t('adm.s_help'), go: () => c.open('help'), summary: t('adm.s_sum_help') });
   if (boot.is_owner) {
     rows.push({ id: 'system', icon: 'system', title: t('adm.s_system'), attention: att.system, go: () => c.open('system'),

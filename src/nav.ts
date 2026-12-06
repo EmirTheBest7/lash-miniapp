@@ -7,6 +7,7 @@ export type Screen =
   | { k: 'done'; kind: 'confirmed' | 'pending' | 'moved'; when: { date: string; time: string }; service: string; staff: string | null; decideBy: string | null; notes?: string[]; appt?: number; payment?: import('./types').PayRow | null }
   | { k: 'services'; staff?: number }
   | { k: 'team' }
+  | { k: 'location'; next: Screen }
   | { k: 'chain'; items: import('./types').ChainItem[]; slot: import('./types').ChainSlot }
   | { k: 'health'; next?: Screen }
   | { k: 'appts' }

@@ -17,7 +17,7 @@ export interface HealthData { options: { id: number; name: string }[]; mine: { s
 export interface PersonProfile extends Staff { description: string; experience: string; qualifications: string; languages: string; services: { id: number; name: string; price: number; price_from: boolean; duration_min: number }[] }
 export interface PayOffer { mode: 'optional' | 'required'; bank: boolean; card: boolean; full: boolean; deposit: boolean; percent: number; test: boolean }
 export interface PayRow { status: 'awaiting' | 'reported' | 'received' | 'refund_due' | 'refunded' | 'cancelled'; method: 'bank' | 'card'; kind: 'deposit' | 'full'; amount: number }
-export interface Appt { id: number; rev: number; service_id: number; service: string; staff_id: number; staff: string | null; start: number; date: string; time: string; duration_min: number; status: ApptStatus; decide_by: string | null; can_change: boolean; price?: number; address_visible?: boolean; payment?: PayRow | null }
+export interface Appt { location?: string | null; id: number; rev: number; service_id: number; service: string; staff_id: number; staff: string | null; start: number; date: string; time: string; duration_min: number; status: ApptStatus; decide_by: string | null; can_change: boolean; price?: number; address_visible?: boolean; payment?: PayRow | null }
 export interface Studio { name: string; description: string; area: string; hours: { date: string; today: boolean; from: string; to: string } | null; links: { reviews: string | null; portfolio: string | null; instagram: string | null } }
 export interface PastVisit { id: number; service_id: number; service: string; date: string; time: string; price: number }
 export interface MyData { name: string; username: string | null; phone: string | null; since: string; appointments: number; chat_messages: number }
@@ -31,6 +31,7 @@ export interface Bootstrap {
   again: { service_id: number; suggest: string } | null;
   team?: number;
   card?: CardFace;
+  locations?: { id: number; name: string; area: string }[];
   intake_done?: boolean;
   intake_ask?: boolean;
   policy: { cancel_cutoff_h: number; horizon_days: number };
@@ -46,8 +47,14 @@ export interface BookData { outcome: Outcome; appointment?: AptRow; alternatives
 
 export type OpType = 'payment' | 'partial' | 'paid_studio' | 'refund' | 'voucher_in' | 'voucher_used' | 'voucher_expired' | 'gift_sent' | 'gift_request' | 'gift_received' | 'request' | 'loyalty';
 export interface OpItem {
-  id: string; type: OpType; status: 'pending' | 'done' | 'declined'; date: string; time: string; amount: number | null; title: string; pct: number | null;
+  id: string; ss: string | null; type: OpType; status: 'pending' | 'done' | 'declined'; date: string; time: string; amount: number | null; title: string; pct: number | null;
   visit: { date: string; time: string; service: string; staff: string | null } | null; vs: string | null; voucher: string | null;
   timeline: { key: string; date: string; time: string }[]; gift: { to: string; message: string; link: string | null; request: number } | null;
 }
 export interface OpsPage { items: OpItem[]; next: number | null; counts: Record<'all' | 'payments' | 'vouchers' | 'refunds', number> }
+
+export interface OrderPayment { id: number; ss: string; method: 'bank' | 'card' | 'cash'; amount: number; state: 'initiated' | 'verified' | 'refund_due' | 'refunded' | 'cancelled'; date: string; time: string; visit_wide: boolean; account?: string; sender?: string; bank_tx?: string }
+export interface OrderDetail {
+  id: number; ss: string; visit_ss: string | null; vs: string; service: string; staff: string | null; date: string; time: string; price: number; voucher: number; paid: number; pending: number;
+  outstanding: number; refund: number; status: 'paid' | 'partial' | 'unpaid' | 'refund_due' | 'refunded'; payments: OrderPayment[]; timeline: { key: string; date: string; time: string; amount: number | null }[]; client?: string;
+}

@@ -41,7 +41,7 @@ export function PaymentsScreen({ c }: { c: Ctx }) {
   const row = (p: PaymentsData['list'][number], buttons: preact.ComponentChildren) => (
     <div class="pay-item" data-testid={`payment-${p.id}`}>
       <Cell title={`${czk(p.amount)} · ${p.name}`} subtitle={`${dayMonth(p.date)}, ${p.time} · ${p.service} · ${t(p.method === 'cash' ? 'adm.bk_m_cash' : p.method === 'bank' ? 'adm.pay_by_bank' : 'adm.pay_by_card')}`} />
-      {p.method === 'bank' && p.vs && <div class="note pay-vs">VS {p.vs}</div>}
+      {p.method === 'bank' && p.vs && <div class="note pay-vs">SS {p.ss} · VS {p.vs}</div>}
       {buttons}
     </div>
   );
@@ -57,6 +57,7 @@ export function PaymentsScreen({ c }: { c: Ctx }) {
           </div>))}
         </Section>
       )}
+      <Section><Cell icon="list" title={t('adm.ord_title')} chevron onClick={() => c.open('orders')} /></Section>
       <label class="field"><span>{t('adm.pay_search')}</span><input type="search" value={q} onInput={(e) => void search((e.target as HTMLInputElement).value)} /></label>
       <Section title={t('adm.pay_to_check')}>
         {group(['received', 'reported']).length === 0 && <div class="note">{t('adm.pay_none')}</div>}

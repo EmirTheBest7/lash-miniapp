@@ -48,7 +48,7 @@ test('gift row: using one leads into booking; buying shows test bank details, th
   const pay = page.getByTestId('pay');
   await expect(pay.getByRole('alert')).toContainText('Do not send money');
   await expect(pay.locator('img.pay-qr')).toBeVisible();
-  await expect(pay.getByTestId('vs')).toHaveText('1000000001');
+  await expect(pay.getByTestId('vs')).toHaveText('9000015');
   await expect(pay).toContainText('CZ0000000000000000000000');
   await shot(page, 'voucher-buy');
   await pay.getByRole('button', { name: 'I have sent the payment' }).click();
@@ -474,7 +474,8 @@ test('checkout: cash is the default; a bank deposit shows its amount, books, the
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByTestId('pay-line')).toContainText('Not paid yet');
   await page.getByRole('button', { name: 'Pay', exact: true }).click();
-  await expect(page.getByTestId('vs')).toHaveText('1000000001');
+  await expect(page.getByTestId('vs')).toHaveText('9000015');
+  await expect(page.getByTestId('ss')).toHaveText('1000427');
   await page.waitForTimeout(400);
   await shot(page, 'pay-bank');
   await page.getByRole('button', { name: 'I have sent the payment' }).click();

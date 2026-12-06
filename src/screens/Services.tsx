@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { api } from '../api';
+import { api, getLocation, setLocation } from '../api';
 import { useBack } from '../hooks';
 import { t } from '../i18n';
 import type { Ctx } from '../nav';
@@ -18,6 +18,9 @@ export function Services({ ctx, staff }: { ctx: Ctx; staff?: number }) {
   return (
     <div class="page">
       <h1 class="large">{t('services.title')}</h1>
+      {(ctx.boot.locations?.length ?? 0) >= 2 && getLocation() !== null && (
+        <Section><Cell icon="pin" title={ctx.boot.locations!.find((l) => l.id === getLocation())?.name ?? ''} subtitle={t('loc.change')} chevron onClick={() => { setLocation(null); ctx.replace({ k: 'location', next: { k: 'services', staff } }); }} /></Section>
+      )}
       {categories.length === 0 && <Empty title={t('home.empty')} icon="scissors" />}
       {categories.map((c) => (
         <Section title={c.name || undefined}>

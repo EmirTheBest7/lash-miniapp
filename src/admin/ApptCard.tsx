@@ -1,3 +1,4 @@
+import { OrderBlock } from '../ui/OrderBlock';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { api, newOpId } from '../api';
@@ -10,7 +11,7 @@ import { AllergyEdit } from './AllergyEdit';
 import { hhmm, minutesOf } from './time';
 import type { AdmAppt, AdminBoot, BookingData, MoveData } from './types';
 
-type Fold = 'services' | 'payments' | 'allergy' | 'commission' | 'notes';
+type Fold = 'services' | 'order' | 'payments' | 'allergy' | 'commission' | 'notes';
 type HealthAnswer = { mark: string; answer: { state: string; names: string[]; note: string } | null };
 type PayForm = { payment: number | null; op: string; method: 'cash' | 'bank' | 'card'; amount: string; date: string; time: string; tx: string; sender: string; alloc: Record<number, string> };
 
@@ -34,7 +35,7 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
 }) {
   const [busy, setBusy] = useState(false);
   const [d, setD] = useState<BookingData | null>(null);
-  const [folds, setFolds] = useState<Record<Fold, boolean>>({ services: true, payments: false, allergy: false, commission: false, notes: false });
+  const [folds, setFolds] = useState<Record<Fold, boolean>>({ services: true, order: true, payments: false, allergy: false, commission: false, notes: false });
   const [full, setFull] = useState(false);
   const [form, setForm] = useState<PayForm | null>(null);
   const [note, setNote] = useState('');
@@ -42,7 +43,7 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
   const [editHealth, setEditHealth] = useState(false);
   const loadHealth = (id: number) => api<HealthAnswer>('admin/health', { id }).then((r) => { if (r.ok) setHealth(r.data); });
 
-  useEffect(() => { setForm(null); setNote(''); setFull(false); setFolds({ services: true, payments: !!a?.pay?.pending, allergy: false, commission: false, notes: false }); setD(null); setHealth(null); setEditHealth(false); }, [a?.id, open]);
+  useEffect(() => { setForm(null); setNote(''); setFull(false); setFolds({ services: true, order: true, payments: !!a?.pay?.pending, allergy: false, commission: false, notes: false }); setD(null); setHealth(null); setEditHealth(false); }, [a?.id, open]);
   useEffect(() => {
     if (!open || !a) return;
     let live = true;
@@ -220,6 +221,12 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
             <div class="chips">{others.map((s) => <Chip label={s.name || t('staff.default')} onClick={() => void reassign(s.id)} />)}</div>
           </Section>
         )}
+      </Folding>
+
+      <Folding id="order" title={t('adm.ord_title1')} hint={d?.order ? d.order.ss : undefined} open={folds.order} toggle={() => flip('order')}>
+        {!d && <Skeleton lines={2} />}
+        {d?.order && <OrderBlock o={d.order} />}
+        {d?.order?.payments.some((p) => p.account) && <div class="note" data-testid="ord-accounts">{t('adm.ord_return_to')}: {[...new Set(d.order.payments.map((p) => p.account).filter(Boolean))].join(', ')}</div>}
       </Folding>
 
       <Folding id="payments" title={t('adm.bk_payments')} hint={bal ? (bal.outstanding > 0 ? czk(bal.outstanding) : '✓') : undefined} open={folds.payments} toggle={() => flip('payments')}>

@@ -8,10 +8,12 @@ import { PayAction } from '../ui/Pay';
 import { writeMaster } from '../ui/contact';
 import { Button, Cell, Section, Sheet } from '../ui/components';
 import { Icon } from '../ui/Icon';
+import { OrderSheet } from '../ui/OrderBlock';
 
 export function Appts({ ctx }: { ctx: Ctx }) {
   const { boot } = ctx;
   const [open, setOpen] = useState<Appt | null>(null);
+  const [order, setOrder] = useState<number | null>(null);
   const act = apptActions(ctx);
   const past = boot.past ?? [];
   const run = (f: (a: Appt) => unknown) => { const a = open!; setOpen(null); void f(a); };
@@ -42,7 +44,8 @@ export function Appts({ ctx }: { ctx: Ctx }) {
         {open && (
           <Section footer={open.status === 'pending' && open.decide_by ? t('done.decide_by', { by: stamp(open.decide_by) }) : open.status === 'confirmed' && !open.address_visible ? t('adr.later') : undefined}>
             {open.payment && open.payment.status !== 'cancelled' && <PayAction ctx={ctx} appt={open} payment={open.payment} />}
-            <Cell title={whenLong(open.date, open.time)} subtitle={`${duration(open.duration_min)}${open.price ? ` · ${money(open.price)}` : ''}${open.staff ? ` · ${open.staff}` : ''}`} />
+            <Cell title={whenLong(open.date, open.time)} subtitle={`${duration(open.duration_min)}${open.price ? ` · ${money(open.price)}` : ''}${open.staff ? ` · ${open.staff}` : ''}${open.location ? ` · ${open.location}` : ''}`} />
+            <Cell icon="list" title={t('ord.open')} chevron onClick={() => { setOrder(open.id); }} />
             {open.address_visible && <Cell icon="pin" title={t('act.directions')} chevron onClick={() => run(act.directions)} />}
             {open.can_change ? (
               <>
@@ -58,6 +61,7 @@ export function Appts({ ctx }: { ctx: Ctx }) {
           </Section>
         )}
       </Sheet>
+      <OrderSheet apptId={order} title={open?.service} onClose={() => setOrder(null)} />
     </div>
   );
 }

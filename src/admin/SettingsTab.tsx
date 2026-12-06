@@ -1,3 +1,5 @@
+import { LocationsScreen } from './LocationsScreen';
+import { OrdersScreen } from './OrdersScreen';
 import { PaymentsScreen } from './PaymentsScreen';
 import { Reports } from './Reports';
 import { useEffect, useState } from 'preact/hooks';
@@ -29,11 +31,12 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, onTryBookin
     else if (initialGo === 'preview') setScreen('after');
     else if (initialGo === 'help') setScreen('help');
     else if (initialGo === 'payments' && boot.can_manage) setScreen('payments');
+    else if (initialGo === 'orders') setScreen('orders');
   }, [initialGo]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);                       // a category opens at its top, whatever the scroll position was
   const c: Ctx = { boot, toast, reloadBoot, goTab, open: (sc) => { setWizStart(undefined); setScreen(sc); }, openWizard: (start) => { setWizStart(start); setScreen('wizard'); }, onClientView, onTryBooking, ...st, viewAs, setViewAs, realOwner };
   // the master view never reaches an admin / owner screen, whatever the state says
-  const allowed = (sc: Screen): boolean => ((sc === 'system' || sc === 'ai') ? !!boot.is_owner : sc === 'help' || sc === 'after' || sc === 'reports' || boot.can_manage);
+  const allowed = (sc: Screen): boolean => ((sc === 'system' || sc === 'ai' || sc === 'locations') ? !!boot.is_owner : sc === 'help' || sc === 'after' || sc === 'reports' || sc === 'orders' || boot.can_manage);
   if (screen === 'wizard' && boot.can_manage) return <Wizard c={c} startAt={wizStart} />;
   if (screen && allowed(screen)) {
     return (
@@ -45,6 +48,8 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, onTryBookin
         {screen === 'marketing' && <MarketingScreen c={c} />}
         {screen === 'system' && <SystemScreen c={c} />}
         {screen === 'payments' && <PaymentsScreen c={c} />}
+        {screen === 'orders' && <OrdersScreen c={c} />}
+        {screen === 'locations' && <LocationsScreen c={c} />}
         {screen === 'ai' && <AiScreen c={c} />}
         {screen === 'help' && <HelpScreen c={c} />}
         {screen === 'reports' && <Reports boot={boot} toast={toast} />}

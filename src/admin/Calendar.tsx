@@ -23,7 +23,7 @@ export const colorOf = (s: StaffRow, i: number): string => s.color || PALETTE[i 
  * as a hatched tail. Tap an empty spot = new appointment there; tap an appointment = card (reassign / move / status).
  * Moving is tap-to-place (pick "Move", then tap the new time in any column), not drag: reliable inside the Telegram webview.
  */
-export function Calendar({ boot, toast, reloadBoot, startMove, onMoveTaken }: { boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void>; startMove?: TodayAppt | null; onMoveTaken?: () => void }) {
+export function Calendar({ boot, toast, reloadBoot, startMove, onMoveTaken, onOrders }: { onOrders?: () => void; boot: AdminBoot; toast: (s: string) => void; reloadBoot: () => Promise<void>; startMove?: TodayAppt | null; onMoveTaken?: () => void }) {
   const tz = boot.config.tz, today = boot.config.today;
   const staff = boot.staff.filter((s) => s.active);
   const [date, setDate] = useState(startMove?.date ?? today);
@@ -84,6 +84,7 @@ export function Calendar({ boot, toast, reloadBoot, startMove, onMoveTaken }: { 
         <button class="icon-btn" aria-label={t('adm.prev')} onClick={() => setDate(addDays(date, -1))}><Icon name="back" /></button>
         <div class="grow" data-testid="cal-date">{dayLong(date)}</div>
         <button class="icon-btn" aria-label={t('adm.next')} onClick={() => setDate(addDays(date, 1))}><Icon name="chevron" /></button>
+        {onOrders && <button class="icon-btn" aria-label={t('adm.ord_search')} data-testid="cal-search" onClick={onOrders}><Icon name="search" /></button>}
       </div>
       <div class="week" data-testid="week">
         {Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((d) => (

@@ -5,8 +5,9 @@ import { t } from '../i18n';
 import type { Ctx } from '../nav';
 import type { Appt, PayOffer, PayRow } from '../types';
 import { Button, Cell, Section, Segmented, Sheet } from './components';
+import { CopyCell } from './CopyCell';
 
-export interface PayInfo { test: boolean; bank: string; account: string; iban: string; vs: string; amount: number; qr: string }
+export interface PayInfo { test: boolean; bank: string; account: string; iban: string; vs: string; ss?: string; amount: number; qr: string }
 export interface PayPick { method: 'cash' | 'bank' | 'card'; kind: 'deposit' | 'full' }
 
 export const defaultPick = (o: PayOffer): PayPick => ({ method: o.mode === 'required' ? (o.bank ? 'bank' : 'card') : 'cash', kind: o.deposit ? 'deposit' : 'full' });
@@ -38,7 +39,8 @@ export function BankDetails({ pay }: { pay: PayInfo }) {
       <img class="pay-qr" src={pay.qr} alt={t('gift.qr_alt')} />
       <Section footer={t('pay.keep_vs')}>
         <Cell title={t('gift.sum')} after={czk(pay.amount)} />
-        <Cell title={t('gift.vs')} after={<b data-testid="vs">{pay.vs}</b>} />
+        {pay.ss && <CopyCell label={t('ord.ss')} value={pay.ss} testid="ss" />}
+        <CopyCell label={t('ord.vs')} value={pay.vs} testid="vs" />
         <Cell title={t('gift.account')} after={pay.account} />
         <Cell title="IBAN" after={pay.iban} />
         <Cell title={t('gift.bank')} after={pay.bank} />
