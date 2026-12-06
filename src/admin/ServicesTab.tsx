@@ -1,9 +1,11 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { api, newOpId } from '../api';
 import { duration, money } from '../format';
-import { t } from '../i18n';
+import { getLang, t } from '../i18n';
 import { haptic } from '../tg';
-import { Button, Cell, Section, Sheet, Switch } from '../ui/components';
+import { Button, Cell, Section, Switch } from '../ui/components';
+import { confirmNative } from '../tg';
+import { clearDraft, CollectionPage, EditPage, ItemCard, loadDraft, saveDraft } from './kit/Collection';
 import { AllergenList } from './Allergens';
 import { LangTabs } from './LangTabs';
 import { PreviewBox } from './PreviewBox';
@@ -21,6 +23,7 @@ export function ServicesTab({ boot, toast, reloadBoot, onVouchers }: { boot: Adm
   const [f, setF] = useState({ dur: 60, buf: 15, price: 0, from: false, active: true, staffOnly: false, names: EMPTY, after: EMPTY, desc: EMPTY, pre: EMPTY, rebook: 0, cat: 0, newCat: '' });
   const [busy, setBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [base, setBase] = useState('');
   const existing = edit !== null && 'id' in edit ? edit : null;
   const isAddon = edit !== null && ('id' in edit ? edit.is_addon : edit.addon);
   const open = (s: SvcRow) => { setEdit(s); setConfirmDel(false); setF({ dur: s.duration_min, buf: s.buffer_min, price: s.price, from: s.price_from, active: s.active, staffOnly: !!s.staff_only, names: s.names, desc: s.descriptions ?? EMPTY, pre: s.precare ?? EMPTY, after: s.aftercare ?? EMPTY, rebook: s.rebook_after_days ?? 0, cat: s.category_id ?? 0, newCat: '' }); };
@@ -50,23 +53,51 @@ export function ServicesTab({ boot, toast, reloadBoot, onVouchers }: { boot: Adm
     haptic.success(); toast(t(r.data.deleted ? 'adm.deleted' : 'adm.hidden_only')); setEdit(null); await reloadBoot();
   }
 
-  const group = (addon: boolean) => boot.services.filter((s) => s.is_addon === addon);
-  const row = (s: SvcRow) => (
-    <Cell title={s.name} subtitle={`${duration(s.duration_min)} + ${t('adm.buffer', { n: s.buffer_min })} · ${money(s.price, s.price_from)}`} after={s.active ? (s.staff_only ? t('adm.staff_only_tag') : undefined) : t('adm.inactive')} chevron onClick={() => open(s)} />
+  const bodyOf = (s: SvcRow, over: Record<string, unknown> = {}): Record<string, unknown> => ({ id: s.id, duration_min: s.duration_min, buffer_min: s.buffer_min, price: s.price, price_from: s.price_from, active: s.active, staff_only: !!s.staff_only, names: s.names, descriptions: s.descriptions ?? EMPTY,
+    precare: s.precare ?? EMPTY, aftercare: s.aftercare ?? EMPTY, rebook_after_days: s.rebook_after_days ?? null, ...(s.is_addon ? {} : { category_id: s.category_id }), ...over });
+  async function toggleActive(s: SvcRow) {
+    const r = await api('admin/service/save', bodyOf(s, { active: !s.active }), newOpId());
+    if (!r.ok) { haptic.error(); toast(t('err.generic')); return; }
+    haptic.success(); await reloadBoot();
+  }
+  async function removeRow(s: SvcRow) {
+    const im = await api<{ upcoming: number; total: number }>('admin/service/impact', { id: s.id });
+    if (!im.ok) { toast(t('err.generic')); return; }
+    if (im.data.upcoming > 0) { if (await confirmNative(t('adm.coll_impact', { n: im.data.upcoming, name: s.name }))) await toggleActive({ ...s, active: true }); return; }
+    if (!(await confirmNative(t(im.data.total > 0 ? 'adm.loc_q_off' : 'adm.loc_q_delete', { name: s.name })))) return;
+    const r = await api<{ deleted: boolean }>('admin/service/delete', { id: s.id }, newOpId());
+    if (!r.ok) { haptic.error(); toast(t('err.network')); return; }
+    haptic.success(); toast(t(r.data.deleted ? 'adm.deleted' : 'adm.hidden_only')); await reloadBoot();
+  }
+  async function move(s: SvcRow, by: number) {
+    const list = boot.services.filter((x) => x.is_addon === s.is_addon);
+    const i = list.findIndex((x) => x.id === s.id); const j = i + by;
+    if (j < 0 || j >= list.length) return;
+    const ids = list.map((x) => x.id); [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+    const r = await api('admin/service/order', { ids }, newOpId());
+    if (r.ok) await reloadBoot();
+  }
+  const dup = (s: SvcRow) => { open({ ...s, id: 0, names: Object.fromEntries(Object.entries(s.names).map(([k, v]) => [k, v ? `${v} (2)` : v])) as SvcRow['names'] }); setEdit({ addon: s.is_addon }); };
+  const lang = getLang() as 'cs' | 'en' | 'ru' | 'uk';
+  const draftKey = `svc.${existing?.id ?? (isAddon ? 'newaddon' : 'new')}`;
+  const sig = JSON.stringify(f);
+  const dirty = edit !== null && (existing === null || sig !== base);
+  useEffect(() => { if (edit !== null && dirty) saveDraft(draftKey, f); }, [sig]);
+  useEffect(() => { if (edit !== null) setBase(JSON.stringify(f)); }, [edit]);
+  const group = (addon: boolean) => boot.services.filter((x) => x.is_addon === addon);
+  const card = (s: SvcRow, i: number, all: SvcRow[]) => (
+    <ItemCard testid="svc-card" title={s.name} onOpen={() => open(s)} lines={[`${duration(s.duration_min)} · ${money(s.price, s.price_from)}`, `${t('adm.buffer', { n: s.buffer_min })}`]}
+      chips={[{ label: t(s.active ? 'adm.coll_active' : 'adm.coll_hidden'), tone: s.active ? 'ok' : 'off' }, ...(s.staff_only ? [{ label: t('adm.staff_only_tag'), tone: 'off' as const }] : [])]}
+      menu={[{ label: t('adm.coll_edit'), onClick: () => open(s) }, { label: t('adm.coll_dup'), onClick: () => dup(s) }, ...(i > 0 ? [{ label: t('adm.coll_up'), onClick: () => void move(s, -1) }] : []), ...(i < all.length - 1 ? [{ label: t('adm.coll_down'), onClick: () => void move(s, 1) }] : []),
+        { label: t(s.active ? 'adm.coll_hide' : 'adm.coll_show'), onClick: () => void toggleActive(s) }, { label: t('adm.coll_delete'), danger: true, onClick: () => void removeRow(s) }]} />
   );
-  return (
-    <div class="page">
-      <h1 class="large">{t('adm.tab_services')}</h1>
-      {boot.can_manage && <Section><Cell icon="shield" title={t('adm.al_title')} chevron onClick={() => setAllergens(true)} /></Section>}
-      {onVouchers && <Section><Cell icon="gift" title={t('adm.tab_vouchers')} chevron onClick={onVouchers} /></Section>}
-      {boot.services.length === 0 && <div class="note" data-testid="svc-empty">{t('adm.svc_empty')}</div>}
-      <Section footer={t('adm.svc_note')}>{group(false).map(row)}</Section>
-      {group(true).length > 0 && <Section title={t('adm.addons')} footer={t('adm.addon_note')}>{group(true).map(row)}</Section>}
-      <Section>
-        <Cell title={t('adm.new_service')} chevron onClick={() => create(false)} />
-        <Cell title={t('adm.new_addon')} chevron onClick={() => create(true)} />
-      </Section>
-      <Sheet open={edit !== null} onClose={() => setEdit(null)} title={existing ? existing.name : t(isAddon ? 'adm.new_addon' : 'adm.new_service')}>
+  if (edit !== null) {
+    const name = f.names[lang] || f.names.cs || Object.values(f.names).find(Boolean) || '…';
+    const desc = f.desc[lang] || f.desc.cs || '';
+    return (
+      <EditPage title={existing ? existing.name || name : t(isAddon ? 'adm.new_addon' : 'adm.new_service')} onBack={() => { setEdit(null); setConfirmDel(false); }} onSave={() => void save()} saving={busy} dirty={dirty} draftKey={draftKey}
+        preview={<><b>{name}</b><span class="coll-line">{duration(f.dur)} · {money(f.price, f.from)}</span>{desc && <span class="coll-line" style={{ whiteSpace: 'normal' }}>{desc}</span>}</>}>
+        {loadDraft(draftKey) && existing === null && <div class="note">{t('adm.coll_draft')}</div>}
         <Section footer={t('adm.names_note')}>
           <LangTabs label={t('adm.name_label')} values={f.names} rows={1} max={60} canTranslate={!!boot.can_translate} toast={toast} onChange={(l, v) => setF((p) => ({ ...p, names: { ...p.names, [l]: v } }))} />
           <LangTabs label={t('adm.desc_label')} values={f.desc} rows={2} max={300} canTranslate={!!boot.can_translate} toast={toast} onChange={(l, v) => setF((p) => ({ ...p, desc: { ...p.desc, [l]: v } }))} />
@@ -100,10 +131,27 @@ export function ServicesTab({ boot, toast, reloadBoot, onVouchers }: { boot: Adm
           </Section>
         )}
         {existing && !isAddon && <PreviewBox boot={boot} toast={toast} serviceId={existing.id} />}
-        <Button onClick={() => void save()} disabled={busy}>{busy ? '…' : t('adm.save')}</Button>
-        {existing && <Button secondary onClick={() => void remove()} disabled={busy}>{confirmDel ? t('adm.delete_confirm') : t('adm.delete')}</Button>}
-      </Sheet>
+        {existing && <Section><Cell title={t('adm.coll_delete')} destructive onClick={() => void removeRow(existing)} /></Section>}
+      </EditPage>
+    );
+  }
+  return (
+    <>
+      <CollectionPage title={t('adm.tab_services')} intro={t('adm.svc_intro')} addLabel={t('adm.new_service')} onAdd={() => create(false)} count={group(false).length}
+        empty={{ icon: 'scissors', text: t('adm.svc_empty') }}
+        extra={<>
+          {boot.can_manage && <Section><Cell icon="shield" title={t('adm.al_title')} chevron onClick={() => setAllergens(true)} /></Section>}
+          {onVouchers && <Section><Cell icon="gift" title={t('adm.tab_vouchers')} chevron onClick={onVouchers} /></Section>}
+        </>}>
+        {group(false).map(card)}
+      </CollectionPage>
+      <div class="page" style={{ paddingTop: 0 }}>
+        <Section title={t('adm.addons')} footer={t('adm.addon_note')}>
+          {group(true).map((s, i, all) => <div>{card(s, i, all)}</div>)}
+          <Cell icon="plus" title={t('adm.new_addon')} chevron onClick={() => create(true)} />
+        </Section>
+      </div>
       <AllergenList open={allergens} onClose={() => setAllergens(false)} toast={toast} />
-    </div>
+    </>
   );
 }

@@ -289,11 +289,16 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       if (!owner) return err(403, 'forbidden');
       if (!String(d.name ?? '').trim()) return err(400, 'bad_request');
       if ((d.lat !== '') !== (d.lon !== '')) return { ok: false, status: 400, error: { code: 'bad_request', message: 'pin' } } as unknown as Ev;
-      const row = { id: d.id ?? locMock.length + 1, name: d.name, area: d.area, address: d.address, lat: d.lat === '' ? null : Number(d.lat), lon: d.lon === '' ? null : Number(d.lon), phone: d.phone, active: d.active === true, staff: d.staff as number[], used: 0 };
+      const row = { ...locBlank, id: d.id ?? Math.max(0, ...locMock.map((x) => x.id)) + 1, name: d.name, area: d.area, area_i18n: d.area_i18n ?? {}, address: d.address, lat: d.lat === '' ? null : Number(d.lat), lon: d.lon === '' ? null : Number(d.lon), phone: d.phone, active: d.active === true, staff: d.staff as number[],
+        photo_url: d.photo_url ?? '', policy: d.policy ?? {}, hours: d.hours ?? [], days: d.days ?? [], schedule: d.schedule ?? [], services_off: d.services_off ?? [], used: 0 };
       const i = locMock.findIndex((x) => x.id === row.id);
       if (i >= 0) locMock[i] = { ...row, used: locMock[i]!.used }; else locMock.push(row);
       return ok({ items: locMock });
     }
+    case 'admin/locations/impact': { const x = locMock.find((l) => l.id === d.id); return owner ? ok({ upcoming: x?.id === 1 ? 0 : x?.used ?? 0, total: x?.used ?? 0, default: x?.id === 1 }) : err(403, 'forbidden'); }
+    case 'admin/locations/order': { if (!owner) return err(403, 'forbidden'); const ids = d.ids as number[]; locMock = ids.map((i) => locMock.find((l) => l.id === i)!).filter(Boolean); return ok({ items: locMock }); }
+    case 'admin/service/order': return owner ? ok({ ok: true }) : err(403, 'forbidden');
+    case 'admin/service/impact': return owner ? ok({ upcoming: 0, total: 0 }) : err(403, 'forbidden');
     case 'admin/locations/delete': { if (!owner) return err(403, 'forbidden'); const x = locMock.find((l) => l.id === d.id); if (x && x.used > 0) x.active = false; else locMock = locMock.filter((l) => l.id !== d.id); return ok({ items: locMock }); }
     case 'admin/protect': case 'admin/protect/save': {
       if (!owner) return err(403, 'forbidden');
@@ -490,7 +495,9 @@ export { minutesOf };
 
 let purchaseReqs: { id: number; kind: 'self' | 'gift'; name: string; amount: number; service: number | null; service_name: string | null; recipient: string; message: string; date: string }[] = [{ id: 7, kind: 'gift', name: 'Anna', amount: 1500, service: null, service_name: null, recipient: 'Eva', message: 'Happy birthday', date: '2026-11-16' }];
 
-let locMock: import('../admin/types').LocationRow[] = [{ id: 1, name: 'Vinohrady', area: 'Praha 2', address: 'Vinohradská 12', lat: null, lon: null, phone: '', active: true, staff: [], used: 2 }, { id: 2, name: 'Holešovice', area: 'Praha 7', address: 'Veletržní 840/45', lat: 50.1, lon: 14.43, phone: '', active: true, staff: [1], used: 0 }];
+const locBlank: import('../admin/types').LocationRow = { id: 0, name: '', area: '', address: '', lat: null, lon: null, phone: '', active: true, staff: [], used: 0, photo_url: '', area_i18n: {}, policy: {}, hours: [], days: [], schedule: [], services_off: [] };
+let locMock: import('../admin/types').LocationRow[] = [{ ...locBlank, id: 1, name: 'Vinohrady', area: 'Praha 2', address: 'Vinohradská 12', used: 2, default: true, hours: [{ weekday: 1, start: '10:00', end: '18:00' }, { weekday: 2, start: '10:00', end: '18:00' }], staff: [1] },
+  { ...locBlank, id: 2, name: 'Holešovice', area: 'Praha 7', address: 'Veletržní 840/45', lat: 50.1, lon: 14.43, staff: [1] }];
 
 const protectRanges: Record<string, [number, number]> = { ap_new_open: [1, 5], ap_new_upcoming: [1, 10], ap_new_expire_h: [1, 72], ap_regular_upcoming: [1, 20], ap_vel_hour: [1, 20], ap_vel_day: [1, 50], ap_warn_at: [1, 40], ap_deposit_at: [1, 40], ap_approval_at: [1, 40], ap_ban_at: [0, 80], ap_strike_months: [1, 60], ap_surge_clients: [2, 50], ap_surge_minutes: [5, 240], ap_surge_slots: [2, 100] };
 const protectRules: Record<string, number> = { ap_new_open: 1, ap_new_upcoming: 2, ap_new_expire_h: 6, ap_regular_upcoming: 4, ap_vel_hour: 3, ap_vel_day: 6, ap_warn_at: 2, ap_deposit_at: 4, ap_approval_at: 6, ap_ban_at: 0, ap_strike_months: 12, ap_surge_clients: 5, ap_surge_minutes: 30, ap_surge_slots: 8 };

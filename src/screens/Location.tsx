@@ -2,7 +2,7 @@ import { getLocation, setLocation } from '../api';
 import { useBack } from '../hooks';
 import { t } from '../i18n';
 import type { Ctx, Screen } from '../nav';
-import { Cell, Section } from '../ui/components';
+import { Section } from '../ui/components';
 
 /** Where to be served. Shown only when the studio has two or more locations; the exact address is never here (it arrives with the booking). */
 export function LocationPick({ ctx, next }: { ctx: Ctx; next: Screen }) {
@@ -14,7 +14,12 @@ export function LocationPick({ ctx, next }: { ctx: Ctx; next: Screen }) {
       <h1 class="large">{t('loc.title')}</h1>
       <p class="studio-desc">{t('loc.sub')}</p>
       <Section>
-        {list.map((l) => <Cell icon="pin" title={l.name} subtitle={l.area || undefined} selected={cur === l.id} chevron onClick={() => { setLocation(l.id); ctx.replace(next); }} />)}
+        {list.map((l) => (
+          <button class="loc-card" data-testid="loc-choice" aria-pressed={cur === l.id} onClick={() => { setLocation(l.id); ctx.replace(next); }}>
+            {l.photo && <img src={l.photo} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+            <span class="loc-body"><b>{l.name}</b>{l.area && <span>{l.area}</span>}<span class="loc-hours">{l.today ? t('loc.today', { h: l.today }) : ''}</span></span>
+          </button>
+        ))}
       </Section>
     </div>
   );

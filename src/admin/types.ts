@@ -6,7 +6,11 @@ export type PayState = 'paid' | 'partial' | 'unpaid';
 export interface Balance { price: number; voucher: number; due: number; paid: number; pending: number; outstanding: number; state: PayState; refund: number }
 export interface FinanceData { period_days: number; earned: number; paid: { n: number; sum: number }; returned: number; to_verify: { n: number; sum: number }; to_return: { n: number; sum: number }; outstanding: number; vouchers: number;
   payments: { id: number; amount: number; name: string; ss: string; vs: string; method: string; date: string; account: string }[]; refunds: { id: number; amount: number; name: string; ss: string; vs: string; method: string; date: string; account: string }[] }
-export interface LocationRow { id: number; name: string; area: string; address: string; lat: number | null; lon: number | null; phone: string; active: boolean; staff: number[]; used: number }
+export interface LocationRow {
+  id: number; name: string; area: string; address: string; lat: number | null; lon: number | null; phone: string; active: boolean; staff: number[]; used: number; default?: boolean; photo_url: string;
+  area_i18n: Partial<Record<'cs' | 'en' | 'ru' | 'uk', string>>; policy: { mode?: string; timing?: string; manual?: boolean }; hours: { weekday: number; start: string; end: string }[];
+  days: { date: string; closed: boolean; start: string | null; end: string | null }[]; schedule: { staff: number; weekday: number }[]; services_off: number[];
+}
 export interface OrderRow { id: number; ss: string; client_id: number; client: string; vs: string; service: string; staff_id: number; staff: string | null; date: string; time: string; price: number; paid: number; outstanding: number; status: 'paid' | 'partial' | 'unpaid' | 'refund_due' | 'refunded'; cancelled: boolean }
 export interface BookingPayment { id: number; method: 'cash' | 'bank' | 'card'; amount: number; share: number; status: string; date: string | null; time: string | null; vs?: string; ss?: string; account?: string; sender?: string; bank_tx?: string }
 export interface BookingData {
@@ -16,7 +20,7 @@ export interface BookingData {
 }
 export interface AdminBoot {
   me: { id: number; name: string; role: 'master' | 'admin' | 'owner'; lang: string };
-  payments_open?: number; suspicious_open?: number; protect_on?: boolean; config: { tz: string; studio_name: string; logo_rev?: number; server_time: number; today: string };
+  payments_open?: number; locations_n?: number; suspicious_open?: number; protect_on?: boolean; config: { tz: string; studio_name: string; logo_rev?: number; server_time: number; today: string };
   staff: StaffRow[]; services: SvcRow[]; vouchers_on?: boolean; requests_open?: number; categories: { id: number; name: string }[]; loyalty_pending: { id: number; client: string; percent: number }[]; settings: AdminSettings; can_manage: boolean; is_owner?: boolean; can_translate?: boolean;
 }
 export interface LaunchItem { id: string; ok: boolean; required: boolean; where: string }

@@ -31,7 +31,7 @@ export interface Bootstrap {
   again: { service_id: number; suggest: string } | null;
   team?: number;
   card?: CardFace;
-  locations?: { id: number; name: string; area: string }[];
+  locations?: { id: number; name: string; area: string; photo?: string; today?: string | null; off?: number[] }[];
   standing?: { code: string; n?: number; max?: number }[];
   intake_done?: boolean;
   intake_ask?: boolean;

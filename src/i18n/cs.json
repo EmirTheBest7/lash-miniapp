@@ -445,5 +445,7 @@
   "ap.s_warning_few": "Přátelské upozornění: evidujeme {n} nedostavení. Při změně plánů nám prosím dejte včas vědět.",
   "ap.s_warning_many": "Přátelské upozornění: evidujeme {n} nedostavení. Při změně plánů nám prosím dejte včas vědět.",
   "ap.s_warning_other": "Přátelské upozornění: evidujeme {n} nedostavení. Při změně plánů nám prosím dejte včas vědět.",
-  "ap.s_max_active": "Máte maximum aktivních rezervací ({max})."
+  "ap.s_max_active": "Máte maximum aktivních rezervací ({max}).",
+  "loc.today": "Dnes {h}",
+  "sum.location": "Pobočka"
 }

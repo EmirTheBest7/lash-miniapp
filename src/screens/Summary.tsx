@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { api, newOpId } from '../api';
+import { api, getLocation, newOpId } from '../api';
 import { applyDiscount, czk, duration, money, whenLong } from '../format';
 import { useBack } from '../hooks';
 import { t } from '../i18n';
@@ -93,6 +93,7 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
         {move && <Cell title={t('sum.move_from')} after={whenLong(move.date, move.time)} />}
         <Cell title={move ? t('sum.move_to') : t('sum.when')} after={whenLong(slot.date, slot.time)} />
         {(staff || move?.staff) && <Cell title={t('sum.staff')} after={staff?.name ?? move?.staff ?? ''} />}
+        {(boot.locations?.length ?? 0) >= 2 && getLocation() !== null && <Cell title={t('sum.location')} after={boot.locations!.find((l) => l.id === getLocation())?.name ?? ''} />}
         <Cell title={t('sum.service')} subtitle={addonRows.map((a) => '+ ' + a.name).join(' · ') || undefined} after={svc.name} />
         <Cell title={t('sum.duration')} after={duration(dur)} />
         {off != null && <Cell title={t('sum.loyalty')} subtitle={`${money(price, svc.price_from)} −${off}%`} after={`−${czk(price - after)}`} />}

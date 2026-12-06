@@ -267,13 +267,10 @@ test('staff bar: a rounded capsule with a lens, a real gear icon, five labels fi
   await bar.getByRole('tab').nth(3).click();
   expect(await page.evaluate(() => [...document.querySelectorAll('.ab-lb')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
   await shot(page, 'staff-bar-ru');
-  const add = page.getByRole('button', { name: 'Новая услуга' });
+  const add = page.getByRole('button', { name: 'Новая услуга' }).first();
   await add.click();
-  await page.locator('.sheet.open').evaluate((e) => { e.scrollTop = e.scrollHeight; });
-  await page.keyboard.press('Escape');
-  await page.locator('.sheet-back').first().evaluate((e) => (e as HTMLElement).click());
-  await add.click();
-  await expect.poll(() => page.locator('.sheet.open').evaluate((e) => e.scrollTop)).toBe(0);
+  await expect(page.getByTestId('edit-page')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(5);
 });
 
 test('logo: the owner uploads a wide picture, sees it as clients will, and the client home shows it beside the name', async ({ page }) => {

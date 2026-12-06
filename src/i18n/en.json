@@ -445,5 +445,7 @@
   "ap.s_warning_few": "Friendly reminder: {n} missed visits are on record. Please tell us in time if plans change.",
   "ap.s_warning_many": "Friendly reminder: {n} missed visits are on record. Please tell us in time if plans change.",
   "ap.s_warning_other": "Friendly reminder: {n} missed visits are on record. Please tell us in time if plans change.",
-  "ap.s_max_active": "You have the maximum of {max} active bookings."
+  "ap.s_max_active": "You have the maximum of {max} active bookings.",
+  "loc.today": "Today {h}",
+  "sum.location": "Location"
 }

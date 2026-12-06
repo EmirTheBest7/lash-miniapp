@@ -206,3 +206,30 @@ button.person-row { gap: 12px; padding: 10px 16px; }
 .person-head h3, .person-head p { margin: 0; }
 .note.pre { white-space: pre-line; }
 .person-more { color: var(--tg-link); font-weight: 600; }
+
+/* collection pattern (admin) */
+.coll-add { padding: 4px 0 8px; }
+.coll-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 90px; }
+.coll-card { position: relative; display: flex; align-items: stretch; background: var(--tg-section-bg); border-radius: 14px; border: 0.5px solid var(--tg-separator); overflow: hidden; }
+.coll-main { flex: 1; min-width: 0; display: flex; gap: 12px; padding: 12px 8px 12px 14px; text-align: left; align-items: flex-start; }
+.coll-lead { flex: none; display: inline-flex; }
+.coll-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.coll-title { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coll-line { font-size: 13px; color: var(--tg-hint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coll-chips { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 4px; }
+.coll-more { flex: none; width: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--tg-hint); }
+.coll-sticky { position: fixed; left: 16px; right: 16px; bottom: calc(var(--safe-bottom, 0px) + 78px); z-index: 35; max-width: 460px; margin: 0 auto; }
+.coll-sticky.save { bottom: calc(var(--safe-bottom, 0px) + 14px); }
+.edit-page { padding-bottom: 110px; }
+.coll-preview { padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.coll-preview img { width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px; }
+.wd-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 10px; }
+.wd-row { display: flex; align-items: center; gap: 8px; padding: 6px 16px; }
+.wd-row input[type=time] { width: 104px; }
+body.has-bar .coll-sticky.save, body.has-cbar .coll-sticky.save { bottom: calc(var(--safe-bottom, 0px) + 14px); }
+
+.loc-card { display: block; width: 100%; text-align: left; background: var(--tg-section-bg); border-top: 0.5px solid var(--tg-separator); overflow: hidden; }
+.loc-card img { display: block; width: 100%; height: 120px; object-fit: cover; }
+.loc-card[aria-pressed="true"] { outline: 2px solid var(--tg-accent); outline-offset: -2px; }
+.loc-body { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; }
+.loc-body span { font-size: 13px; color: var(--tg-hint); }

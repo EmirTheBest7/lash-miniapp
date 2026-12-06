@@ -1,5 +1,6 @@
 import { dayLong, dayShort, duration, money } from '../format';
 import { t, tp } from '../i18n';
+import { categoriesHere } from '../loc';
 import { useLogo } from '../logo';
 import type { Ctx } from '../nav';
 import { openLink } from '../tg';
@@ -21,7 +22,7 @@ export function Home({ ctx }: { ctx: Ctx }) {
   return <div class="page">{returning ? <Returning ctx={ctx} /> : <Newcomer ctx={ctx} />}</div>;
 }
 
-const allServices = (ctx: Ctx): Service[] => ctx.boot.categories.flatMap((c) => c.services);
+const allServices = (ctx: Ctx): Service[] => categoriesHere(ctx.boot).flatMap((c) => c.services);
 
 function StudioHead({ ctx, greeting }: { ctx: Ctx; greeting?: string }) {
   const { boot } = ctx;

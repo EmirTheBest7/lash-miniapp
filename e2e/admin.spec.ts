@@ -216,10 +216,9 @@ test('services: add a service and an add-on, rename, then delete one (unused = r
   await page.getByLabel('Name EN').fill('Brow tint');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('button', { name: /Brow tint/ })).toBeVisible();
-  // delete needs a second tap
+  // delete: the card's menu, an impact check, then a confirmation
   await page.getByRole('button', { name: /Brow tint/ }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await page.getByRole('button', { name: 'Tap again to delete' }).click();
   await expect(page.getByRole('button', { name: /Brow tint/ })).toHaveCount(0);
 });
 

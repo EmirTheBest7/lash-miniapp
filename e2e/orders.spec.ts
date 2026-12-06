@@ -56,7 +56,7 @@ test('staff: Orders list - rows with SS, client, price, paid / open and a status
   await page.getByTestId('ord-search').fill('nobody');
   await expect(page.getByTestId('ord-empty')).toBeVisible();
   await page.getByTestId('ord-search').fill('');
-  await page.getByRole('button', { name: 'Unpaid' }).click();
+  await page.getByRole('button', { name: 'Unpaid', exact: true }).click();
   await expect(rows.first()).toHaveAttribute('data-status', 'unpaid');
   await rows.first().click();
   await expect(page.getByTestId('order-block')).toBeVisible();
