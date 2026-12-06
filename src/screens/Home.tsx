@@ -1,5 +1,5 @@
 import { dayLong, dayShort, duration, money } from '../format';
-import { t } from '../i18n';
+import { t, tp } from '../i18n';
 import { useLogo } from '../logo';
 import type { Ctx } from '../nav';
 import { openLink } from '../tg';
@@ -47,6 +47,28 @@ function StudioHead({ ctx, greeting }: { ctx: Ctx; greeting?: string }) {
   );
 }
 
+/** What applies to this client, in polite words (the reason and how to resolve it). Never a flag, never a linked account. */
+function Standing({ ctx }: { ctx: Ctx }) {
+  const s = ctx.boot.standing ?? [];
+  const line = (x: { code: string; n?: number; max?: number }): string => {
+    switch (x.code) {
+      case 'banned': return t('ap.s_banned');
+      case 'approval_new': return t('ap.s_approval_new');
+      case 'approval_set': return t('ap.s_approval_set');
+      case 'deposit_set': return t('ap.s_deposit_set');
+      case 'approval_strikes': return tp('ap.s_approval_strikes', x.n ?? 1, {});
+      case 'deposit_strikes': return tp('ap.s_deposit_strikes', x.n ?? 1, {});
+      case 'warning': return tp('ap.s_warning', x.n ?? 1, {});
+      case 'max_active': return t('ap.s_max_active', { max: x.max ?? 0 });
+      default: return '';
+    }
+  };
+  // one line per cause; "approval because of strikes" already says the deposit, so the weaker lines are dropped
+  const codes = s.map((x) => x.code);
+  const shown = s.filter((x) => !(x.code === 'deposit_strikes' && codes.includes('approval_strikes')) && !(x.code === 'approval_new' && codes.includes('approval_strikes')) && !(x.code === 'warning' && (codes.includes('deposit_strikes') || codes.includes('approval_strikes')))).map(line).filter(Boolean);
+  return shown.length ? <div class="applied-note" data-testid="standing" role="status">{shown.map((x) => <div>{x}</div>)}</div> : null;
+}
+
 function CardRow({ ctx }: { ctx: Ctx }) {
   const c = ctx.boot.card;
   return c && c.voucher_czk > 0 ? <Section><Cell icon="wallet" title={t('home.card_row', { a: money(c.voucher_czk) })} chevron onClick={() => ctx.push({ k: 'card' })} /></Section> : null;
@@ -63,6 +85,7 @@ function Newcomer({ ctx }: { ctx: Ctx }) {
   return (
     <>
       <StudioHead ctx={ctx} />
+      <Standing ctx={ctx} />
       {all.length === 0 ? (
         <div class="soft-empty" data-testid="no-services">
           <p>{t('home.empty')}</p>
@@ -116,6 +139,7 @@ function Returning({ ctx }: { ctx: Ctx }) {
   return (
     <>
       <StudioHead ctx={ctx} greeting={t('home.hi', { name: first })} />
+      <Standing ctx={ctx} />
       {next && <NextCard ctx={ctx} a={next} />}
       {again && boot.again && (
         <Section>

@@ -8,7 +8,8 @@ import { ApptCard } from './ApptCard';
 import type { AdminBoot, TodayAppt, TodayData } from './types';
 
 /** The home screen of the studio: what happens today and what waits for you. Every row opens the booking itself. */
-export function Today({ boot, toast, onCalendar, onRequests, onPayments, onMove, onCount }: {
+export function Today({ boot, toast, onCalendar, onRequests, onPayments, onMove, onCount, onSuspicious }: {
+  onSuspicious?: () => void;
   boot: AdminBoot; toast: (s: string) => void; onCalendar: () => void; onRequests: () => void; onPayments: () => void; onMove: (a: TodayAppt) => void; onCount: (n: number) => void;
 }) {
   const [d, setD] = useState<TodayData | null>(null);
@@ -55,6 +56,7 @@ export function Today({ boot, toast, onCalendar, onRequests, onPayments, onMove,
       {alerts.length > 0 && (
         <div class="hl-banner" data-testid="td-alerts"><b>⚠ {t('adm.td_alerts')}</b>{alerts.map((a) => <button class="link" onClick={() => setCard(a)}>{a.time} · {a.client.name}</button>)}</div>
       )}
+      {(boot.suspicious_open ?? 0) > 0 && onSuspicious && <Section><Cell icon="shield" title={t('adm.ap_today', { n: boot.suspicious_open ?? 0 })} chevron onClick={onSuspicious} /></Section>}
       {d.pending.length > 0 && (
         <Section title={t('adm.td_pending')}>
           {d.pending.map((a) => <div>{row(a, a.date !== d.date)}<div class="td-act"><button class="vch-apply" onClick={() => void confirm(a)}>{t('adm.confirm')}</button></div></div>)}

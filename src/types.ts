@@ -32,6 +32,7 @@ export interface Bootstrap {
   team?: number;
   card?: CardFace;
   locations?: { id: number; name: string; area: string }[];
+  standing?: { code: string; n?: number; max?: number }[];
   intake_done?: boolean;
   intake_ask?: boolean;
   policy: { cancel_cutoff_h: number; horizon_days: number };

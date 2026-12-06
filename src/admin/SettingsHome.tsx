@@ -42,6 +42,7 @@ export function SettingsHome({ c }: { c: Ctx }) {
     );
     if (boot.vouchers_on) rows.push({ id: 'vch', icon: 'gift', title: t('adm.tab_vouchers'), go: () => c.goTab('vch'), summary: home && home.vouchers.n > 0 ? t('adm.s_sum_vouchers', { n: home.vouchers.n, sum: czk(home.vouchers.sum) }) : t('adm.s_none_vouchers') });
     rows.push({ id: 'pay', icon: 'database', title: t('adm.pay_title'), attention: (boot.payments_open ?? 0) > 0, go: () => c.open('payments'), summary: (boot.payments_open ?? 0) > 0 ? t('adm.pay_sum_on', { n: boot.payments_open! }) : t('adm.pay_refunds') });
+    rows.push({ id: 'protect', icon: 'shield', title: t('adm.ap_title'), attention: (boot.suspicious_open ?? 0) > 0, go: () => c.open('protect'), summary: (boot.suspicious_open ?? 0) > 0 ? t('adm.ap_list', { n: boot.suspicious_open ?? 0 }) : t(boot.protect_on ? 'adm.ap_sum_on' : 'adm.ap_sum') });
     if (boot.is_owner) rows.push({ id: 'locations', icon: 'pin', title: t('adm.loc_title'), go: () => c.open('locations'), summary: t('adm.loc_sum') });
     rows.push({ id: 'team', icon: 'team', title: t('adm.tab_staff'), attention: att.team, go: () => c.goTab('staff'), summary: t('adm.s_sum_team', { n: boot.staff.filter((x) => x.active).length }) });
   } else {

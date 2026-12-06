@@ -14,7 +14,7 @@ export interface BookingData {
 }
 export interface AdminBoot {
   me: { id: number; name: string; role: 'master' | 'admin' | 'owner'; lang: string };
-  payments_open?: number; config: { tz: string; studio_name: string; logo_rev?: number; server_time: number; today: string };
+  payments_open?: number; suspicious_open?: number; protect_on?: boolean; config: { tz: string; studio_name: string; logo_rev?: number; server_time: number; today: string };
   staff: StaffRow[]; services: SvcRow[]; vouchers_on?: boolean; requests_open?: number; categories: { id: number; name: string }[]; loyalty_pending: { id: number; client: string; percent: number }[]; settings: AdminSettings; can_manage: boolean; is_owner?: boolean; can_translate?: boolean;
 }
 export interface LaunchItem { id: string; ok: boolean; required: boolean; where: string }

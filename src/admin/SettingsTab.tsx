@@ -1,4 +1,6 @@
 import { LocationsScreen } from './LocationsScreen';
+import { ProtectScreen } from './ProtectScreen';
+import { SuspiciousScreen } from './SuspiciousScreen';
 import { OrdersScreen } from './OrdersScreen';
 import { PaymentsScreen } from './PaymentsScreen';
 import { Reports } from './Reports';
@@ -32,6 +34,7 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, onTryBookin
     else if (initialGo === 'help') setScreen('help');
     else if (initialGo === 'payments' && boot.can_manage) setScreen('payments');
     else if (initialGo === 'orders') setScreen('orders');
+    else if (initialGo === 'suspicious' && boot.can_manage) setScreen('suspicious');
   }, [initialGo]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);                       // a category opens at its top, whatever the scroll position was
   const c: Ctx = { boot, toast, reloadBoot, goTab, open: (sc) => { setWizStart(undefined); setScreen(sc); }, openWizard: (start) => { setWizStart(start); setScreen('wizard'); }, onClientView, onTryBooking, ...st, viewAs, setViewAs, realOwner };
@@ -50,6 +53,8 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, onTryBookin
         {screen === 'payments' && <PaymentsScreen c={c} />}
         {screen === 'orders' && <OrdersScreen c={c} />}
         {screen === 'locations' && <LocationsScreen c={c} />}
+        {screen === 'protect' && <ProtectScreen c={c} />}
+        {screen === 'suspicious' && <SuspiciousScreen c={c} />}
         {screen === 'ai' && <AiScreen c={c} />}
         {screen === 'help' && <HelpScreen c={c} />}
         {screen === 'reports' && <Reports boot={boot} toast={toast} />}

@@ -77,6 +77,8 @@ export function Summary({ ctx, service, addons, slot: initial, quote, move, staf
         haptic.warn(); setAlts(d.alternatives ?? []); return;
       case 'too_late':
         ctx.toast(t('appts.too_late')); ctx.pop(); return;
+      case 'illegal_state':
+        haptic.error(); ctx.toast(t(d.reason === 'protect_limit_requests' ? 'ap.m_limit_requests' : d.reason === 'protect_limit_upcoming' ? 'ap.m_limit_upcoming' : d.reason === 'protect_velocity' ? 'ap.m_velocity' : d.reason === 'client_blocked' ? 'ap.m_banned' : 'err.generic')); return;
       default:
         ctx.toast(t('err.generic'));
     }

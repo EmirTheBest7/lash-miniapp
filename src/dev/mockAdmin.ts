@@ -111,7 +111,7 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
   const boot = (): AdminBoot => ({
     me: { id: 1, name: 'Anna Nováková', role: realOwner ? 'owner' : owner ? 'admin' : 'master', lang: env.lang ?? 'en' }, config: { tz: TZ, studio_name: 'Lash Studio', logo_rev: logoMock.rev, server_time: NOW, today: '2026-11-16' },
     staff: scope.map((s) => ({ ...s, future: state.appts.filter((a) => a.staff_id === s.id && ['pending', 'confirmed'].includes(a.status)).length })),
-    services: state.services, categories: state.categories, loyalty_pending: state.loyaltyPending, settings: state.settings, can_manage: owner, is_owner: realOwner, vouchers_on: owner,
+    services: state.services, categories: state.categories, loyalty_pending: state.loyaltyPending, settings: state.settings, can_manage: owner, is_owner: realOwner, vouchers_on: owner, suspicious_open: owner ? suspGroups.length : 0, protect_on: protectMode.on,
   });
   const apptOf = (id: number) => state.appts.find((a) => a.id === id);
 
@@ -295,6 +295,30 @@ export function adminMock(route: string, d: Record<string, any>, env: AdminMockE
       return ok({ items: locMock });
     }
     case 'admin/locations/delete': { if (!owner) return err(403, 'forbidden'); const x = locMock.find((l) => l.id === d.id); if (x && x.used > 0) x.active = false; else locMock = locMock.filter((l) => l.id !== d.id); return ok({ items: locMock }); }
+    case 'admin/protect': case 'admin/protect/save': {
+      if (!owner) return err(403, 'forbidden');
+      if (route === 'admin/protect/save') {
+        for (const [k, v] of Object.entries((d.rules ?? {}) as Record<string, number>)) { const r = protectRanges[k]; if (!r || v < r[0] || v > r[1]) return err(400, 'bad_request'); protectRules[k] = v; }
+        if (typeof d.mode === 'boolean') protectMode.on = d.mode;
+      }
+      return ok({ rules: protectRules, ranges: protectRanges, defaults: protectRules, mode: { on: protectMode.on, manual: protectMode.on, until: null }, open: suspGroups.length, listed: suspGroups.length });
+    }
+    case 'admin/suspicious': return owner ? ok({ groups: suspGroups, undo: suspUndo }) : err(403, 'forbidden');
+    case 'admin/protect/cluster': {
+      if (!owner) return err(403, 'forbidden');
+      const ids = d.ids as number[];
+      const bookings = suspGroups.flatMap((g) => g.clients).filter((c) => ids.includes(c.id)).reduce((n, c) => n + c.bookings, 0);
+      if (d.confirm !== true) return ok({ preview: { accounts: ids.length, bookings, slots: bookings } });
+      suspGroups = suspGroups.filter((g) => !g.clients.some((c) => ids.includes(c.id))); suspUndo = { id: 1, undo_until: 0 };
+      return ok({ action: 1, preview: { accounts: 0, bookings: 0, slots: 0 }, undo_until: 0 });
+    }
+    case 'admin/protect/undo': { suspUndo = null; return ok({ restored: 2, kept_cancelled: 0 }); }
+    case 'admin/protect/resolve': { suspGroups = suspGroups.filter((g) => g.key !== d.key); return ok({ groups: suspGroups, undo: suspUndo }); }
+    case 'admin/client': case 'admin/client/status': {
+      if (!owner) return err(403, 'forbidden');
+      if (route === 'admin/client/status') standing.status = d.action === 'trust' ? 'trusted' : d.action === 'ban' ? 'banned' : d.action === 'unban' || d.action === 'lift' ? 'normal' : 'restricted';
+      return ok({ id: d.id, name: 'Anna', ...standing, until: standing.status === 'restricted' ? '2026-12-16' : null, note: '', strikes: 1.5, no_show: 1, late_cancel: 1, exempt: false, flags: [{ kind: 'phone_dup', weight: 3, open: true, date: '2026-11-16' }], linked: [{ id: 22, name: 'Anya' }], history: [{ status: 'completed', n: 2 }, { status: 'no_show', n: 1 }] });
+    }
     case 'admin/orders': {
       const q = String(d.q ?? '').trim().toLowerCase();
       let rows = state.appts.filter((a) => can(a.staff_id)).map((a) => { const b = balanceOf(a); return { id: a.id, ss: itemSs(a.id), client_id: a.client.id, client: a.client.name, vs: clientVs(a.client.id), service: a.service, staff_id: a.staff_id, staff: null, date: '2026-11-16', time: '11:00', price: a.price, paid: b.paid, outstanding: b.outstanding, status: (b.outstanding === 0 ? 'paid' : b.paid > 0 ? 'partial' : 'unpaid') as 'paid' | 'partial' | 'unpaid', cancelled: a.status.startsWith('cancelled') }; });
@@ -466,3 +490,13 @@ export { minutesOf };
 let purchaseReqs: { id: number; kind: 'self' | 'gift'; name: string; amount: number; service: number | null; service_name: string | null; recipient: string; message: string; date: string }[] = [{ id: 7, kind: 'gift', name: 'Anna', amount: 1500, service: null, service_name: null, recipient: 'Eva', message: 'Happy birthday', date: '2026-11-16' }];
 
 let locMock: import('../admin/types').LocationRow[] = [{ id: 1, name: 'Vinohrady', area: 'Praha 2', address: 'Vinohradská 12', lat: null, lon: null, phone: '', active: true, staff: [], used: 2 }, { id: 2, name: 'Holešovice', area: 'Praha 7', address: 'Veletržní 840/45', lat: 50.1, lon: 14.43, phone: '', active: true, staff: [1], used: 0 }];
+
+const protectRanges: Record<string, [number, number]> = { ap_new_open: [1, 5], ap_new_upcoming: [1, 10], ap_new_expire_h: [1, 72], ap_regular_upcoming: [1, 20], ap_vel_hour: [1, 20], ap_vel_day: [1, 50], ap_warn_at: [1, 40], ap_deposit_at: [1, 40], ap_approval_at: [1, 40], ap_ban_at: [0, 80], ap_strike_months: [1, 60], ap_surge_clients: [2, 50], ap_surge_minutes: [5, 240], ap_surge_slots: [2, 100] };
+const protectRules: Record<string, number> = { ap_new_open: 1, ap_new_upcoming: 2, ap_new_expire_h: 6, ap_regular_upcoming: 4, ap_vel_hour: 3, ap_vel_day: 6, ap_warn_at: 2, ap_deposit_at: 4, ap_approval_at: 6, ap_ban_at: 0, ap_strike_months: 12, ap_surge_clients: 5, ap_surge_minutes: 30, ap_surge_slots: 8 };
+const protectMode = { on: false };
+let suspGroups: { key: string; kind: string; weight: number; at: number; bookings: number; clients: { id: number; name: string; status: string; bookings: number; exempt: boolean }[] }[] = [
+  { key: 'p1234567890a', kind: 'phone_dup', weight: 3, at: 1794000000, bookings: 3, clients: [{ id: 21, name: 'Anna K.', status: 'normal', bookings: 2, exempt: false }, { id: 22, name: 'Anya K.', status: 'normal', bookings: 1, exempt: false }, { id: 23, name: 'Old Client', status: 'normal', bookings: 0, exempt: true }] },
+  { key: 'i1234567890b', kind: 'ip', weight: 1, at: 1794000000, bookings: 0, clients: [{ id: 31, name: 'Eva N.', status: 'normal', bookings: 0, exempt: false }, { id: 32, name: 'Eva M.', status: 'normal', bookings: 0, exempt: false }] },
+];
+let suspUndo: { id: number; undo_until: number } | null = null;
+const standing: { status: string } = { status: 'normal' };

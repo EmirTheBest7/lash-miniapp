@@ -1,3 +1,4 @@
+import { ClientStanding } from './ClientStanding';
 import { OrderBlock } from '../ui/OrderBlock';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
@@ -34,6 +35,7 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
   open: boolean; appt: AdmAppt | null; boot: AdminBoot; tz: string; onClose: () => void; toast: (s: string) => void; reload: () => Promise<void>; onMove: (a: AdmAppt) => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [standing, setStanding] = useState<number | null>(null);
   const [d, setD] = useState<BookingData | null>(null);
   const [folds, setFolds] = useState<Record<Fold, boolean>>({ services: true, order: true, payments: false, allergy: false, commission: false, notes: false });
   const [full, setFull] = useState(false);
@@ -198,6 +200,7 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
       <Section>
         {boss && live && owes && primary !== 'paid' && <Cell icon="database" title={t('adm.bk_got')} onClick={startPay} />}
         {holds && <Cell icon="calendar" title={t('adm.move')} chevron onClick={() => onMove(a)} />}
+        {boss && <Cell icon="shield" title={t('adm.ap_standing')} chevron onClick={() => setStanding(a.client.id)} />}
         {a.client.username && <Cell icon="user" title={t('adm.bk_msg')} subtitle={`@${a.client.username}`} chevron onClick={() => openTelegramLink(`https://t.me/${a.client.username}`)} />}
         {a.status === 'confirmed' && primary !== 'complete' && <Cell icon="check" title={t('adm.complete')} onClick={() => void act('complete')} />}
       </Section>
@@ -281,6 +284,7 @@ export function ApptCard({ open, appt: a, boot, tz, onClose, toast, reload, onMo
         {a.status === 'confirmed' && <Cell title={t('adm.no_show')} onClick={() => void act('no_show')} />}
         {holds && <Cell title={t('adm.cancel')} destructive onClick={() => void act('cancel')} />}
       </Section>
+      <ClientStanding id={standing} onClose={() => setStanding(null)} toast={toast} />
     </Sheet>
   );
 }
