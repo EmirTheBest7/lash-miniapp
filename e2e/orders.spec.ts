@@ -81,3 +81,18 @@ test('staff: Orders list at 320 px in Russian and Czech does not overflow', asyn
     await noOverflow(page);
   }
 });
+
+test('finance page: what needs attention, the last 30 days, latest payments and refunds with SS/VS and the account to return to; links open payments and orders (status preset)', async ({ page }) => {
+  await staff(page);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: /^Finance/ }).click();
+  const f = page.getByTestId('finance');
+  await expect(f.getByTestId('fin-verify')).toHaveText('2');
+  await expect(f.getByTestId('fin-return')).toHaveText('1');
+  await expect(f).toContainText('SS 1000427');
+  await expect(f).toContainText('1234567/2010');
+  await noOverflow(page);
+  await f.getByRole('button', { name: /Money to return/ }).click();
+  await expect(page.getByTestId('ord-search')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'To return' })).toHaveAttribute('aria-pressed', 'true');
+});

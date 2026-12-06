@@ -929,5 +929,17 @@
   "adm.ap_a_ban1": "Ban",
   "adm.ap_a_unban": "Unban",
   "adm.ap_q_ban": "Ban this client? Their future bookings are cancelled.",
-  "adm.ap_saved": "Saved"
+  "adm.ap_saved": "Saved",
+  "adm.fin_wait": "Needs your attention",
+  "adm.fin_verify": "Payments to verify",
+  "adm.fin_return": "Money to return",
+  "adm.fin_open": "Unpaid visits (done or confirmed)",
+  "adm.fin_vouchers": "Voucher balances to honour",
+  "adm.fin_30": "Last 30 days",
+  "adm.fin_earned": "Earned (completed visits)",
+  "adm.fin_paid": "Verified payments",
+  "adm.fin_n_pay": "{n} payments",
+  "adm.fin_returned": "Returned to clients",
+  "adm.fin_last_pay": "Latest payments",
+  "adm.fin_last_ref": "Refunds"
 }

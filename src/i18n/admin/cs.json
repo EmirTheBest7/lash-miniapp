@@ -929,5 +929,17 @@
   "adm.ap_a_ban1": "Zablokovat",
   "adm.ap_a_unban": "Odblokovat",
   "adm.ap_q_ban": "Zablokovat klienta? Jeho budoucí rezervace se zruší.",
-  "adm.ap_saved": "Uloženo"
+  "adm.ap_saved": "Uloženo",
+  "adm.fin_wait": "Čeká na vás",
+  "adm.fin_verify": "Platby k ověření",
+  "adm.fin_return": "Peníze k vrácení",
+  "adm.fin_open": "Nezaplacené návštěvy (hotové či potvrzené)",
+  "adm.fin_vouchers": "Zůstatky poukazů k uplatnění",
+  "adm.fin_30": "Posledních 30 dní",
+  "adm.fin_earned": "Vyděláno (dokončené návštěvy)",
+  "adm.fin_paid": "Ověřené platby",
+  "adm.fin_n_pay": "{n} plateb",
+  "adm.fin_returned": "Vráceno klientům",
+  "adm.fin_last_pay": "Poslední platby",
+  "adm.fin_last_ref": "Vratky"
 }

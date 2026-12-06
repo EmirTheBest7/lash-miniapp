@@ -1,3 +1,4 @@
+import { FinanceOverview } from './FinanceOverview';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { api, newOpId } from '../api';
 import { czk, dayMonth } from '../format';
@@ -44,7 +45,7 @@ function Totals({ rows }: { rows: [string, string, string?][] }) {
  * Finance (owner and administrators) or "my earnings" (a person). The server decides what each role is sent; this screen only shows it.
  * `staff` starts it on one person's detail.
  */
-export function Reports({ boot, toast, mine, staff: fixed }: { boot: AdminBoot; toast: (s: string) => void; mine?: boolean; staff?: number }) {
+export function Reports({ boot, toast, mine, staff: fixed, onOpen }: { onOpen?: (s: 'payments' | 'orders') => void; boot: AdminBoot; toast: (s: string) => void; mine?: boolean; staff?: number }) {
   const [preset, setPreset] = useState<(typeof PRESETS)[number]>('month');
   const [from, setFrom] = useState(boot.config.today);
   const [to, setTo] = useState(boot.config.today);
@@ -88,6 +89,7 @@ export function Reports({ boot, toast, mine, staff: fixed }: { boot: AdminBoot; 
   return (
     <div class="page">
       <h1 class="large">{t(ownView ? 'adm.rp_mine' : 'adm.rp_title')}</h1>
+      {!ownView && onOpen && <FinanceOverview onOpen={onOpen} />}
       <div class="week" data-testid="rp-presets">{PRESETS.map((p) => <Chip label={t(`adm.rp_${p}`)} selected={preset === p} onClick={() => setPreset(p)} />)}</div>
       {preset === 'custom' && (
         <Section>

@@ -41,7 +41,7 @@ export function PaymentsScreen({ c }: { c: Ctx }) {
   const row = (p: PaymentsData['list'][number], buttons: preact.ComponentChildren) => (
     <div class="pay-item" data-testid={`payment-${p.id}`}>
       <Cell title={`${czk(p.amount)} · ${p.name}`} subtitle={`${dayMonth(p.date)}, ${p.time} · ${p.service} · ${t(p.method === 'cash' ? 'adm.bk_m_cash' : p.method === 'bank' ? 'adm.pay_by_bank' : 'adm.pay_by_card')}`} />
-      {p.method === 'bank' && p.vs && <div class="note pay-vs">SS {p.ss} · VS {p.vs}</div>}
+      {p.method === 'bank' && p.vs && <div class="note pay-vs">SS {p.ss} · VS {p.vs}{p.account ? ` · ${t('adm.ord_return_to')} ${p.account}` : ''}</div>}
       {buttons}
     </div>
   );

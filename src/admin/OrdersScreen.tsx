@@ -9,12 +9,15 @@ import { ApptCard } from './ApptCard';
 import { Shell } from './Shell';
 import type { Ctx } from './useSettings';
 
+/** Set by a link from another screen (the finance page): the list opens with this status or search once. */
+export const ordersPreset: { status?: string; q?: string } = {};
+
 const STATUSES = ['paid', 'partial', 'unpaid', 'refund_due', 'refunded'] as const;
 
 /** Orders: one row per booked service, found by order number (SS), client number (VS), name, amount or date. Tap = the booking sheet with the order in full. */
 export function OrdersScreen({ c }: { c: Ctx }) {
-  const [q, setQ] = useState('');
-  const [status, setStatus] = useState<string>('');
+  const [q, setQ] = useState(() => { const v = ordersPreset.q ?? ''; ordersPreset.q = ''; return v; });
+  const [status, setStatus] = useState<string>(() => { const v = ordersPreset.status ?? ''; ordersPreset.status = ''; return v; });
   const [staff, setStaff] = useState(0);
   const [service, setService] = useState(0);
   const [from, setFrom] = useState('');

@@ -57,7 +57,7 @@ export function SettingsTab({ boot, toast, reloadBoot, onClientView, onTryBookin
         {screen === 'suspicious' && <SuspiciousScreen c={c} />}
         {screen === 'ai' && <AiScreen c={c} />}
         {screen === 'help' && <HelpScreen c={c} />}
-        {screen === 'reports' && <Reports boot={boot} toast={toast} />}
+        {screen === 'reports' && <Reports boot={boot} toast={toast} onOpen={(s) => c.open(s)} />}
       </>
     );
   }
